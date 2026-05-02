@@ -1,60 +1,62 @@
 #include "DataManager.h"
 #include <fstream>
 #include <sstream>
-#include <iostream>  // FIX: This allows us to use std::cerr for errors
+#include <iostream>
 
 DataManager::DataManager(const std::string& path) : filePath(path) {
-    loadAllData(); // Automatically load existing data on startup
+    loadAllData();
 }
 
 void DataManager::saveUserProducts(int userId, const std::vector<int>& productIds) {
-    userWatchHistory[userId] = productIds; // Update memory
-    writeToFile(userId, productIds);      // Update disk
+    userWatchHistory[userId] = productIds; 
+    writeToFile(userId, productIds);     
 }
 
 void DataManager::loadAllData() {
-    std::ifstream inFile(filePath);
-    if (!inFile.is_open()) return;
 
-    userWatchHistory.clear(); // Prevent duplicates if re-loading
+    std::ifstream inputFile(filePath);
+    if (!inputFile.is_open()) return;
+
+    userWatchHistory.clear();
     std::string line;
-    while (std::getline(inFile, line)) {
-        std::stringstream ss(line);
-        int userId, pid;
-        if (!(ss >> userId)) continue;
+    while (std::getline(inputFile, line)) {
+        std::stringstream lineParser(line);
+        int userId, productId;
+        
+        if (!(lineParser >> userId)) continue;
 
         std::vector<int> products;
-        while (ss >> pid) {
-            products.push_back(pid);
+        while (lineParser >> productId) {
+            products.push_back(productId);
         }
         userWatchHistory[userId] = products;
     }
-    inFile.close();
+    inputFile.close();
 }
 
 std::vector<int> DataManager::getUserProducts(int userId) const {
-    auto it = userWatchHistory.find(userId);
-    if (it != userWatchHistory.end()) {
-        return it->second;
+    auto searchResult = userWatchHistory.find(userId);
+    
+    if (searchResult != userWatchHistory.end()) {
+        return searchResult->second;
     }
-    return {}; // Return empty vector if user not found
+    return {}; 
 }
 
 void DataManager::writeToFile(int userId, const std::vector<int>& productIds) {
-    std::ofstream outFile(filePath, std::ios::app);
+
+    std::ofstream outputFile(filePath, std::ios::app);
     
-    if (!outFile.is_open()) {
-        // This will print to the console if the file fails to open
+    if (!outputFile.is_open()) {
         std::cerr << "ERROR: Could not open file for writing: " << filePath << std::endl;
         return;
     }
 
-    outFile << userId;
-    for (int pid : productIds) {
-        outFile << " " << pid;
+    outputFile << userId;
+    for (int productId : productIds) {
+        outputFile << " " << productId;
     }
-    outFile << "\n";
-    
-    // Explicitly close to ensure data is flushed to disk
-    outFile.close(); 
+    outputFile << "\n";
+
+    outputFile.close(); 
 }
