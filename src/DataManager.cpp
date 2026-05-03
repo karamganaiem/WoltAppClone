@@ -1,19 +1,29 @@
 #include "DataManager.h"
 #include <fstream>
 #include <sstream>
-#include <iostream>
 
 DataManager::DataManager(const std::string& path) : filePath(path) {
     loadAllData();
 }
 
 void DataManager::saveUserProducts(int userId, const std::vector<int>& productIds) {
-    userWatchHistory[userId] = productIds; 
-    writeToFile(userId, productIds);     
+    auto& existingProducts = userWatchHistory[userId];
+    for (int productId : productIds) {
+        bool exists = false;
+        for (int existingId : existingProducts) {
+            if (existingId == productId) {
+                exists = true;
+                break;
+            }
+        }
+        if (!exists) {
+            existingProducts.push_back(productId);
+        }
+    }
+    writeToFile(userId, productIds);
 }
 
 void DataManager::loadAllData() {
-
     std::ifstream inputFile(filePath);
     if (!inputFile.is_open()) return;
 
@@ -25,11 +35,19 @@ void DataManager::loadAllData() {
         
         if (!(lineParser >> userId)) continue;
 
-        std::vector<int> products;
+        auto& existingProducts = userWatchHistory[userId];
         while (lineParser >> productId) {
-            products.push_back(productId);
+             bool exists = false;
+             for (int existingId : existingProducts) {
+                 if (existingId == productId) {
+                     exists = true;
+                     break;
+                 }
+             }
+             if (!exists) {
+                 existingProducts.push_back(productId);
+             }
         }
-        userWatchHistory[userId] = products;
     }
     inputFile.close();
 }
@@ -44,11 +62,9 @@ std::vector<int> DataManager::getUserProducts(int userId) const {
 }
 
 void DataManager::writeToFile(int userId, const std::vector<int>& productIds) {
-
     std::ofstream outputFile(filePath, std::ios::app);
     
     if (!outputFile.is_open()) {
-        std::cerr << "ERROR: Could not open file for writing: " << filePath << std::endl;
         return;
     }
 
@@ -59,4 +75,8 @@ void DataManager::writeToFile(int userId, const std::vector<int>& productIds) {
     outputFile << "\n";
 
     outputFile.close(); 
+}
+
+const std::map<int, std::vector<int>>& DataManager::getAllUsersData() const {
+    return userWatchHistory;
 }

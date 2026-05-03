@@ -3,19 +3,42 @@
 
 #include <vector>
 #include <string>
+#include <map>
 
+/**
+ * @interface IDataStorage
+ * @brief Abstract interface for defining how user watch history data is stored and retrieved.
+ */
 class IDataStorage {
 public:
     virtual ~IDataStorage() = default;
     
-    // Requirement: Automated saving of user history
+    /**
+     * @brief Saves a list of watched products for a specific user.
+     * @param userId The ID of the user.
+     * @param productIds A vector containing the IDs of the products watched.
+     */
     virtual void saveUserProducts(int userId, const std::vector<int>& productIds) = 0;
     
-    // Requirement: Loading data from file on system startup
+    /**
+     * @brief Loads all persisted user data into memory. 
+     * Usually called upon system startup.
+     */
     virtual void loadAllData() = 0;
     
-    // Requirement: Providing data to the recommendation engine
+    /**
+     * @brief Retrieves the list of products watched by a specific user.
+     * @param userId The ID of the user to search for.
+     * @return A vector of product IDs watched by the user, or an empty vector if none exist.
+     */
     virtual std::vector<int> getUserProducts(int userId) const = 0;
+
+    /**
+     * @brief Retrieves the entire database of users and their watched products.
+     * Returned by const reference to prevent expensive memory copying.
+     * @return A constant reference to a map of user IDs and their corresponding product vectors.
+     */
+    virtual const std::map<int, std::vector<int>>& getAllUsersData() const = 0;
 };
 
 #endif
