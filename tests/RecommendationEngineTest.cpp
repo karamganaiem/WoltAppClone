@@ -2,6 +2,8 @@
 #include "../src/RecommendationEngine.h"
 #include <unordered_set>
 #include <unordered_map>
+#include <vector>
+#include <algorithm>
 
 TEST(RecommendationEngineTest, CalculatesCommonProductsCorrectly) {
     RecommendationEngine engine;
@@ -54,4 +56,117 @@ TEST(RecommendationEngineTest, CalculatesSimilarityScoresForMultipleUsers) {
     EXPECT_EQ(scores[10], 2);
     EXPECT_EQ(scores[20], 0);
     EXPECT_EQ(scores[30], 2);
+}
+
+TEST(RecommendationEngineTest,
+     FindRelevantUsersReturnsOnlyUsersWithPositiveSimilarity) {
+    RecommendationEngine engine;
+
+    int currentUserId = -1;
+    int targetProductId = 101;
+
+    std::unordered_map<int, int> similarityScores = {
+        {1, 3},
+        {2, 0},
+        {3, 5},
+        {4, 0},
+        {5, 1}
+    };
+
+    std::unordered_map<int, std::unordered_set<int>> userProducts = {
+        {1, {101}},
+        {2, {101}},
+        {3, {101}},
+        {4, {101}},
+        {5, {101}}
+    };
+
+    std::vector<int> relevantUsers =
+        engine.findRelevantUsers(
+            similarityScores,
+            currentUserId,
+            targetProductId,
+            userProducts
+        );
+
+    std::vector<int> expected = {1, 3, 5};
+
+    std::sort(relevantUsers.begin(), relevantUsers.end());
+    std::sort(expected.begin(), expected.end());
+
+    EXPECT_EQ(relevantUsers, expected);
+}
+
+TEST(RecommendationEngineTest,
+     ExcludesCurrentUserFromRelevantUsers) {
+    RecommendationEngine engine;
+
+    int currentUserId = 1;
+    int targetProductId = 101;
+
+    std::unordered_map<int, int> similarityScores = {
+        {1, 5},
+        {2, 3},
+        {3, 2}
+    };
+
+    std::unordered_map<int, std::unordered_set<int>> userProducts = {
+        {1, {101}},
+        {2, {101}},
+        {3, {101}}
+    };
+
+    std::vector<int> relevantUsers =
+        engine.findRelevantUsers(
+            similarityScores,
+            currentUserId,
+            targetProductId,
+            userProducts
+        );
+
+    std::vector<int> expected = {2, 3};
+
+    std::sort(relevantUsers.begin(), relevantUsers.end());
+    std::sort(expected.begin(), expected.end());
+
+    EXPECT_EQ(relevantUsers, expected);
+}
+
+TEST(RecommendationEngineTest,
+     ReturnsOnlyUsersWhoInteractedWithTargetProduct) {
+    RecommendationEngine engine;
+
+    int currentUserId = 1;
+    int targetProductId = 101;
+
+    std::unordered_map<int, int> similarityScores = {
+        {1, 5},
+        {2, 3},
+        {3, 4},
+        {4, 2},
+        {5, 0}
+    };
+
+    std::unordered_map<int, std::unordered_set<int>> userProducts = {
+        {1, {101, 102}},
+        {2, {101, 200}},
+        {3, {300, 400}},
+        {4, {101, 500}},
+        {5, {101, 600}}
+    };
+
+    std::vector<int> relevantUsers =
+        engine.findRelevantUsers(
+            similarityScores,
+            currentUserId,
+            targetProductId,
+            userProducts
+        );
+
+    std::vector<int> expected = {2, 4};
+
+    std::sort(relevantUsers.begin(), relevantUsers.end());
+    std::sort(expected.begin(), expected.end());
+
+    EXPECT_EQ(relevantUsers, expected);
 }

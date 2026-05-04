@@ -2,6 +2,7 @@
 
 #include <unordered_set>
 #include <unordered_map>
+#include <vector>
 
 class RecommendationEngine {
 public:
@@ -14,4 +15,10 @@ public:
         const std::unordered_set<int>& targetUserProducts,
         const std::unordered_map<int, std::unordered_set<int>>& otherUsersProducts
     );
+    std::vector<int> findRelevantUsers(
+    const std::unordered_map<int, int>& similarityScores,
+    int currentUserId,
+    int targetProductId,
+    const std::unordered_map<int, std::unordered_set<int>>& userProducts
+);
 };
