@@ -63,3 +63,27 @@ std::vector<int> RecommendationEngine::findRelevantUsers(
 
     return relevantUsers;
 }
+std::unordered_map<int, int>
+RecommendationEngine::aggregateProductScores(
+    const std::unordered_map<int, int>& similarUsersScores,
+    const std::unordered_map<int, std::unordered_set<int>>& userProducts
+) {
+    std::unordered_map<int, int> productScores;
+
+for (const auto& userScoreEntry : similarUsersScores) {
+    int userId = userScoreEntry.first;
+    int similarityScore = userScoreEntry.second;
+
+    auto userProductsIt = userProducts.find(userId);
+
+    if (userProductsIt == userProducts.end()) {
+        continue;
+    }
+
+    for (int productId : userProductsIt->second) {
+        productScores[productId] += similarityScore;
+    }
+}
+
+return productScores;
+}

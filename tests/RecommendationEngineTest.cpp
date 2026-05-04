@@ -170,3 +170,26 @@ TEST(RecommendationEngineTest,
 
     EXPECT_EQ(relevantUsers, expected);
 }
+TEST(RecommendationEngineTest, AggregatesProductScoresFromSimilarUsers) {
+    RecommendationEngine engine;
+
+    std::unordered_map<int, int> similarUsersScores = {
+        {2, 3},
+        {3, 1}
+    };
+
+    std::unordered_map<int, std::unordered_set<int>> userProducts = {
+        {2, {100, 101}},
+        {3, {101, 102}}
+    };
+
+    std::unordered_map<int, int> result =
+        engine.aggregateProductScores(
+            similarUsersScores,
+            userProducts
+        );
+
+    EXPECT_EQ(result[100], 3);
+    EXPECT_EQ(result[101], 4);
+    EXPECT_EQ(result[102], 1);
+}

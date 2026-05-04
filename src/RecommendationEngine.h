@@ -21,4 +21,8 @@ public:
     int targetProductId,
     const std::unordered_map<int, std::unordered_set<int>>& userProducts
 );
+    static std::unordered_map<int, int> aggregateProductScores(
+    const std::unordered_map<int, int>& similarUsersScores,
+    const std::unordered_map<int, std::unordered_set<int>>& userProducts
+);
 };
