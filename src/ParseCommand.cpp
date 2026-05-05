@@ -22,3 +22,21 @@ bool ParseCommand::isValidInput(const std::string &command) const {
     return true;
 }
 
+/*
+ * Checks whether the first token is a recognized command type.
+ * 
+ */
+bool ParseCommand::isValidCommand(const vector<string> &tokens) const {
+    // Cannot validate an empty token list
+    if (tokens.empty()) {
+        return false;
+    }
+
+    // Extract the command type (first token)
+    string commandType = tokens[0];
+
+    // Check against the list of supported commands
+    return (commandType == "add" ||
+            commandType == "recommend" ||
+            commandType == "help");
+}
