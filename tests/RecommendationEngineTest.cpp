@@ -1,3 +1,4 @@
+// Unit tests for RecommendationEngine recommendation logic.
 #include <gtest/gtest.h>
 #include "../src/RecommendationEngine.h"
 #include <unordered_set>
@@ -5,6 +6,7 @@
 #include <vector>
 #include <algorithm>
 
+// Tests for similarity calculation between users.
 TEST(RecommendationEngineTest, CalculatesCommonProductsCorrectly) {
     RecommendationEngine engine;
 
@@ -58,6 +60,7 @@ TEST(RecommendationEngineTest, CalculatesSimilarityScoresForMultipleUsers) {
     EXPECT_EQ(scores[30], 2);
 }
 
+// Tests for filtering relevant users for recommendations.
 TEST(RecommendationEngineTest,
      FindRelevantUsersReturnsOnlyUsersWithPositiveSimilarity) {
     RecommendationEngine engine;
@@ -169,4 +172,176 @@ TEST(RecommendationEngineTest,
     std::sort(expected.begin(), expected.end());
 
     EXPECT_EQ(relevantUsers, expected);
+}
+TEST(RecommendationEngineTest, AggregatesProductScoresFromSimilarUsers) {
+    RecommendationEngine engine;
+
+    std::unordered_map<int, int> similarUsersScores = {
+        {2, 3},
+        {3, 1}
+    };
+
+    std::unordered_map<int, std::unordered_set<int>> userProducts = {
+        {2, {100, 101}},
+        {3, {101, 102}}
+    };
+
+    std::unordered_map<int, int> result =
+        engine.aggregateProductScores(
+            similarUsersScores,
+            userProducts
+        );
+
+    EXPECT_EQ(result[100], 3);
+    EXPECT_EQ(result[101], 4);
+    EXPECT_EQ(result[102], 1);
+}
+TEST(RecommendationEngineTest,
+ReturnsOnlyUsersWhoWatchedTargetProduct) {
+
+    RecommendationEngine engine;
+
+    std::unordered_map<int, std::unordered_set<int>> userProducts = {
+        {2, {101, 104}},
+        {3, {105, 106}},
+        {4, {104, 107}}
+    };
+
+    std::vector<int> result =
+        engine.findUsersWhoWatchedProduct(
+            104,
+            userProducts
+        );
+
+    EXPECT_EQ(result.size(), 2);
+
+    EXPECT_TRUE(
+        std::find(result.begin(), result.end(), 2)
+        != result.end()
+    );
+
+    EXPECT_TRUE(
+        std::find(result.begin(), result.end(), 4)
+        != result.end()
+    );
+}
+TEST(RecommendationEngineTest, ExcludesAlreadyWatchedProducts) {
+    RecommendationEngine engine;
+
+    std::unordered_map<int, int> productScores = {
+        {100, 5},
+        {101, 4},
+        {200, 3},
+        {201, 2}
+    };
+
+    std::unordered_set<int> currentUserProducts = {100, 101};
+
+    std::unordered_map<int, int> result =
+        engine.excludeWatchedProducts(
+            productScores,
+            currentUserProducts
+        );
+
+    EXPECT_EQ(result.size(), 2);
+    EXPECT_EQ(result[200], 3);
+    EXPECT_EQ(result[201], 2);
+
+    EXPECT_EQ(result.count(100), 0);
+    EXPECT_EQ(result.count(101), 0);
+}
+// Tests for recommendation sorting and ranking logic.
+TEST(RecommendationEngineTest, SortsProductsByScoreDescending) {
+    RecommendationEngine engine;
+
+    std::unordered_map<int, int> productScores = {
+        {100, 5},
+        {101, 2},
+        {102, 8},
+        {103, 4}
+    };
+
+    std::vector<std::pair<int, int>> result =
+        engine.sortProductsByScore(productScores);
+
+    EXPECT_EQ(result[0].first, 102);
+    EXPECT_EQ(result[1].first, 100);
+    EXPECT_EQ(result[2].first, 103);
+    EXPECT_EQ(result[3].first, 101);
+}
+TEST(RecommendationEngineTest, BreaksTiesByProductIdAscending) {
+    RecommendationEngine engine;
+
+    std::unordered_map<int, int> productScores = {
+        {111, 3},
+        {106, 3},
+        {112, 2},
+        {110, 2},
+        {105, 4}
+    };
+
+    std::vector<std::pair<int, int>> result =
+        engine.sortProductsByScore(productScores);
+
+    EXPECT_EQ(result[0].first, 105);
+
+    EXPECT_EQ(result[1].first, 106);
+    EXPECT_EQ(result[2].first, 111);
+
+    EXPECT_EQ(result[3].first, 110);
+    EXPECT_EQ(result[4].first, 112);
+}
+TEST(RecommendationEngineTest, ReturnsTopTenProducts) {
+    RecommendationEngine engine;
+
+    std::vector<std::pair<int, int>> sortedProducts = {
+        {101, 20},
+        {102, 19},
+        {103, 18},
+        {104, 17},
+        {105, 16},
+        {106, 15},
+        {107, 14},
+        {108, 13},
+        {109, 12},
+        {110, 11},
+        {111, 10},
+        {112, 9}
+    };
+
+    std::vector<int> result =
+        engine.getTopProducts(sortedProducts, 10);
+
+    EXPECT_EQ(result.size(), 10);
+
+    EXPECT_EQ(result[0], 101);
+    EXPECT_EQ(result[9], 110);
+
+    EXPECT_EQ(
+        std::find(result.begin(), result.end(), 111),
+        result.end()
+    );
+}
+// End-to-end recommendation generation test.
+TEST(RecommendationEngineTest, GeneratesProductRecommendations) {
+    RecommendationEngine engine;
+
+    std::unordered_map<int, std::unordered_set<int>> userProducts = {
+        {1, {100, 101, 102, 103}},
+        {2, {101, 102, 104, 105, 106}},
+        {3, {100, 104, 105, 107, 108}},
+        {4, {101, 105, 106, 107}}
+    };
+
+    std::vector<int> recommendations =
+        engine.recommendProducts(
+            1,
+            104,
+            userProducts
+        );
+
+    ASSERT_FALSE(recommendations.empty());
+
+    EXPECT_EQ(recommendations[0], 105);
+    EXPECT_EQ(recommendations[1], 106);
 }
