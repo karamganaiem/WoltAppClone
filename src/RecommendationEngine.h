@@ -48,3 +48,4 @@ static std::vector<int> recommendProducts(
     std::unordered_set<int>>& userProducts
 );
 };
+
