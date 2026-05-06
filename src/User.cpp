@@ -1,5 +1,7 @@
 #include "User.h"
 
+using namespace std;
+
 User::User(const string& id) : userId(id) {}
 
 string User::getId() const { 
