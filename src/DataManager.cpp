@@ -2,15 +2,19 @@
 #include <fstream>
 #include <sstream>
 
-DataManager::DataManager(const std::string& path) : filePath(path) {
+using namespace std;
+
+DataManager::DataManager(const string& path) : filePath(path) {
+    // Automatically loads existing file data on startup, satisfying the assignment requirement
     loadAllData();
 }
 
-void DataManager::saveUserProducts(int userId, const std::vector<int>& productIds) {
+void DataManager::saveUserProducts(const string& userId, const vector<string>& productIds) {
     auto& existingProducts = userWatchHistory[userId];
-    for (int productId : productIds) {
+    
+    for (const string& productId : productIds) {
         bool exists = false;
-        for (int existingId : existingProducts) {
+        for (const string& existingId : existingProducts) {
             if (existingId == productId) {
                 exists = true;
                 break;
@@ -24,21 +28,22 @@ void DataManager::saveUserProducts(int userId, const std::vector<int>& productId
 }
 
 void DataManager::loadAllData() {
-    std::ifstream inputFile(filePath);
+    ifstream inputFile(filePath);
     if (!inputFile.is_open()) return;
 
     userWatchHistory.clear();
-    std::string line;
-    while (std::getline(inputFile, line)) {
-        std::stringstream lineParser(line);
-        int userId, productId;
+    string line;
+    while (getline(inputFile, line)) {
+        stringstream lineParser(line);
+        
+        string userId, productId;
         
         if (!(lineParser >> userId)) continue;
 
         auto& existingProducts = userWatchHistory[userId];
         while (lineParser >> productId) {
              bool exists = false;
-             for (int existingId : existingProducts) {
+             for (const string& existingId : existingProducts) {
                  if (existingId == productId) {
                      exists = true;
                      break;
@@ -52,7 +57,7 @@ void DataManager::loadAllData() {
     inputFile.close();
 }
 
-std::vector<int> DataManager::getUserProducts(int userId) const {
+vector<string> DataManager::getUserProducts(const string& userId) const {
     auto searchResult = userWatchHistory.find(userId);
     
     if (searchResult != userWatchHistory.end()) {
@@ -61,15 +66,15 @@ std::vector<int> DataManager::getUserProducts(int userId) const {
     return {}; 
 }
 
-void DataManager::writeToFile(int userId, const std::vector<int>& productIds) {
-    std::ofstream outputFile(filePath, std::ios::app);
+void DataManager::writeToFile(const string& userId, const vector<string>& productIds) {
+    ofstream outputFile(filePath, ios::app);
     
     if (!outputFile.is_open()) {
         return;
     }
 
     outputFile << userId;
-    for (int productId : productIds) {
+    for (const string& productId : productIds) {
         outputFile << " " << productId;
     }
     outputFile << "\n";
@@ -77,6 +82,6 @@ void DataManager::writeToFile(int userId, const std::vector<int>& productIds) {
     outputFile.close(); 
 }
 
-const std::map<int, std::vector<int>>& DataManager::getAllUsersData() const {
+const map<string, vector<string>>& DataManager::getAllUsersData() const {
     return userWatchHistory;
 }

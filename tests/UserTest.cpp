@@ -1,0 +1,35 @@
+#include <gtest/gtest.h>
+#include "User.h"
+#include <string>
+
+using namespace std;
+
+TEST(UserTest, Initialization) {
+    User u("1");
+    
+    EXPECT_EQ(u.getId(), "1");
+    EXPECT_TRUE(u.getProducts().empty());
+}
+
+TEST(UserTest, AddProduct) {
+    User u("1");
+    
+    u.addProduct("104");
+    u.addProduct("105");
+
+    auto products = u.getProducts();
+    EXPECT_EQ(products.size(), 2);
+    EXPECT_TRUE(products.find("104") != products.end());
+    EXPECT_TRUE(products.find("105") != products.end());
+}
+
+TEST(UserTest, PreventDuplicates) {
+    User u("1");
+    
+    u.addProduct("104");
+    u.addProduct("104"); 
+
+    auto products = u.getProducts();
+    
+    EXPECT_EQ(products.size(), 1);
+}

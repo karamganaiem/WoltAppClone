@@ -5,6 +5,8 @@
 #include <string>
 #include <map>
 
+using namespace std;
+
 /**
  * @interface IDataStorage
  * @brief Abstract interface for defining how user watch history data is stored and retrieved.
@@ -18,7 +20,7 @@ public:
      * @param userId The ID of the user.
      * @param productIds A vector containing the IDs of the products watched.
      */
-    virtual void saveUserProducts(int userId, const std::vector<int>& productIds) = 0;
+    virtual void saveUserProducts(const string& userId, const vector<string>& productIds) = 0;
     
     /**
      * @brief Loads all persisted user data into memory. 
@@ -31,14 +33,14 @@ public:
      * @param userId The ID of the user to search for.
      * @return A vector of product IDs watched by the user, or an empty vector if none exist.
      */
-    virtual std::vector<int> getUserProducts(int userId) const = 0;
+    virtual vector<string> getUserProducts(const string& userId) const = 0;
 
     /**
      * @brief Retrieves the entire database of users and their watched products.
      * Returned by const reference to prevent expensive memory copying.
      * @return A constant reference to a map of user IDs and their corresponding product vectors.
      */
-    virtual const std::map<int, std::vector<int>>& getAllUsersData() const = 0;
+    virtual const map<string, vector<string>>& getAllUsersData() const = 0;
 };
 
 #endif
