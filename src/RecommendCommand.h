@@ -9,7 +9,7 @@ private:
     RecommendationEngine& recommender;
 
 public:
-    explicit RecommendCommand(Recommender& rec) : recommender(rec) {}
+    explicit RecommendCommand(RecommendationEngine& rec) : recommender(rec) {}
     void execute(const std::vector<std::string>& args) override;
 };
 
