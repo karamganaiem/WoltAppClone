@@ -5,19 +5,21 @@
 #include <vector>
 #include <unordered_set>
 
-using namespace std;
-
 class User {
 private:
-    string userId;
-    unordered_set<string> viewedProducts; 
+    std::string userId;
+    std::unordered_set<std::string> viewedProducts; 
 
 public:
-    explicit User(const string& id);
-    string getId() const;
-    vector<string> getProducts() const;
-    void addProduct(const string& productId);
-    bool hasWatched(const string& productId) const;
+    explicit User(const std::string& id);
+
+    std::string getId() const;
+
+    std::vector<std::string> getProducts() const;
+
+    void addProduct(const std::string& productId);
+
+    bool hasWatched(const std::string& productId) const;
 };
 
 #endif

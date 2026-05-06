@@ -1,30 +1,28 @@
 #include "DataManager.h"
 #include <fstream>
 #include <sstream>
+#include <algorithm> 
 
 using namespace std;
 
 DataManager::DataManager(const string& path) : filePath(path) {
-    // Automatically loads existing file data on startup, satisfying the assignment requirement
     loadAllData();
 }
 
 void DataManager::saveUserProducts(const string& userId, const vector<string>& productIds) {
     auto& existingProducts = userWatchHistory[userId];
+    vector<string> newProductsToWrite; 
     
     for (const string& productId : productIds) {
-        bool exists = false;
-        for (const string& existingId : existingProducts) {
-            if (existingId == productId) {
-                exists = true;
-                break;
-            }
-        }
-        if (!exists) {
+        if (find(existingProducts.begin(), existingProducts.end(), productId) == existingProducts.end()) {
             existingProducts.push_back(productId);
+            newProductsToWrite.push_back(productId); 
         }
     }
-    writeToFile(userId, productIds);
+    
+    if (!newProductsToWrite.empty()) {
+        writeToFile(userId, newProductsToWrite);
+    }
 }
 
 void DataManager::loadAllData() {
@@ -35,21 +33,13 @@ void DataManager::loadAllData() {
     string line;
     while (getline(inputFile, line)) {
         stringstream lineParser(line);
-        
         string userId, productId;
         
         if (!(lineParser >> userId)) continue;
 
         auto& existingProducts = userWatchHistory[userId];
         while (lineParser >> productId) {
-             bool exists = false;
-             for (const string& existingId : existingProducts) {
-                 if (existingId == productId) {
-                     exists = true;
-                     break;
-                 }
-             }
-             if (!exists) {
+             if (find(existingProducts.begin(), existingProducts.end(), productId) == existingProducts.end()) {
                  existingProducts.push_back(productId);
              }
         }
