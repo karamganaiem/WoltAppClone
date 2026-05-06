@@ -1,77 +1,42 @@
 #include "DataManager.h"
-#include <fstream>
 #include <sstream>
-#include <algorithm> 
 
 using namespace std;
 
-DataManager::DataManager(const string& path) : filePath(path) {
+DataManager::DataManager(const string& path) : fileStorage(path) {
     loadAllData();
 }
 
 void DataManager::saveUserProducts(const string& userId, const vector<string>& productIds) {
-    auto& existingProducts = userWatchHistory[userId];
-    vector<string> newProductsToWrite; 
+    vector<string> newProducts = userCache.addProducts(userId, productIds);
     
-    for (const string& productId : productIds) {
-        if (find(existingProducts.begin(), existingProducts.end(), productId) == existingProducts.end()) {
-            existingProducts.push_back(productId);
-            newProductsToWrite.push_back(productId); 
-        }
-    }
-    
-    if (!newProductsToWrite.empty()) {
-        writeToFile(userId, newProductsToWrite);
+    if (!newProducts.empty()) {
+        fileStorage.appendLine(userId, newProducts);
     }
 }
 
 void DataManager::loadAllData() {
-    ifstream inputFile(filePath);
-    if (!inputFile.is_open()) return;
+    userCache.clear();
+    vector<string> lines = fileStorage.readAllLines();
 
-    userWatchHistory.clear();
-    string line;
-    while (getline(inputFile, line)) {
+    for (const string& line : lines) {
         stringstream lineParser(line);
         string userId, productId;
         
         if (!(lineParser >> userId)) continue;
 
-        auto& existingProducts = userWatchHistory[userId];
+        vector<string> productsToLoad;
         while (lineParser >> productId) {
-             if (find(existingProducts.begin(), existingProducts.end(), productId) == existingProducts.end()) {
-                 existingProducts.push_back(productId);
-             }
+            productsToLoad.push_back(productId);
         }
+        userCache.addProducts(userId, productsToLoad);
     }
-    inputFile.close();
 }
 
 vector<string> DataManager::getUserProducts(const string& userId) const {
-    auto searchResult = userWatchHistory.find(userId);
-    
-    if (searchResult != userWatchHistory.end()) {
-        return searchResult->second;
-    }
-    return {}; 
-}
-
-void DataManager::writeToFile(const string& userId, const vector<string>& productIds) {
-    ofstream outputFile(filePath, ios::app);
-    
-    if (!outputFile.is_open()) {
-        return;
-    }
-
-    outputFile << userId;
-    for (const string& productId : productIds) {
-        outputFile << " " << productId;
-    }
-    outputFile << "\n";
-
-    outputFile.close(); 
+    return userCache.getProducts(userId);
 }
 
 const map<string, vector<string>>& DataManager::getAllUsersData() const {
-    return userWatchHistory;
+    return userCache.getAll();
 }

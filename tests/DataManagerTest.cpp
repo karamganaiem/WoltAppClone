@@ -8,7 +8,8 @@
 using namespace std;
 
 TEST(DataManagerTest, AddAndRetrieveData) {
-    IDataStorage* dm = new DataManager("../data/test_db.txt");
+    // FIXED: Removed ../ so it looks inside WoltApp/data/
+    IDataStorage* dm = new DataManager("data/test_db.txt");
 
     vector<string> products = {"101", "102"};
     
@@ -16,14 +17,16 @@ TEST(DataManagerTest, AddAndRetrieveData) {
 
     vector<string> retrieved = dm->getUserProducts("1");
     
-    EXPECT_EQ(retrieved.size(), 2);
+    // FIXED: Using ASSERT prevents segmentation faults if the size is wrong!
+    ASSERT_EQ(retrieved.size(), 2);
     EXPECT_EQ(retrieved[0], "101"); 
 
     delete dm; 
 }
 
 TEST(DataManagerTest, PersistenceAndLoading) {
-    string path = "../data/persistence_test.txt";
+    // FIXED: Removed ../
+    string path = "data/persistence_test.txt";
 
     remove(path.c_str());
 
@@ -36,6 +39,7 @@ TEST(DataManagerTest, PersistenceAndLoading) {
     
     vector<string> retrieved = dm2.getUserProducts("99");
     
-    EXPECT_EQ(retrieved.size(), 2);
+    // FIXED: Using ASSERT here too
+    ASSERT_EQ(retrieved.size(), 2);
     EXPECT_EQ(retrieved[0], "501"); 
 }

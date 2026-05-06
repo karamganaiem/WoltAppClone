@@ -1,28 +1,33 @@
 cmake_minimum_required(VERSION 3.10)
-
 project(WoltApp)
 
-set(CMAKE_CXX_STANDARD 11)
+# Updated to C++14 to fix the Google Test error!
+set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Ensure headers in src/ are found
 include_directories(src)
 
-# Required for Google Test (TDD requirement)
+# Required for Google Test
 find_package(GTest REQUIRED)
 include_directories(${GTEST_INCLUDE_DIRS})
 
-# The actual logic files
-set(SOURCE_FILES 
+# Notice: We completely removed App.cpp, main.cpp, and the Commands!
+set(MY_CORE_FILES 
+    src/User.cpp
+    src/FileStorage.cpp
+    src/UserCache.cpp
     src/DataManager.cpp
     src/RecommendationEngine.cpp 
 )
 
-# The main program
-add_executable(WoltApp main.cpp ${SOURCE_FILES})
+# A special test runner just for your layer
+add_executable(runMyTests 
+    tests/UserTest.cpp
+    tests/DataManagerTest.cpp 
+    tests/RecommendationEngineTest.cpp 
+    ${MY_CORE_FILES}
+)
 
-# The test runner
-add_executable(runTests tests/DataManagerTest.cpp tests/RecommendationEngineTest.cpp ${SOURCE_FILES})
-
-# This automatically provides the 'main' function for your tests
-target_link_libraries(runTests GTest::gtest GTest::gtest_main pthread)
+# Link Google Test
+target_link_libraries(runMyTests GTest::gtest GTest::gtest_main pthread)
