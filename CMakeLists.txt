@@ -26,4 +26,8 @@ add_executable(WoltApp main.cpp ${SOURCE_FILES})
 add_executable(runTests tests/DataManagerTest.cpp tests/RecommendationEngineTest.cpp ${SOURCE_FILES})
 
 # This automatically provides the 'main' function for your tests
+<<<<<<< HEAD
 target_link_libraries(runTests GTest::gtest GTest::gtest_main pthread)
+=======
+target_link_libraries(runTests GTest::gtest GTest::gtest_main pthread)
+>>>>>>> origin/main

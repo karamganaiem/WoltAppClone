@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 // Unit tests for RecommendationEngine recommendation logic.
+=======
+>>>>>>> origin/main
 #include <gtest/gtest.h>
 #include "../src/RecommendationEngine.h"
 #include <unordered_set>
@@ -6,7 +9,10 @@
 #include <vector>
 #include <algorithm>
 
+<<<<<<< HEAD
 // Tests for similarity calculation between users.
+=======
+>>>>>>> origin/main
 TEST(RecommendationEngineTest, CalculatesCommonProductsCorrectly) {
     RecommendationEngine engine;
 
@@ -60,7 +66,10 @@ TEST(RecommendationEngineTest, CalculatesSimilarityScoresForMultipleUsers) {
     EXPECT_EQ(scores[30], 2);
 }
 
+<<<<<<< HEAD
 // Tests for filtering relevant users for recommendations.
+=======
+>>>>>>> origin/main
 TEST(RecommendationEngineTest,
      FindRelevantUsersReturnsOnlyUsersWithPositiveSimilarity) {
     RecommendationEngine engine;
@@ -250,7 +259,10 @@ TEST(RecommendationEngineTest, ExcludesAlreadyWatchedProducts) {
     EXPECT_EQ(result.count(100), 0);
     EXPECT_EQ(result.count(101), 0);
 }
+<<<<<<< HEAD
 // Tests for recommendation sorting and ranking logic.
+=======
+>>>>>>> origin/main
 TEST(RecommendationEngineTest, SortsProductsByScoreDescending) {
     RecommendationEngine engine;
 
@@ -322,7 +334,10 @@ TEST(RecommendationEngineTest, ReturnsTopTenProducts) {
         result.end()
     );
 }
+<<<<<<< HEAD
 // End-to-end recommendation generation test.
+=======
+>>>>>>> origin/main
 TEST(RecommendationEngineTest, GeneratesProductRecommendations) {
     RecommendationEngine engine;
 
@@ -345,6 +360,7 @@ TEST(RecommendationEngineTest, GeneratesProductRecommendations) {
     EXPECT_EQ(recommendations[0], 105);
     EXPECT_EQ(recommendations[1], 106);
 }
+<<<<<<< HEAD
 TEST(RecommendationEngineTest, GeneratesRecommendationsMatchingAssignmentExample) {
     RecommendationEngine engine;
 
@@ -374,3 +390,5 @@ TEST(RecommendationEngineTest, GeneratesRecommendationsMatchingAssignmentExample
 
     EXPECT_EQ(recommendations, expected);
 }
+=======
+>>>>>>> origin/main
