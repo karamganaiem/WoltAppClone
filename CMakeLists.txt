@@ -3,7 +3,6 @@ cmake_minimum_required(VERSION 3.10)
 project(WoltApp)
 
 set(CMAKE_CXX_STANDARD 11)
-
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Ensure headers in src/ are found
@@ -26,8 +25,4 @@ add_executable(WoltApp main.cpp ${SOURCE_FILES})
 add_executable(runTests tests/DataManagerTest.cpp tests/RecommendationEngineTest.cpp ${SOURCE_FILES})
 
 # This automatically provides the 'main' function for your tests
-<<<<<<< HEAD
 target_link_libraries(runTests GTest::gtest GTest::gtest_main pthread)
-=======
-target_link_libraries(runTests GTest::gtest GTest::gtest_main pthread)
->>>>>>> origin/main
