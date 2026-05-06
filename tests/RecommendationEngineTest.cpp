@@ -1,3 +1,4 @@
+// Unit tests for RecommendationEngine recommendation logic.
 #include <gtest/gtest.h>
 #include "../src/RecommendationEngine.h"
 #include <unordered_set>
@@ -5,6 +6,7 @@
 #include <vector>
 #include <algorithm>
 
+// Tests for similarity calculation between users.
 TEST(RecommendationEngineTest, CalculatesCommonProductsCorrectly) {
     RecommendationEngine engine;
 
@@ -58,6 +60,7 @@ TEST(RecommendationEngineTest, CalculatesSimilarityScoresForMultipleUsers) {
     EXPECT_EQ(scores[30], 2);
 }
 
+// Tests for filtering relevant users for recommendations.
 TEST(RecommendationEngineTest,
      FindRelevantUsersReturnsOnlyUsersWithPositiveSimilarity) {
     RecommendationEngine engine;
@@ -194,7 +197,7 @@ TEST(RecommendationEngineTest, AggregatesProductScoresFromSimilarUsers) {
     EXPECT_EQ(result[102], 1);
 }
 TEST(RecommendationEngineTest,
-ReturnsOnlyUsersWhoWatchedTargetProduct) {
+    ReturnsOnlyUsersWhoWatchedTargetProduct) {
 
     RecommendationEngine engine;
 
@@ -247,6 +250,7 @@ TEST(RecommendationEngineTest, ExcludesAlreadyWatchedProducts) {
     EXPECT_EQ(result.count(100), 0);
     EXPECT_EQ(result.count(101), 0);
 }
+// Tests for recommendation sorting and ranking logic.
 TEST(RecommendationEngineTest, SortsProductsByScoreDescending) {
     RecommendationEngine engine;
 
@@ -318,6 +322,7 @@ TEST(RecommendationEngineTest, ReturnsTopTenProducts) {
         result.end()
     );
 }
+// End-to-end recommendation generation test.
 TEST(RecommendationEngineTest, GeneratesProductRecommendations) {
     RecommendationEngine engine;
 
@@ -339,4 +344,33 @@ TEST(RecommendationEngineTest, GeneratesProductRecommendations) {
 
     EXPECT_EQ(recommendations[0], 105);
     EXPECT_EQ(recommendations[1], 106);
+}
+TEST(RecommendationEngineTest, GeneratesRecommendationsMatchingAssignmentExample) {
+    RecommendationEngine engine;
+
+    std::unordered_map<int, std::unordered_set<int>> userProducts = {
+        {1, {100, 101, 102, 103}},
+        {2, {101, 102, 104, 105, 106}},
+        {3, {100, 104, 105, 107, 108}},
+        {4, {101, 105, 106, 107, 109, 110}},
+        {5, {100, 102, 103, 105, 108, 111}},
+        {6, {100, 103, 104, 110, 111, 112, 113}},
+        {7, {102, 105, 106, 107, 108, 109, 110}},
+        {8, {101, 104, 105, 106, 109, 111, 114}},
+        {9, {100, 103, 105, 107, 112, 113, 115}},
+        {10, {100, 102, 105, 106, 107, 109, 110, 116}}
+    };
+
+    std::vector<int> recommendations =
+        engine.recommendProducts(
+            1,
+            104,
+            userProducts
+        );
+
+    std::vector<int> expected = {
+        105, 106, 111, 110, 112, 113, 107, 108, 109, 114
+    };
+
+    EXPECT_EQ(recommendations, expected);
 }

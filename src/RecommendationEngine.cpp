@@ -1,6 +1,7 @@
 #include "RecommendationEngine.h"
 #include <unordered_map>
 #include <algorithm>
+#include <unordered_set>
 
 int RecommendationEngine::calculateSimilarity(
     const std::unordered_set<int>& userProducts,
@@ -8,6 +9,7 @@ int RecommendationEngine::calculateSimilarity(
 ) {
     int commonCount = 0;
 
+    // Count common watched products between two users
     for (int product : userProducts) {
         if (otherProducts.count(product)) {
             commonCount++;
@@ -22,6 +24,7 @@ std::unordered_map<int, int> RecommendationEngine::calculateSimilarityScores(
 ) {
     std::unordered_map<int, int> scores;
 
+    // Calculate similarity score for each user
     for (const auto& userEntry : otherUsersProducts) {
         int userId = userEntry.first;
         const std::unordered_set<int>& products = userEntry.second;
@@ -43,10 +46,12 @@ std::vector<int> RecommendationEngine::findRelevantUsers(
         int userId = userScore.first;
         int score = userScore.second;
 
+        // Skip current user
         if (userId == currentUserId) {
             continue;
         }
 
+        // Skip users with no similarity
         if (score <= 0) {
             continue;
         }
@@ -56,7 +61,10 @@ std::vector<int> RecommendationEngine::findRelevantUsers(
             continue;
         }
 
-        const std::unordered_set<int>& products = userProductsEntry->second;
+        const std::unordered_set<int>& products =
+            userProductsEntry->second;
+
+        // Keep only users who watched the target product
         if (products.count(targetProductId) > 0) {
             relevantUsers.push_back(userId);
         }
@@ -71,23 +79,25 @@ RecommendationEngine::aggregateProductScores(
 ) {
     std::unordered_map<int, int> productScores;
 
-for (const auto& userScoreEntry : similarUsersScores) {
-    int userId = userScoreEntry.first;
-    int similarityScore = userScoreEntry.second;
+    // Aggregate recommendation scores from similar users
+    for (const auto& userScoreEntry : similarUsersScores) {
+        int userId = userScoreEntry.first;
+        int similarityScore = userScoreEntry.second;
 
-    auto userProductsIt = userProducts.find(userId);
+        auto userProductsIt = userProducts.find(userId);
 
-    if (userProductsIt == userProducts.end()) {
-        continue;
+        if (userProductsIt == userProducts.end()) {
+            continue;
+        }
+
+        for (int productId : userProductsIt->second) {
+            productScores[productId] += similarityScore;
+        }
     }
 
-    for (int productId : userProductsIt->second) {
-        productScores[productId] += similarityScore;
-    }
+    return productScores;
 }
 
-return productScores;
-}
 std::vector<int>
 RecommendationEngine::findUsersWhoWatchedProduct(
     int targetProductId,
@@ -113,6 +123,7 @@ RecommendationEngine::excludeWatchedProducts(
 ) {
     std::unordered_map<int, int> filteredScores;
 
+    // Remove products already watched by the current user
     for (const auto& productScoreEntry : productScores) {
         int productId = productScoreEntry.first;
         int score = productScoreEntry.second;
@@ -133,15 +144,19 @@ RecommendationEngine::sortProductsByScore(
         productScores.end()
     );
 
+    // Sort by descending score.
+    // If scores are equal, sort by ascending product ID.
     std::sort(
         sortedProducts.begin(),
         sortedProducts.end(),
         [](const std::pair<int, int>& firstProduct,
            const std::pair<int, int>& secondProduct) {
+
             if (firstProduct.second != secondProduct.second) {
                 return firstProduct.second > secondProduct.second;
-}
-    return firstProduct.first < secondProduct.first;
+            }
+
+            return firstProduct.first < secondProduct.first;
         }
     );
 
@@ -168,15 +183,22 @@ RecommendationEngine::recommendProducts(
 ) {
     auto currentUserIt = userProducts.find(currentUserId);
 
+    // Return empty recommendations if user does not exist
     if (currentUserIt == userProducts.end()) {
         return {};
     }
 
-    const std::unordered_set<int>& currentUserProducts = currentUserIt->second;
+    const std::unordered_set<int>& currentUserProducts =
+        currentUserIt->second;
 
+    // Calculate similarity scores for all users
     std::unordered_map<int, int> similarityScores =
-        calculateSimilarityScores(currentUserProducts, userProducts);
+        calculateSimilarityScores(
+            currentUserProducts,
+            userProducts
+        );
 
+    // Find users relevant to the target product
     std::vector<int> relevantUsers =
         findRelevantUsers(
             similarityScores,
@@ -191,17 +213,27 @@ RecommendationEngine::recommendProducts(
         relevantUsersScores[userId] = similarityScores[userId];
     }
 
+    // Aggregate recommendation scores
     std::unordered_map<int, int> productScores =
-        aggregateProductScores(relevantUsersScores, userProducts);
+        aggregateProductScores(
+            relevantUsersScores,
+            userProducts
+        );
 
+    // Remove products already watched by the current user
     std::unordered_map<int, int> filteredScores =
-        excludeWatchedProducts(productScores, currentUserProducts);
+        excludeWatchedProducts(
+            productScores,
+            currentUserProducts
+        );
 
+    // Do not recommend the target product itself
     filteredScores.erase(targetProductId);
 
+    // Sort recommendations by score
     std::vector<std::pair<int, int>> sortedProducts =
         sortProductsByScore(filteredScores);
 
+    // Return top 10 recommendations
     return getTopProducts(sortedProducts, 10);
 }
-
