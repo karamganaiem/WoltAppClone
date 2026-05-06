@@ -17,10 +17,12 @@ TEST(UserTest, AddProduct) {
     u.addProduct("104");
     u.addProduct("105");
 
+    // FIXED: Using your built-in hasWatched method instead of vector.find()
+    EXPECT_TRUE(u.hasWatched("104"));
+    EXPECT_TRUE(u.hasWatched("105"));
+
     auto products = u.getProducts();
     EXPECT_EQ(products.size(), 2);
-    EXPECT_TRUE(products.find("104") != products.end());
-    EXPECT_TRUE(products.find("105") != products.end());
 }
 
 TEST(UserTest, PreventDuplicates) {
