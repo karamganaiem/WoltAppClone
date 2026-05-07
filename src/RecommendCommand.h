@@ -3,13 +3,15 @@
 
 #include "ICommand.h"
 #include "RecommendationEngine.h"
+#include "DataManager.h"
+
 
 class RecommendCommand : public ICommand {
 private:
-    RecommendationEngine& recommender;
+    DataManager& dataManager;
 
 public:
-    explicit RecommendCommand(RecommendationEngine& rec) : recommender(rec) {}
+    RecommendCommand(DataManager& dm);
     void execute(const std::vector<std::string>& args) override;
 };
 

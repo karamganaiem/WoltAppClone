@@ -4,32 +4,37 @@
 
 using namespace std;
 
-App::App(istream& input, ostream& output, 
-         map<string, ICommand*>& commands, 
-         DataManager& dataManager, 
-         RecommendationEngine& recommender)
-    : in(input), out(output), commands(commands), 
-      dataManager(dataManager), recommender(RecommendationEngine) {}
+App::App(istream& input, ostream& output,
+         map<string, unique_ptr<ICommand>>& commands,
+         DataManager& dataManager)
+    : in(input),
+      out(output),
+      commands(commands),
+      dataManager(dataManager) {}
 
-// run methode wich is loop to read and process commands from the input stream
-
+// Main loop that reads and processes commands
 void App::run() {
-    // command is the string that we want to save the command 
-    string command;
-    //read commands from the input stream
-    while (getline(in, command)) {
-        // Split the command into its components
-        vector<string> result = splitCommand(command);
 
-        // Check if the command exists and not empty string 
-        if (commands.find(result[0]) != commands.end()) {
+    string command;
+
+    while (getline(in, command)) {
+
+        // Split the command into words
+        vector<string> result = parser.splitCommand(command);
+        // Ignore empty input
+        if (result.empty()) {
+            continue;
+        }
+
+        // Check whether command exists
+        auto it = commands.find(result[0]);
+
+        if (it != commands.end()) {
             try {
-                 // Execute the command if it exists
-                commands[result[0]]->execute(result);
-            } catch (const std::exception& e) {
-                // do nothing
+                it->second->execute(result);
+            } catch (const exception& e) {
+                // Ignore invalid commands
             }
         }
-        // If the command does not exist then ignore 
     }
 }
