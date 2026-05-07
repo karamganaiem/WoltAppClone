@@ -18,14 +18,22 @@ set(MY_CORE_FILES
     src/FileStorage.cpp
     src/UserCache.cpp
     src/DataManager.cpp
-    src/RecommendationEngine.cpp 
+    src/RecommendationEngine.cpp
+    src/AddCommand.cpp
+    src/RecommendCommand.cpp
+    src/ParseCommand.cpp
+    src/HelpCommand.cpp
 )
 
 # A special test runner just for your layer
 add_executable(runMyTests 
+tests/test_main.cpp
     tests/UserTest.cpp
-    tests/DataManagerTest.cpp 
-    tests/RecommendationEngineTest.cpp 
+    tests/DataManagerTest.cpp
+    tests/RecommendationEngineTest.cpp
+    tests/AddCommandTest.cpp
+    tests/RecommendCommandTest.cpp
+    tests/ParseCommandTest.cpp
     ${MY_CORE_FILES}
 )
 
