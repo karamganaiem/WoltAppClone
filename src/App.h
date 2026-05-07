@@ -1,35 +1,42 @@
-#ifndef CLI_H
-#define CLI_H
+#ifndef APP_H
+#define APP_H
 
 #include <string>
 #include <vector>
 #include <map>
 #include <iostream>
-#include <gtest/gtest.h>
-#include "DataManager.h"   
-#include "RecommendationEngine.h"   
+#include <memory>
+
+#include "DataManager.h"
 #include "ICommand.h"
 #include "ParseCommand.h"
-
 
 using namespace std;
 
 class App {
+
 public:
-    // Constructor: Initializes CLI with input/output streams and dependencies
-    CLI(istream& input, ostream& output, 
-        map<string, ICommand*>& commands, 
-        DataManager& dataManager, 
-        RecommendationEngine& recommender);
-    // Process all commands from input stream
-    void run();  
+
+    // Constructor
+    App(istream& input,
+        ostream& output,
+        map<string, unique_ptr<ICommand>>& commands,
+        DataManager& dataManager);
+
+    // Run CLI loop
+    void run();
 
 private:
-    DataManager& dataManager;  // Reference to data management module
-    RecommendationEngine& recommender;  // Reference to recommendation engine
-    istream& in; // Input stream for reading commands
-    ostream& out; // Output stream for writing responses
-    map<string, ICommand*> commands;  //map that contain the commands
+
+    DataManager& dataManager;
+
+    istream& in;
+
+    ostream& out;
+
+    map<string, unique_ptr<ICommand>>& commands;
+
+    ParseCommand parser;
 };
 
 #endif

@@ -1,19 +1,26 @@
 #include "ParseCommand.h"
+
+#include <cctype>
+#include <stdexcept>
+
 using namespace std;
 
-
 /**
- * Checks whether the given command string is valid for parsing.
- * 
+ * Checks whether the given command string is valid.
+ * Only spaces are allowed as separators.
+ * Tabs are forbidden according to the assignment.
  */
-bool ParseCommand::isValidInput(const std::string &command) const {
-    // Reject empty commands
+bool ParseCommand::isValidInput(
+    const string& command) const {
+
+    // Reject empty command
     if (command.empty()) {
         return false;
     }
 
-    // Reject commands containing tab characters (only spaces are allowed as delimiters)
+    // Reject tabs
     for (char c : command) {
+
         if (c == '\t') {
             return false;
         }
@@ -22,70 +29,141 @@ bool ParseCommand::isValidInput(const std::string &command) const {
     return true;
 }
 
-
-/*
- * Checks whether the first token is a recognized command type.
- * 
+/**
+ * Checks whether a string contains digits only.
  */
-bool ParseCommand::isValidCommand(const vector<string> &tokens) const {
-    // Cannot validate an empty token list
+bool ParseCommand::isValidNumber(
+    const string& str) const {
+
+    try {
+
+        // Empty string is invalid
+        if (str.empty()) {
+            return false;
+        }
+
+        size_t pos = 0;
+
+        stoul(str, &pos);
+
+        // Entire string must be numeric
+        return pos == str.size();
+
+    } catch (const invalid_argument& e) {
+
+        return false;
+
+    } catch (const out_of_range& e) {
+
+        return false;
+    }
+}
+
+/**
+ * Validates the full command structure and arguments.
+ */
+bool ParseCommand::isValidCommand(
+    const vector<string>& tokens) const {
+
+    // Empty command is invalid
     if (tokens.empty()) {
         return false;
     }
 
-    // Extract the command type (first token)
     string commandType = tokens[0];
 
-    // Check against the list of supported commands
-    return (commandType == "add" ||
-            commandType == "recommend" ||
-            commandType == "help");
-}
+    // ---------------- HELP ----------------
+    if (commandType == "help") {
 
-
-
-/**
- * Splits a command string into individual tokens separated by spaces.
- */
-std::vector<std::string> ParseCommand::splitCommand(const std::string &commandToSplit) const {
-
-    vector<string> splittedcommand;
-
-    // Step 1: Validate that the input string is well-formed
-    if (!isValidInput(commandToSplit)) {
-        return {};  // Return empty vector for invalid input
+        // help must not contain extra arguments
+        return tokens.size() == 1;
     }
 
-    // Initialize pointers for substring extraction
-    size_t startCommand = 0;                          // Start index of current token
-    size_t endCommand = commandToSplit.find(' ');     // End index (position of next space)
+    // ---------------- ADD ----------------
+    if (commandType == "add") {
 
-    // Step 2: Iterate through the string, extracting tokens delimited by spaces
-    while (endCommand != string::npos) {
-        // Extract substring from startCommand to endCommand
-        string splitted = commandToSplit.substr(startCommand, endCommand - startCommand);
-
-        // Only add non-empty tokens (handles consecutive spaces)
-        if (!splitted.empty()) {
-            splittedcommand.push_back(splitted);
+        // add userid product1 ...
+        if (tokens.size() < 3) {
+            return false;
         }
 
-        // Move start pointer past the space
+        // Validate user ID
+        if (!isValidNumber(tokens[1])) {
+            return false;
+        }
+
+        // Validate all product IDs
+        for (size_t i = 2; i < tokens.size(); ++i) {
+
+            if (!isValidNumber(tokens[i])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // ------------- RECOMMEND -------------
+    if (commandType == "recommend") {
+
+        // recommend userid productid
+        if (tokens.size() != 3) {
+            return false;
+        }
+
+        return isValidNumber(tokens[1]) &&
+               isValidNumber(tokens[2]);
+    }
+
+    // Unknown command
+    return false;
+}
+
+/**
+ * Splits a command string into tokens separated by spaces.
+ * Multiple spaces are ignored.
+ */
+vector<string> ParseCommand::splitCommand(const string& commandToSplit) const {
+
+    vector<string> splittedCommand;
+
+    // Validate input
+    if (!isValidInput(commandToSplit)) {
+        return {};
+    }
+
+    size_t startCommand = 0;
+
+    size_t endCommand = commandToSplit.find(' ');
+
+    // Extract tokens
+    while (endCommand != string::npos) {
+
+        string splitted = commandToSplit.substr(startCommand, endCommand - startCommand);
+
+        // Ignore empty tokens
+        if (!splitted.empty()) {
+
+            splittedCommand.push_back(splitted);
+        }
+
         startCommand = endCommand + 1;
-        // Find the next space
-        endCommand = commandToSplit.find(' ', startCommand);
+
+        endCommand = commandToSplit.find(' ',startCommand);
     }
 
-    // Step 3: Handle the last token (after the final space, or the entire string if no spaces)
+    // Last token
     string lastWord = commandToSplit.substr(startCommand);
+
     if (!lastWord.empty()) {
-        splittedcommand.push_back(lastWord);
+
+        splittedCommand.push_back(lastWord);
     }
 
-    // Step 4: Validate that the first token is a recognized command type
-    if (!isValidCommand(splittedcommand)) {
-        return {};  // Return empty vector for unrecognized commands
+    // Validate command structure
+    if (!isValidCommand(splittedCommand)) {
+        return {};
     }
 
-    return splittedcommand;
+    return splittedCommand;
 }

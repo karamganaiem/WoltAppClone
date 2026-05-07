@@ -15,6 +15,10 @@ private:
 
     // Helper: validate command type
     bool isValidCommand(const std::vector<std::string> &tokens) const;
+
+
+    bool isValidNumber(const std::string& str) const;
+
 };
 
 #endif // PARSECOMMAND_H

@@ -1,38 +1,52 @@
 #include "RecommendCommand.h"
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
 
-void RecommendCommand::execute(const std::vector<std::string> &result) {
-    // check if the command had 3 arguments (command userID productID)
-    if (result.size() != 3) { // recommand 1 103
-        return;
-    }
-    // trying to convert the userID and productID from string to unsigned long int
+using namespace std;
+
+RecommendCommand::RecommendCommand(DataManager& dm)
+    : dataManager(dm) {}
+
+void RecommendCommand::execute(const vector<string>& result) {
+
     try {
-        // userID cannot be negative
-        if (result[1][0] == '-') {
-            return;  // Invalid userId, ignore the command
+        int userId = stoi(result[1]);
+        int productId = stoi(result[2]);
+
+        // STEP 1: get ALL data (not just one user)
+        auto allData = dataManager.getAllUsersData();
+
+        // STEP 2: convert string → int structure
+        unordered_map<int, unordered_set<int>> converted;
+
+        for (const auto& [user, products] : allData) {
+
+            int uid = stoi(user);
+
+            for (const auto& p : products) {
+                converted[uid].insert(stoi(p));
+            }
         }
 
-        // movieID cannot be negative
-        if (result[2][0] == '-') {
-            return;  // Invalid productId, ignore the command
+        // STEP 3: call engine
+        vector<int> recommendations =
+            RecommendationEngine::recommendProducts(
+                userId,
+                productId,
+                converted
+            );
+
+        // STEP 4: print
+        for (size_t i = 0; i < recommendations.size(); ++i) {
+            cout << recommendations[i];
+            if (i + 1 < recommendations.size()) cout << " ";
         }
 
-        // parse the user ID and product ID from the command
-        unsigned long int userId = std::stoul(result[1]);
-        unsigned long int productId = std::stoul(result[2]);
-        auto recommendations = RecommendationEngine::recommendProducts(userId, productId, dataManager.getUserProducts());
-        // get product recommendations based on the user and product ID
-        for (const auto &product: recommendations) {
-            std::cout << std::to_string(product) << std::endl;
-            std::cout << " " << std::endl;
-        }
-            std::cout << "\n" << std::endl;
-
-    } catch (const std::invalid_argument &e) {
-        //if the converting failed
-        return;
-    } catch (const std::out_of_range &e) {
-        // if the number is out of range
-        return;
+        cout << endl;
+    }
+    catch (...) {
+        return; // invalid input
     }
 }
