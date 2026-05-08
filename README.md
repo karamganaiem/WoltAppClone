@@ -18,6 +18,8 @@ The project follows a strict organizational hierarchy:
 * `/data`: Stores the persistent data files used by the application.
 * `README.md`: Application documentation and instructions.
 * `Dockerfile`: Configuration for building the Docker image.
+* `/tests`: Contains the unit test source files and Google Test (GTest) configurations.
+* `CMakeLists.txt`: The primary build configuration file for compiling the application and the test suite.  
 
 ## Getting Started
 
