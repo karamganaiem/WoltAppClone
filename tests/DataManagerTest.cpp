@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include "DataManager.h"
-#include "IDataStorage.h"
+#include "dataManager/DataManager.h"
+#include "dataManager/IDataStorage.h"
 #include <vector>
 #include <string>
 #include <cstdio> 

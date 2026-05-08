@@ -7,36 +7,61 @@
 #include <iostream>
 #include <memory>
 
-#include "DataManager.h"
-#include "ICommand.h"
+#include "dataManager/DataManager.h"
+#include "commands/ICommand.h"
 #include "ParseCommand.h"
-#include "IOutput.h"
+#include "standardOutput/IOutput.h"
 
 using namespace std;
 
+/**
+ * Main application class.
+ *
+ * Responsible for:
+ * - Reading user input
+ * - Parsing commands
+ * - Executing the correct command
+ */
 class App {
 
 public:
 
-    // Constructor
+    /**
+     * Constructor
+     *
+     * input       - input stream (usually std::cin)
+     * out         - output abstraction
+     * commands    - registered commands map
+     * dataManager - shared data manager
+     */
     App(istream& input,
         IOutput& out,
         map<string, unique_ptr<ICommand>>& commands,
         DataManager& dataManager);
 
-    // Run CLI loop
+    /**
+     * Starts the main command loop.
+     *
+     * Continuously reads commands from input
+     * and executes matching commands.
+     */
     void run();
 
 private:
 
+    // Handles application data operations
     DataManager& dataManager;
 
+    // Input stream used to read commands
     istream& in;
 
+    // Output abstraction used for printing
     IOutput& out;
 
+    // Maps command names to command objects
     map<string, unique_ptr<ICommand>>& commands;
 
+    // Responsible for parsing and validating commands
     ParseCommand parser;
 };
 
