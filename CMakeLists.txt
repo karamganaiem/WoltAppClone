@@ -25,6 +25,8 @@ set(MY_CORE_FILES
     src/RecommendCommand.cpp
     src/ParseCommand.cpp
     src/HelpCommand.cpp
+    src/SimilarityCalculator.cpp
+    src/RelevantUserFinder.cpp
 )
 
 # 1. Build the Main Application

@@ -1,4 +1,6 @@
 #include "RecommendationEngine.h"
+#include "SimilarityCalculator.h"
+#include "RelevantUserFinder.h"
 #include <unordered_map>
 #include <algorithm>
 #include <unordered_set>
@@ -7,33 +9,16 @@ int RecommendationEngine::calculateSimilarity(
     const std::unordered_set<int>& userProducts,
     const std::unordered_set<int>& otherProducts
 ) {
-    int commonCount = 0;
-
-    // Count common watched products between two users
-    for (int product : userProducts) {
-        if (otherProducts.count(product)) {
-            commonCount++;
-        }
-    }
-
-    return commonCount;
+    SimilarityCalculator calculator;
+    return calculator.calculateSimilarity(userProducts, otherProducts);
 }
 
 std::unordered_map<int, int> RecommendationEngine::calculateSimilarityScores(
     const std::unordered_set<int>& targetUserProducts,
     const std::unordered_map<int, std::unordered_set<int>>& otherUsersProducts
 ) {
-    std::unordered_map<int, int> scores;
-
-    // Calculate similarity score for each user
-    for (const auto& userEntry : otherUsersProducts) {
-        int userId = userEntry.first;
-        const std::unordered_set<int>& products = userEntry.second;
-
-        scores[userId] = calculateSimilarity(targetUserProducts, products);
-    }
-
-    return scores;
+    SimilarityCalculator calculator;
+    return calculator.calculateSimilarityScores(targetUserProducts, otherUsersProducts);
 }
 
 std::vector<int> RecommendationEngine::findRelevantUsers(
@@ -42,37 +27,14 @@ std::vector<int> RecommendationEngine::findRelevantUsers(
     int targetProductId,
     const std::unordered_map<int, std::unordered_set<int>>& userProducts
 ) {
-    std::vector<int> relevantUsers;
+    RelevantUserFinder finder;
 
-    for (const auto& userScore : similarityScores) {
-        int userId = userScore.first;
-        int score = userScore.second;
-
-        // Skip current user
-        if (userId == currentUserId) {
-            continue;
-        }
-
-        // Skip users with no similarity
-        if (score <= 0) {
-            continue;
-        }
-
-        auto userProductsEntry = userProducts.find(userId);
-        if (userProductsEntry == userProducts.end()) {
-            continue;
-        }
-
-        const std::unordered_set<int>& products =
-            userProductsEntry->second;
-
-        // Keep only users who watched the target product
-        if (products.count(targetProductId) > 0) {
-            relevantUsers.push_back(userId);
-        }
-    }
-
-    return relevantUsers;
+    return finder.findRelevantUsers(
+        similarityScores,
+        currentUserId,
+        targetProductId,
+        userProducts
+    );
 }
 
 std::unordered_map<int, int>
