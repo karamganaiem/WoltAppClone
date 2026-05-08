@@ -36,16 +36,16 @@ The project follows a strict organizational hierarchy:
    docker run -it recommendation-system
 
 then we have two options :
+1. **run the application**:
+   ```bash
+   ./build/WoltApp
 
-1. **run the tests**:
+2. **run the tests**:
    ```bash
    ./build/runMyTests
 
 <img width="1713" height="1188" alt="Screenshot (218)" src="https://github.com/user-attachments/assets/7904a38a-9f51-47c7-9dab-5f2c9ca5b5a2" />
-
-2. **run the application**:
-   ```bash
-   ./build/WoltApp  
+ 
 
 ### Running Example:
 
