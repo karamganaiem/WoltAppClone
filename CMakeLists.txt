@@ -38,7 +38,6 @@ add_executable(WoltApp
 # 2. Build the Test Runner 
 # This creates the "runMyTests" executable
 add_executable(runMyTests 
-    tests/test_main.cpp
     tests/UserTest.cpp
     tests/DataManagerTest.cpp
     tests/RecommendationEngineTest.cpp
