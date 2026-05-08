@@ -18,6 +18,7 @@ int RecommendationEngine::calculateSimilarity(
 
     return commonCount;
 }
+
 std::unordered_map<int, int> RecommendationEngine::calculateSimilarityScores(
     const std::unordered_set<int>& targetUserProducts,
     const std::unordered_map<int, std::unordered_set<int>>& otherUsersProducts
@@ -34,6 +35,7 @@ std::unordered_map<int, int> RecommendationEngine::calculateSimilarityScores(
 
     return scores;
 }
+
 std::vector<int> RecommendationEngine::findRelevantUsers(
     const std::unordered_map<int, int>& similarityScores,
     int currentUserId,
@@ -72,6 +74,7 @@ std::vector<int> RecommendationEngine::findRelevantUsers(
 
     return relevantUsers;
 }
+
 std::unordered_map<int, int>
 RecommendationEngine::aggregateProductScores(
     const std::unordered_map<int, int>& similarUsersScores,
@@ -116,6 +119,7 @@ RecommendationEngine::findUsersWhoWatchedProduct(
 
     return usersWhoWatched;
 }
+
 std::unordered_map<int, int>
 RecommendationEngine::excludeWatchedProducts(
     const std::unordered_map<int, int>& productScores,
@@ -135,6 +139,7 @@ RecommendationEngine::excludeWatchedProducts(
 
     return filteredScores;
 }
+
 std::vector<std::pair<int, int>>
 RecommendationEngine::sortProductsByScore(
     const std::unordered_map<int, int>& productScores
@@ -162,6 +167,7 @@ RecommendationEngine::sortProductsByScore(
 
     return sortedProducts;
 }
+
 std::vector<int>
 RecommendationEngine::getTopProducts(
     const std::vector<std::pair<int, int>>& sortedProducts,
@@ -175,6 +181,7 @@ RecommendationEngine::getTopProducts(
 
     return topProducts;
 }
+
 std::vector<int>
 RecommendationEngine::recommendProducts(
     int currentUserId,
@@ -207,11 +214,12 @@ RecommendationEngine::recommendProducts(
             userProducts
         );
 
+    // --- RESTORED ORIGINAL LOGIC: WEIGHTED SUM ---
     std::unordered_map<int, int> relevantUsersScores;
-
     for (int userId : relevantUsers) {
         relevantUsersScores[userId] = similarityScores[userId];
     }
+    // ---------------------------------------------
 
     // Aggregate recommendation scores
     std::unordered_map<int, int> productScores =

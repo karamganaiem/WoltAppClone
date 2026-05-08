@@ -31,7 +31,7 @@ int main() {
     map<string, unique_ptr<ICommand>> commands;
 
     // Data manager
-DataManager dataManager("data.txt");
+    DataManager dataManager("data/DataBase.txt");
     // Register all commands
     registerCommands(commands, dataManager);
 
