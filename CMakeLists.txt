@@ -27,6 +27,8 @@ set(MY_CORE_FILES
     src/HelpCommand.cpp
     src/SimilarityCalculator.cpp
     src/RelevantUserFinder.cpp
+    src/ProductScoreAggregator.cpp
+    src/ProductRanker.cpp
 )
 
 # 1. Build the Main Application
