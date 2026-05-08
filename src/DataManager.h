@@ -17,8 +17,11 @@ public:
     explicit DataManager(const std::string& path);
     
     void saveUserProducts(const std::string& userId, const std::vector<std::string>& productIds) override;
+   
     void loadAllData() override;
+   
     std::vector<std::string> getUserProducts(const std::string& userId) const override;
+   
     const std::map<std::string, std::vector<std::string>>& getAllUsersData() const override;
 };
 

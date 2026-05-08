@@ -1,9 +1,17 @@
 #include <gtest/gtest.h>
 #include "AddCommand.h"
 #include "DataManager.h"
+#include <fstream>
+#include <string>
+
+// Helper function to wipe a file clean for testing
+void clearFile(const std::string& filename) {
+    std::ofstream file(filename, std::ofstream::out | std::ofstream::trunc);
+    // Opening with 'trunc' automatically clears the file's contents
+    file.close(); 
+}
 
 // Helper: create fresh DataManager for each test
-
 DataManager createTestDataManager() {
     return DataManager("test_data.txt");
 }
@@ -20,12 +28,12 @@ TEST(AddCommandSanity, AddMultipleProducts) {
 
     cmd.execute(input);
 
-    auto data = dm.getUserProducts(1);
+    auto data = dm.getUserProducts("1");
 
     ASSERT_EQ(data.size(), 3);
-    EXPECT_EQ(data[0], 101);
-    EXPECT_EQ(data[1], 102);
-    EXPECT_EQ(data[2], 103);
+    EXPECT_EQ(data[0], "101");
+    EXPECT_EQ(data[1], "102");
+    EXPECT_EQ(data[2], "103");
 }
 
 
@@ -38,10 +46,10 @@ TEST(AddCommandSanity, AddSingleProduct) {
 
     cmd.execute(input);
 
-    auto data = dm.getUserProducts(2);
+    auto data = dm.getUserProducts("2");
 
     ASSERT_EQ(data.size(), 1);
-    EXPECT_EQ(data[0], 200);
+    EXPECT_EQ(data[0], "200");
 }
 
 
@@ -56,10 +64,10 @@ TEST(AddCommandSanity, IgnoreDuplicates) {
     cmd.execute(input1);
     cmd.execute(input2);
 
-    auto data = dm.getUserProducts(3);
+    auto data = dm.getUserProducts("3");
 
     ASSERT_EQ(data.size(), 1);
-    EXPECT_EQ(data[0], 300);
+    EXPECT_EQ(data[0], "300");
 }
 
 
@@ -74,7 +82,7 @@ TEST(AddCommandNegative, TooFewArguments) {
 
     cmd.execute(input);
 
-    auto data = dm.getUserProducts(1);
+    auto data = dm.getUserProducts("1");
 
     EXPECT_TRUE(data.empty());
 }
