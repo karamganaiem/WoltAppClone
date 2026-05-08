@@ -17,15 +17,17 @@ void RecommendCommand::execute(const vector<string>& result) {
 
         // STEP 1: get ALL data (not just one user)
         auto allData = dataManager.getAllUsersData();
-
+        
         // STEP 2: convert string → int structure
         unordered_map<int, unordered_set<int>> converted;
 
-        for (const auto& [user, products] : allData) {
+        for (const auto& pair : allData) {
+            const string& userStr = pair.first;
+            const vector<string>& productsStr = pair.second;
 
-            int uid = stoi(user);
+            int uid = stoi(userStr);
 
-            for (const auto& p : products) {
+            for (const string& p : productsStr) {
                 converted[uid].insert(stoi(p));
             }
         }
