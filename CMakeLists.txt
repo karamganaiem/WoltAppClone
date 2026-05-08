@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.10)
 project(WoltApp)
 
-# Updated to C++14 to fix the Google Test error!
-set(CMAKE_CXX_STANDARD 14)
+# Updated to C++17 to fix the Google Test error!
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Ensure headers in src/ are found
@@ -25,6 +25,7 @@ set(MY_CORE_FILES
     src/RecommendCommand.cpp
     src/ParseCommand.cpp
     src/HelpCommand.cpp
+    src/ConsoleOutput.cpp
 )
 
 # 1. Build the Main Application
@@ -44,6 +45,7 @@ add_executable(runMyTests
     tests/AddCommandTest.cpp
     tests/RecommendCommandTest.cpp
     tests/ParseCommandTest.cpp
+    tests/HelpCommandTest.cpp
     ${MY_CORE_FILES}
 )
 

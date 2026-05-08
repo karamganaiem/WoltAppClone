@@ -10,6 +10,7 @@
 #include "DataManager.h"
 #include "ICommand.h"
 #include "ParseCommand.h"
+#include "IOutput.h"
 
 using namespace std;
 
@@ -19,7 +20,7 @@ public:
 
     // Constructor
     App(istream& input,
-        ostream& output,
+        IOutput& out,
         map<string, unique_ptr<ICommand>>& commands,
         DataManager& dataManager);
 
@@ -32,7 +33,7 @@ private:
 
     istream& in;
 
-    ostream& out;
+    IOutput& out;
 
     map<string, unique_ptr<ICommand>>& commands;
 

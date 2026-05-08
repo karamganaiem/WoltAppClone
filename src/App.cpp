@@ -4,7 +4,8 @@
 
 using namespace std;
 
-App::App(istream& input, ostream& output,
+App::App(istream& input,
+         IOutput& output,
          map<string, unique_ptr<ICommand>>& commands,
          DataManager& dataManager)
     : in(input),
