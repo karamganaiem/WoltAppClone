@@ -12,8 +12,10 @@ include_directories(src)
 find_package(GTest REQUIRED)
 include_directories(${GTEST_INCLUDE_DIRS})
 
-# Notice: We completely removed App.cpp, main.cpp, and the Commands!
+# The core files shared by both the app and the tests
+# Notice we added src/App.cpp back here!
 set(MY_CORE_FILES 
+    src/App.cpp
     src/User.cpp
     src/FileStorage.cpp
     src/UserCache.cpp
@@ -25,9 +27,17 @@ set(MY_CORE_FILES
     src/HelpCommand.cpp
 )
 
-# A special test runner just for your layer
+# 1. Build the Main Application
+# This creates the "WoltApp" executable using your main.cpp and core files
+add_executable(WoltApp 
+    src/main.cpp 
+    ${MY_CORE_FILES}
+)
+
+# 2. Build the Test Runner 
+# This creates the "runMyTests" executable
 add_executable(runMyTests 
-tests/test_main.cpp
+    tests/test_main.cpp
     tests/UserTest.cpp
     tests/DataManagerTest.cpp
     tests/RecommendationEngineTest.cpp
@@ -37,5 +47,5 @@ tests/test_main.cpp
     ${MY_CORE_FILES}
 )
 
-# Link Google Test
+# Link Google Test to the test runner
 target_link_libraries(runMyTests GTest::gtest GTest::gtest_main pthread)

@@ -31,7 +31,8 @@ protected:
 
 // Valid recommend command with existing user
 TEST_F(RecommendCommandTest, ValidUser) {
-    dm->saveUserProducts(1, {101, 102});
+    // FIX: Changed ints to strings for both user ID and product IDs
+    dm->saveUserProducts("1", {"101", "102"});
 
     RecommendCommand cmd(*dm);
 
@@ -43,7 +44,8 @@ TEST_F(RecommendCommandTest, ValidUser) {
 
 // User exists with history
 TEST_F(RecommendCommandTest, UserWithHistory) {
-    dm->saveUserProducts(2, {200, 201});
+    // FIX: Changed ints to strings for both user ID and product IDs
+    dm->saveUserProducts("2", {"200", "201"});
 
     RecommendCommand cmd(*dm);
 
