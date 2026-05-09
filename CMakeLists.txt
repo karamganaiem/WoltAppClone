@@ -30,7 +30,6 @@ set(MY_CORE_FILES
     src/RelevantUserFinder.cpp
     src/ProductScoreAggregator.cpp
     src/ProductRanker.cpp
-    src/ConsoleOutput.cpp
 )
 
 # 1. Build the Main Application
