@@ -2,19 +2,33 @@
 #include <vector>
 #include <string>
 
-#include "../src/HelpCommand.h"
-#include "../src/IOutput.h"
+#include "../src/commands/HelpCommand.h"
+#include "../src/standardOutput/IOutput.h"
 
+/**
+ * Test double for IOutput.
+ *
+ * Captures output instead of printing to console,
+ * allowing verification in unit tests.
+ */
 class TestOutput : public IOutput {
+
 public:
     std::string output;
 
+    /**
+     * Stores written text into a string buffer.
+     */
     void write(const std::string& text) override {
         output += text;
     }
 };
 
-// ---------------- SANITY TEST ----------------
+// ==========================
+// SANITY TEST
+// ==========================
+
+// Verifies that HelpCommand prints the full help message correctly
 TEST(HelpCommandTest, PrintsHelpCorrectly) {
 
     TestOutput out;
@@ -32,7 +46,12 @@ TEST(HelpCommandTest, PrintsHelpCorrectly) {
     EXPECT_EQ(out.output, expected);
 }
 
-// ---------------- NEGATIVE TEST ----------------
+// ==========================
+// NEGATIVE TEST
+// ==========================
+
+// Ensures that even with extra arguments,
+// HelpCommand still prints the help message correctly
 TEST(HelpCommandTest, IgnoresExtraArgumentsButStillPrintsHelp) {
 
     TestOutput out;
@@ -47,7 +66,11 @@ TEST(HelpCommandTest, IgnoresExtraArgumentsButStillPrintsHelp) {
     EXPECT_NE(out.output.find("help"), std::string::npos);
 }
 
-// ---------------- EDGE TEST ----------------
+// ==========================
+// EDGE TEST
+// ==========================
+
+// Ensures HelpCommand works even when no arguments are provided
 TEST(HelpCommandTest, EmptyArgsStillPrintsHelp) {
 
     TestOutput out;

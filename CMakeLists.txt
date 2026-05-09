@@ -16,15 +16,16 @@ include_directories(${GTEST_INCLUDE_DIRS})
 # Notice we added src/App.cpp back here!
 set(MY_CORE_FILES 
     src/App.cpp
-    src/User.cpp
-    src/FileStorage.cpp
-    src/UserCache.cpp
-    src/DataManager.cpp
+    src/dataManager/User.cpp
+    src/dataManager/FileStorage.cpp
+    src/dataManager/UserCache.cpp
+    src/dataManager/DataManager.cpp
     src/RecommendationEngine.cpp
-    src/AddCommand.cpp
-    src/RecommendCommand.cpp
+    src/commands/AddCommand.cpp
+    src/commands/RecommendCommand.cpp
     src/ParseCommand.cpp
-    src/HelpCommand.cpp
+    src/commands/HelpCommand.cpp
+    src/standardOutput/ConsoleOutput.cpp
     src/SimilarityCalculator.cpp
     src/RelevantUserFinder.cpp
     src/ProductScoreAggregator.cpp
@@ -42,7 +43,6 @@ add_executable(WoltApp
 # 2. Build the Test Runner 
 # This creates the "runMyTests" executable
 add_executable(runMyTests 
-    tests/test_main.cpp
     tests/UserTest.cpp
     tests/DataManagerTest.cpp
     tests/RecommendationEngineTest.cpp

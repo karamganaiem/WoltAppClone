@@ -2,11 +2,19 @@
 #include <fstream>
 #include <filesystem>
 
-#include "../src/RecommendCommand.h"
-#include "../src/DataManager.h"
+#include "../src/commands/RecommendCommand.h"
+#include "../src/dataManager/DataManager.h"
 
 namespace fs = std::filesystem;
 
+/**
+ * ==========================
+ * SANITY TESTS
+ * ==========================
+ */
+
+// Verifies that RecommendCommand runs correctly with valid input
+// and does not throw exceptions
 TEST(RecommendCommand, RunsValidInput) {
     std::string file = "test_rec.txt";
 
@@ -23,6 +31,14 @@ TEST(RecommendCommand, RunsValidInput) {
     fs::remove(file);
 }
 
+/**
+ * ==========================
+ * NEGATIVE TESTS
+ * ==========================
+ */
+
+// Ensures that requesting recommendations for a non-existing user
+// does not crash the system
 TEST(RecommendCommand, UnknownUserDoesNotCrash) {
     std::string file = "test_rec.txt";
 
@@ -38,7 +54,13 @@ TEST(RecommendCommand, UnknownUserDoesNotCrash) {
     fs::remove(file);
 }
 
+/**
+ * ==========================
+ * BOUNDARY TESTS
+ * ==========================
+ */
 
+// Ensures the system safely handles very large numeric values
 TEST(RecommendCommand, LargeNumbersSafe) {
     std::string file = "test_rec.txt";
 
