@@ -1,44 +1,42 @@
 #include <iostream>
 #include <map>
 #include <memory>
+
 #include "App.h"
 #include "AddCommand.h"
 #include "HelpCommand.h"
 #include "DataManager.h"
 #include "RecommendCommand.h"
+#include "ConsoleOutput.h"
 
 using namespace std;
 
-/**
- * Register all supported commands.
- */
 void registerCommands(
     map<string, unique_ptr<ICommand>>& commands,
-    DataManager& dataManager) {
+    DataManager& dataManager,
+    IOutput& output) {
 
-    // add command
     commands["add"] =
         make_unique<AddCommand>(dataManager);
 
     commands["recommend"] =
         make_unique<RecommendCommand>(dataManager);
 
+    commands["help"] =
+        make_unique<HelpCommand>(output);
 }
 
 int main() {
 
-    // Create command map
     map<string, unique_ptr<ICommand>> commands;
 
-    // Data manager
     DataManager dataManager("data/DataBase.txt");
-    // Register all commands
-    registerCommands(commands, dataManager);
 
-    // Start application
-    App app(cin,cout,
-        commands,
-        dataManager);
+    ConsoleOutput consoleOut;
+
+    registerCommands(commands, dataManager, consoleOut);
+
+    App app(cin, consoleOut, commands, dataManager);
 
     app.run();
 

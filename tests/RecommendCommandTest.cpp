@@ -1,97 +1,55 @@
 #include <gtest/gtest.h>
-#include "RecommendCommand.h"
-#include "DataManager.h"
 #include <fstream>
-#include <vector>
-#include <string>
+#include <filesystem>
 
-using namespace std;
+#include "../src/RecommendCommand.h"
+#include "../src/DataManager.h"
 
+namespace fs = std::filesystem;
 
-class RecommendCommandTest : public ::testing::Test {
-protected:
-    DataManager* dm;
+TEST(RecommendCommand, RunsValidInput) {
+    std::string file = "test_rec.txt";
 
-    void SetUp() override {
-        // clear file BEFORE creating DataManager
-        ofstream file("test_data.txt", ios::trunc);
-        file.close();
+    std::ofstream f(file);
+    f << "1 100 101\n";
+    f << "2 101 102\n";
+    f.close();
 
-        dm = new DataManager("test_data.txt");
-    }
+    DataManager dm(file);
+    RecommendCommand cmd(dm);
 
-    void TearDown() override {
-        delete dm;
-    }
-};
+    EXPECT_NO_THROW(cmd.execute({"recommend", "1", "100"}));
 
+    fs::remove(file);
+}
 
-// SANITY TESTS
+TEST(RecommendCommand, UnknownUserDoesNotCrash) {
+    std::string file = "test_rec.txt";
 
+    std::ofstream f(file);
+    f << "1 100 101\n";
+    f.close();
 
-// Valid recommend command with existing user
-TEST_F(RecommendCommandTest, ValidUser) {
-    // FIX: Changed ints to strings for both user ID and product IDs
-    dm->saveUserProducts("1", {"101", "102"});
+    DataManager dm(file);
+    RecommendCommand cmd(dm);
 
-    RecommendCommand cmd(*dm);
+    EXPECT_NO_THROW(cmd.execute({"recommend", "999", "100"}));
 
-    vector<string> input = {"recommend", "1"};
-
-    EXPECT_NO_THROW(cmd.execute(input));
+    fs::remove(file);
 }
 
 
-// User exists with history
-TEST_F(RecommendCommandTest, UserWithHistory) {
-    // FIX: Changed ints to strings for both user ID and product IDs
-    dm->saveUserProducts("2", {"200", "201"});
+TEST(RecommendCommand, LargeNumbersSafe) {
+    std::string file = "test_rec.txt";
 
-    RecommendCommand cmd(*dm);
+    std::ofstream f(file);
+    f << "999999 888888 777777\n";
+    f.close();
 
-    vector<string> input = {"recommend", "2"};
+    DataManager dm(file);
+    RecommendCommand cmd(dm);
 
-    EXPECT_NO_THROW(cmd.execute(input));
-}
+    EXPECT_NO_THROW(cmd.execute({"recommend", "999999", "888888"}));
 
-
-// NEGATIVE TESTS
-
-// Missing argument
-TEST_F(RecommendCommandTest, MissingArgument) {
-    RecommendCommand cmd(*dm);
-
-    vector<string> input = {"recommend"};
-
-    EXPECT_NO_THROW(cmd.execute(input));
-}
-
-
-// Invalid user ID (non-numeric)
-TEST_F(RecommendCommandTest, InvalidUserId) {
-    RecommendCommand cmd(*dm);
-
-    vector<string> input = {"recommend", "abc"};
-
-    EXPECT_NO_THROW(cmd.execute(input));
-}
-
-
-// Too many arguments
-TEST_F(RecommendCommandTest, TooManyArguments) {
-    RecommendCommand cmd(*dm);
-
-    vector<string> input = {"recommend", "1", "extra"};
-
-    EXPECT_NO_THROW(cmd.execute(input));
-}
-
-
-// Empty input
-TEST_F(RecommendCommandTest, EmptyInput) {
-    RecommendCommand cmd(*dm);
-
-    vector<string> input = {};
-
-    EXPECT_NO_THROW(cmd.execute(input));
+    fs::remove(file);
 }

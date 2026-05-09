@@ -1,8 +1,10 @@
 #include "HelpCommand.h"
 
+HelpCommand::HelpCommand(IOutput& output)
+    : out(output) {}
+
 void HelpCommand::execute(const std::vector<std::string>& args) {
-    // printing the available commands
-    std::cout << "  add [userid] [movieid1] [movieid2] ..." << std::endl;
-    std::cout << "  recommend [userid] [movieid]" << std::endl;
-    std::cout << "  help" << std::endl;
+    out.write("add [userid] [productid1] [productid2] ...\n");
+    out.write("recommend [userid] [productid]\n");
+    out.write("help\n");
 }

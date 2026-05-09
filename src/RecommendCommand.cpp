@@ -6,6 +6,7 @@
 
 using namespace std;
 
+
 RecommendCommand::RecommendCommand(DataManager& dm)
     : dataManager(dm) {}
 
