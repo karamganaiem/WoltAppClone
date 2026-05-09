@@ -51,22 +51,23 @@ then we have two options :
 
 ## Running Example:
 ## Help command
-<img width="1536" height="960" alt="help-command" src="https://github.com/user-attachments/assets/4abfd9ad-1cd1-4b88-941f-900ee2089230" />
+<img width="1155" height="200" alt="image" src="https://github.com/user-attachments/assets/3b05f26f-5587-4a0b-a723-122fe71bb051" />
 
 ## Add command 
-<img width="1536" height="960" alt="add-command" src="https://github.com/user-attachments/assets/5284a9bc-0809-4f77-90ca-add889105f17" />
+<img width="600" height="167" alt="image" src="https://github.com/user-attachments/assets/ee01fbdc-e01e-4d20-909c-94bb0d5db354" />
 
 ## Recommend example 
-<img width="1536" height="960" alt="recommend-example" src="https://github.com/user-attachments/assets/2d992eff-4bdc-4794-8a92-06603e1688d0" />
+<img width="589" height="400" alt="image" src="https://github.com/user-attachments/assets/2085bebe-0b22-4793-8136-e98ce40eae9a" />
 
 ## Invalid add 
-<img width="1536" height="960" alt="invalid-add" src="https://github.com/user-attachments/assets/77600ef0-8a24-4fbb-8692-33e627263bec" />
+<img width="588" height="210" alt="image" src="https://github.com/user-attachments/assets/809da3ec-9677-4cb1-a07e-f152ae5dd381" />
 
 ## Invalid recommend
-<img width="1536" height="960" alt="invalid-recommend" src="https://github.com/user-attachments/assets/a17a5c18-e43b-4e23-bc3a-f38c73d169af" />
+<img width="582" height="208" alt="image" src="https://github.com/user-attachments/assets/9feb1056-2490-42a7-858d-318df82bb66b" />
 
 ## Presistence example 
-<img width="1536" height="960" alt="persistence-example" src="https://github.com/user-attachments/assets/e2bf5d93-2ff8-4633-9872-6e2a5811c692" />
+<img width="612" height="293" alt="image" src="https://github.com/user-attachments/assets/887f4bd0-3aac-434e-8916-449a4349fc1a" />
+
 
 
 
