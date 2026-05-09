@@ -20,16 +20,16 @@ set(MY_CORE_FILES
     src/dataManager/FileStorage.cpp
     src/dataManager/UserCache.cpp
     src/dataManager/DataManager.cpp
-    src/RecommendationEngine.cpp
+    src/recommendationEngine/RecommendationEngine.cpp
     src/commands/AddCommand.cpp
     src/commands/RecommendCommand.cpp
     src/ParseCommand.cpp
     src/commands/HelpCommand.cpp
     src/standardOutput/ConsoleOutput.cpp
-    src/SimilarityCalculator.cpp
-    src/RelevantUserFinder.cpp
-    src/ProductScoreAggregator.cpp
-    src/ProductRanker.cpp
+    src/recommendationEngine/SimilarityCalculator.cpp
+    src/recommendationEngine/RelevantUserFinder.cpp
+    src/recommendationEngine/ProductScoreAggregator.cpp
+    src/recommendationEngine/ProductRanker.cpp
 )
 
 # 1. Build the Main Application

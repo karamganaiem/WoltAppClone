@@ -1,6 +1,6 @@
 // Unit tests for RecommendationEngine recommendation logic.
 #include <gtest/gtest.h>
-#include "../src/RecommendationEngine.h"
+#include "recommendationEngine/RecommendationEngine.h"
 #include <unordered_set>
 #include <unordered_map>
 #include <vector>

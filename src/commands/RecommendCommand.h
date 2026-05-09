@@ -2,7 +2,7 @@
 #define RECOMMENDCOMMAND_H
 
 #include "ICommand.h"
-#include "RecommendationEngine.h"
+#include "recommendationEngine/RecommendationEngine.h"
 #include "dataManager/DataManager.h"
 
 /**
