@@ -52,6 +52,30 @@ then we have two options :
 ## Running Example:
 
 
+### Help Command
+
+![Help Command](images/help-command.png)
+
+### Add Command
+
+![Add Command](images/add-command.png)
+
+### Recommendation Example
+
+![Recommendation Example](images/recommend-example.png)
+
+### Persistence Example
+
+![Persistence Example](images/persistence-example.png)
+
+### Invalid Add Input
+
+![Invalid Add](images/invalid-add.png)
+
+### Invalid Recommend Input
+
+![Invalid Recommend](images/invalid-recommend.png)
+
 
 
  

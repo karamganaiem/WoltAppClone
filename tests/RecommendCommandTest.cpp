@@ -2,8 +2,9 @@
 #include <fstream>
 #include <filesystem>
 
-#include "../src/commands/RecommendCommand.h"
+#include "recommendationEngine/RecommendationEngine.h"
 #include "../src/dataManager/DataManager.h"
+#include "../src/commands/RecommendCommand.h"
 
 namespace fs = std::filesystem;
 
