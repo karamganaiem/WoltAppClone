@@ -50,6 +50,24 @@ then we have two options :
  
 
 ## Running Example:
+## Help command
+<img width="1536" height="960" alt="help-command" src="https://github.com/user-attachments/assets/4abfd9ad-1cd1-4b88-941f-900ee2089230" />
+
+## Add command 
+<img width="1536" height="960" alt="add-command" src="https://github.com/user-attachments/assets/5284a9bc-0809-4f77-90ca-add889105f17" />
+
+## Recommend example 
+<img width="1536" height="960" alt="recommend-example" src="https://github.com/user-attachments/assets/2d992eff-4bdc-4794-8a92-06603e1688d0" />
+
+## Invalid add 
+<img width="1536" height="960" alt="invalid-add" src="https://github.com/user-attachments/assets/77600ef0-8a24-4fbb-8692-33e627263bec" />
+
+## Invalid recommend
+<img width="1536" height="960" alt="invalid-recommend" src="https://github.com/user-attachments/assets/a17a5c18-e43b-4e23-bc3a-f38c73d169af" />
+
+## Presistence example 
+<img width="1536" height="960" alt="persistence-example" src="https://github.com/user-attachments/assets/e2bf5d93-2ff8-4633-9872-6e2a5811c692" />
+
 
 
 
