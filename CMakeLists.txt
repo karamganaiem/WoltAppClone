@@ -26,6 +26,11 @@ set(MY_CORE_FILES
     src/ParseCommand.cpp
     src/commands/HelpCommand.cpp
     src/standardOutput/ConsoleOutput.cpp
+    src/SimilarityCalculator.cpp
+    src/RelevantUserFinder.cpp
+    src/ProductScoreAggregator.cpp
+    src/ProductRanker.cpp
+    src/ConsoleOutput.cpp
 )
 
 # 1. Build the Main Application
