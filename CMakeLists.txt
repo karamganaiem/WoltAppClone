@@ -30,6 +30,7 @@ set(MY_CORE_FILES
     src/recommendationEngine/RelevantUserFinder.cpp
     src/recommendationEngine/ProductScoreAggregator.cpp
     src/recommendationEngine/ProductRanker.cpp
+    src/server/TcpServer.cpp # <-- ADDED: The new TCP Server implementation
 )
 
 # 1. Build the Main Application
@@ -49,6 +50,7 @@ add_executable(runMyTests
     tests/RecommendCommandTest.cpp
     tests/ParseCommandTest.cpp
     tests/HelpCommandTest.cpp
+    tests/TcpServerTest.cpp # <-- ADDED: The new TCP Server tests
     ${MY_CORE_FILES}
 )
 

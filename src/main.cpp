@@ -1,67 +1,75 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <string>
+#include <stdexcept>
 
 #include "App.h"
 #include "commands/AddCommand.h"
 #include "commands/HelpCommand.h"
 #include "dataManager/DataManager.h"
 #include "commands/RecommendCommand.h"
-#include "standardOutput/ConsoleOutput.h"
+#include "server/TcpServer.h"
 
 using namespace std;
 
 /**
- * Registers all available commands in the system.
- *
- * This function acts as a simple dependency wiring layer
- * between the application and concrete command implementations.
+ * Registers commands for the system.
+ * (Note: IOutput must be a valid implementation)
  */
 void registerCommands(
     map<string, unique_ptr<ICommand>>& commands,
     DataManager& dataManager,
     IOutput& output) {
 
-    // Register "add" command
-    commands["add"] =
-        make_unique<AddCommand>(dataManager);
-
-    // Register "recommend" command
-    commands["recommend"] =
-        make_unique<RecommendCommand>(dataManager);
-
-    // Register "help" command (uses output abstraction)
-    commands["help"] =
-        make_unique<HelpCommand>(output);
+    commands["add"] = make_unique<AddCommand>(dataManager);
+    commands["recommend"] = make_unique<RecommendCommand>(dataManager);
+    commands["help"] = make_unique<HelpCommand>(output);
 }
 
-/**
- * Entry point of the application.
- *
- * Responsible for:
- * - Creating shared dependencies
- * - Registering commands
- * - Starting the application loop
- */
-int main() {
+int main(int argc, char* argv[]) {
+    // Validate Command Line Arguments
+    if (argc != 2) {
+        cerr << "Usage: " << argv[0] << " <port>" << endl;
+        return 1;
+    }
 
-    // Map of command name → command implementation
-    map<string, unique_ptr<ICommand>> commands;
+    int port = 0;
+    try {
+        // Parse and validate port number
+        port = stoi(argv[1]);
+    } catch (...) {
+        cerr << "Invalid port number." << endl;
+        return 1;
+    }
 
-    // Data layer responsible for persistence and access
-    DataManager dataManager("data/DataBase.txt");
+    try {
+        // Initialize TCP Server
+        TcpServer server(port);
+        
+        // Create, Bind, Listen
+        server.start();        
+        // Wait for single client [cite: 5]
+        server.acceptClient();
 
-    // Concrete output implementation (console)
-    ConsoleOutput consoleOut;
+        cout << "Server established connection on port " << port << endl;
 
-    // Register all commands with their dependencies
-    registerCommands(commands, dataManager, consoleOut);
+        /* * --- FUTURE PUSHES (US 1.3 & 1.4) ---
+         * The following is commented out because SocketOutput 
+         * and the new App constructor are not yet implemented.
+         *
+         * map<string, unique_ptr<ICommand>> commands;
+         * DataManager dataManager("data/DataBase.txt");
+         * * // SocketOutput socketOut(server.getClientSocket()); 
+         * // registerCommands(commands, dataManager, socketOut);
+         * // App app(server, socketOut, commands, dataManager); 
+         * // app.run();
+         */
 
-    // Create application instance with dependencies injected
-    App app(cin, consoleOut, commands, dataManager);
-
-    // Run main loop
-    app.run();
+    } catch (const exception& e) {
+        cerr << "Server Error: " << e.what() << endl;
+        return 1;
+    }
 
     return 0;
 }
