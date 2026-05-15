@@ -1,9 +1,6 @@
 build/
 .vscode/
 bin/
-<<<<<<< HEAD
-*.o
-=======
 *.o*.code-workspace
-
->>>>>>> origin/main
+__pycache__/
+*.pyc

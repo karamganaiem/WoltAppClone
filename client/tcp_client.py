@@ -15,3 +15,14 @@ class TCPClient:
         if self.socket is not None:
             self.socket.close()
             self.socket = None
+
+    def send_message(self, message):
+        if self.socket is not None:
+            self.socket.sendall((message + "\n").encode())
+
+    def receive_message(self):
+        if self.socket is not None:
+            response = self.socket.recv(1024).decode()
+            return response.strip()
+
+        return ""        

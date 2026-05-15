@@ -26,11 +26,20 @@ def main():
         print(f"Connected to server at {server_ip}:{server_port}")
 
         while True:
-            user_input = input("> ")
+            user_input = input("> ").strip()
+
+            if not user_input:
+                continue
 
             if user_input.lower() == "exit":
                 print("Closing client")
                 break
+
+            client.send_message(user_input)
+
+            response = client.receive_message()
+
+            print(f"Server response: {response}")
 
     except ConnectionRefusedError:
         print("Connection failed: server is not running or refused the connection")
