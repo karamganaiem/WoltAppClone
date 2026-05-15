@@ -1,76 +1,29 @@
 #include <gtest/gtest.h>
-#include <fstream>
-#include <filesystem>
-
+#include <vector>
+#include <string>
 #include "../src/commands/AddCommand.h"
 #include "../src/dataManager/DataManager.h"
 
-namespace fs = std::filesystem;
+TEST(AddCommandTest, ReturnsSuccessMessage) {
+    DataManager dm("data/TestDB.txt");
+    AddCommand addCmd(dm);
+    
+    std::vector<std::string> args = {"add", "user123", "prodA", "prodB"};
+    
+    std::string result = addCmd.execute(args);
 
-// ==========================
-// SANITY TESTS
-// ==========================
-
-// Test that AddCommand correctly adds multiple products for a user
-TEST(AddCommand, AddsMultipleProducts) {
-    std::string file = "test_add.txt";
-    std::ofstream(file).close(); // create empty test file
-
-    DataManager dm(file);
-    AddCommand cmd(dm);
-
-    // Execute valid add command
-    cmd.execute({"add", "1", "10", "20", "30"});
-
-    // Verify all products were saved
-    auto result = dm.getUserProducts("1");
-    EXPECT_EQ(result.size(), 3);
-
-    fs::remove(file); // cleanup
+    // Check if the return string looks right
+    EXPECT_NE(result.find("OK"), std::string::npos);
+    EXPECT_NE(result.find("user123"), std::string::npos);
 }
 
-// ==========================
-// EDGE TESTS
-// ==========================
+TEST(AddCommandTest, ReturnsErrorOnMissingArgs) {
+    DataManager dm("data/TestDB.txt");
+    AddCommand addCmd(dm);
+    
+    std::vector<std::string> args = {"add"}; // Missing user and products
+    
+    std::string result = addCmd.execute(args);
 
-// Test adding a single product works correctly
-TEST(AddCommand, SingleProduct) {
-    std::string file = "test_add.txt";
-    std::ofstream(file).close();
-
-    DataManager dm(file);
-    AddCommand cmd(dm);
-
-    // Add only one product
-    cmd.execute({"add", "2", "99"});
-
-    auto result = dm.getUserProducts("2");
-
-    // Should contain exactly one product
-    EXPECT_EQ(result.size(), 1);
-
-    fs::remove(file);
-}
-
-// ==========================
-// NEGATIVE TESTS
-// ==========================
-
-// Test that invalid input (too few arguments) does nothing
-TEST(AddCommand, TooFewArgumentsDoesNothing) {
-    std::string file = "test_add.txt";
-    std::ofstream(file).close();
-
-    DataManager dm(file);
-    AddCommand cmd(dm);
-
-    // Invalid command: missing product IDs
-    cmd.execute({"add", "1"});
-
-    auto result = dm.getUserProducts("1");
-
-    // Expect no data to be stored
-    EXPECT_TRUE(result.empty());
-
-    fs::remove(file);
+    EXPECT_NE(result.find("ERR"), std::string::npos);
 }

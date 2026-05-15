@@ -33,40 +33,36 @@ App::App(IConnectionReader& reader,
  * 4. Executes the command
  */
 void App::run() {
-
-    string command;
-
+    std::string command;
     try {
-        // Read commands until EOF
-        while ((command = reader.readLine()) != "") {
+        while (true) {
+            command = reader.readLine();
 
-            // Split the command into tokens
-            vector<string> result =
-                parser.splitCommand(command);
-
-            // Ignore invalid or empty input
-            if (result.empty()) {
-                continue;
+            if (command == "exit") {
+                out.write("Goodbye!");
+                break;
             }
 
-            // Search for the command in the registry
+            std::vector<std::string> result = parser.splitCommand(command);
+            if (result.empty()) continue;
+
             auto it = commands.find(result[0]);
-
-            // Execute the command if it exists
             if (it != commands.end()) {
-
                 try {
-
-                    it->second->execute(result);
-
-                } catch (const exception& e) {
-
-                    // Ignore runtime errors from commands
+                    // 1. Run logic & get the response string
+                    std::string response = it->second->execute(result);
+                    
+                    // 2. Send that response to the client
+                    out.write(response);
+                } catch (const std::exception& e) {
+                    out.write("Error: " + std::string(e.what()));
                 }
+            } else {
+                out.write("Unknown command: " + result[0]);
             }
         }
     } catch (const std::exception& e) {
-        // Client disconnected unexpectedly or socket read error.
-        // Catching this prevents the server from crashing!
+        // This handles the "Student B" requirement for graceful disconnect
+        std::cout << "Connection ended: " << e.what() << std::endl;
     }
 }

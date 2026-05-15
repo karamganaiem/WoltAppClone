@@ -2,31 +2,23 @@
 
 using namespace std;
 
-/**
- * Executes the add command.
- *
- * Expected format:
- * add [userid] [productid1] [productid2] ...
- *
- * Saves the given products for the specified user.
- */
-void AddCommand::execute(const vector<string>& result) {
+std::string AddCommand::execute(const vector<string>& result) {
+    // Basic Validation: Need at least "add" and a "userID"
+    if (result.size() < 2) {
+        return "ERR: Usage: add [userid] [productid1] [productid2] ...";
+    }
 
-    // Extract the user ID
     string userID = result[1];
-
-    // Store all product IDs
     vector<string> productsId;
 
-    // Start from index 2 because:
-    // result[0] = command name ("add")
-    // result[1] = user ID
+    // Extract product IDs
     for (size_t i = 2; i < result.size(); ++i) {
-
-        // Add each product ID to the vector
         productsId.push_back(result[i]);
     }
 
-    // Save the user and products in the data manager
+    // Perform the work
     dataManager.saveUserProducts(userID, productsId);
+
+    // Return the message that the App will send to the client
+    return "OK: Added " + to_string(productsId.size()) + " products for user " + userID;
 }

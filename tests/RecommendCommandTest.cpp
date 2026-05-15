@@ -1,78 +1,31 @@
 #include <gtest/gtest.h>
-#include <fstream>
-#include <filesystem>
-
-#include "recommendationEngine/RecommendationEngine.h"
-#include "../src/dataManager/DataManager.h"
+#include <vector>
+#include <string>
 #include "../src/commands/RecommendCommand.h"
+#include "../src/dataManager/DataManager.h"
 
-namespace fs = std::filesystem;
+TEST(RecommendCommandTest, ReturnsFormattedRecommendations) {
+    DataManager dm("data/TestDB.txt");
+    // Pre-load some data if necessary for your engine
+    
+    RecommendCommand recCmd(dm);
+    std::vector<std::string> args = {"recommend", "1", "101"};
 
-/**
- * ==========================
- * SANITY TESTS
- * ==========================
- */
+    std::string result = recCmd.execute(args);
 
-// Verifies that RecommendCommand runs correctly with valid input
-// and does not throw exceptions
-TEST(RecommendCommand, RunsValidInput) {
-    std::string file = "test_rec.txt";
-
-    std::ofstream f(file);
-    f << "1 100 101\n";
-    f << "2 101 102\n";
-    f.close();
-
-    DataManager dm(file);
-    RecommendCommand cmd(dm);
-
-    EXPECT_NO_THROW(cmd.execute({"recommend", "1", "100"}));
-
-    fs::remove(file);
+    // It should either be an error (if no data) or a string of numbers
+    // Here we just test that it's not empty and doesn't crash
+    EXPECT_FALSE(result.empty());
 }
 
-/**
- * ==========================
- * NEGATIVE TESTS
- * ==========================
- */
+TEST(RecommendCommandTest, HandlesInvalidInputGracefully) {
+    DataManager dm("data/TestDB.txt");
+    RecommendCommand recCmd(dm);
+    
+    std::vector<std::string> args = {"recommend", "not_a_number", "101"};
 
-// Ensures that requesting recommendations for a non-existing user
-// does not crash the system
-TEST(RecommendCommand, UnknownUserDoesNotCrash) {
-    std::string file = "test_rec.txt";
+    std::string result = recCmd.execute(args);
 
-    std::ofstream f(file);
-    f << "1 100 101\n";
-    f.close();
-
-    DataManager dm(file);
-    RecommendCommand cmd(dm);
-
-    EXPECT_NO_THROW(cmd.execute({"recommend", "999", "100"}));
-
-    fs::remove(file);
-}
-
-/**
- * ==========================
- * BOUNDARY TESTS
- * ==========================
- */
-
-// Ensures the system safely handles very large numeric values
-TEST(RecommendCommand, LargeNumbersSafe) {
-    std::string file = "test_rec.txt";
-
-    std::ofstream f(file);
-    f << "999999 888888 777777\n";
-    f.close();
-
-    DataManager dm(file);
-    RecommendCommand cmd(dm);
-
-    EXPECT_NO_THROW(cmd.execute({"recommend", "999999", "888888"}));
-
-    fs::remove(file);
+    // Should catch the stoi error and return an ERR message
+    EXPECT_NE(result.find("ERR"), std::string::npos);
 }

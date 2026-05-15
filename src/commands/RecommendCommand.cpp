@@ -1,87 +1,58 @@
 #include "RecommendCommand.h"
-
-#include <iostream>
-#include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <stdexcept>  
+#include <string>     
 
 using namespace std;
 
-/**
- * Constructor
- *
- * Initializes the command with a reference
- * to the shared DataManager.
- */
-RecommendCommand::RecommendCommand(DataManager& dm)
-    : dataManager(dm) {}
+RecommendCommand::RecommendCommand(DataManager& dm) : dataManager(dm) {}
 
-/**
- * Executes the recommend command.
- *
- * Expected format:
- * recommend [userid] [productid]
- *
- * Generates recommendations for the given user
- * based on the recommendation engine.
- */
-void RecommendCommand::execute(const vector<string>& result) {
+string RecommendCommand::execute(const vector<string>& result) {
+    // Validation: ensure we have [recommend] [user] [product]
+    if (result.size() < 3) {
+        return "ERR: Usage: recommend [userid] [productid]";
+    }
 
     try {
-
-        // Convert input arguments to integers
+        // Convert input arguments
         int userId = stoi(result[1]);
         int productId = stoi(result[2]);
 
-        // Load all users data from storage
+        // Load and convert data
         auto allData = dataManager.getAllUsersData();
-
-        // Structure required by the recommendation engine:
-        // userId -> set of productIds
         unordered_map<int, unordered_set<int>> converted;
 
-        // Convert string-based data into integer-based data
         for (const auto& pair : allData) {
-
-            const string& userStr = pair.first;
-            const vector<string>& productsStr = pair.second;
-
-            // Convert user ID to integer
-            int uid = stoi(userStr);
-
-            // Convert every product ID to integer
-            for (const string& p : productsStr) {
-
+            int uid = stoi(pair.first);
+            for (const string& p : pair.second) {
                 converted[uid].insert(stoi(p));
             }
         }
 
         // Generate recommendations
-        vector<int> recommendations =
-            RecommendationEngine::recommendProducts(
-                userId,
-                productId,
-                converted
-            );
+        vector<int> recommendations = RecommendationEngine::recommendProducts(
+            userId, productId, converted
+        );
 
-        // Print recommendations separated by spaces
+        // 2. Build the result string instead of printing
+        if (recommendations.empty()) {
+            return "OK: No recommendations found.";
+        }
+
+        string response = "";
         for (size_t i = 0; i < recommendations.size(); ++i) {
-
-            cout << recommendations[i];
-
-            // Avoid trailing space
+            response += to_string(recommendations[i]);
             if (i + 1 < recommendations.size()) {
-                cout << " ";
+                response += " ";
             }
         }
 
-        // End output line
-        cout << endl;
-    }
+        return response;
 
-    // Ignore invalid input or conversion failures
-    catch (...) {
-
-        return;
+    } catch (const std::invalid_argument& e) {
+        return "ERR: UserID and ProductID must be numbers.";
+    } catch (const std::exception& e) {
+        return "ERR: An unexpected error occurred during recommendation.";
     }
 }

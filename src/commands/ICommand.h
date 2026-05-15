@@ -4,31 +4,16 @@
 #include <vector>
 #include <string>
 
-using namespace std;
-
-/**
- * Interface for all application commands.
- *
- * Every command in the system must implement
- * the execute function.
- */
 class ICommand {
-
 public:
-
-    /**
-     * Executes a command using the given arguments.
-     *
-     * result contains:
-     * [0] = command name
-     * [1..] = command arguments
-     */
-    virtual void execute(const vector<string> &result) = 0;
-
-    /**
-     * Virtual destructor for proper polymorphic cleanup.
-     */
     virtual ~ICommand() = default;
+
+    /**
+     * Executes the command logic.
+     * @param args The tokenized command arguments.
+     * @return A message string to be sent back to the user/client.
+     */
+    virtual std::string execute(const std::vector<std::string>& args) = 0;
 };
 
 #endif
