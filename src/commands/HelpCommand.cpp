@@ -1,27 +1,16 @@
 #include "HelpCommand.h"
 
 /**
- * Constructor
- *
- * Initializes the command with an output object
- * used for displaying messages to the user.
- */
-HelpCommand::HelpCommand(IOutput& output)
-    : out(output) {}
-
-/**
  * Executes the help command.
- *
- * Prints all supported commands and their format.
+ * Returns a single string containing all usage instructions.
  */
-void HelpCommand::execute(const std::vector<std::string>& args) {
+std::string HelpCommand::execute(const std::vector<std::string>& args) {
+    std::string helpMenu = "";
 
-    // Print add command usage
-    out.write("add [userid] [productid1] [productid2] ...\n");
+    helpMenu += "add [userid] [productid1] [productid2] ...\n";
+    helpMenu += "recommend [userid] [productid]\n";
+    helpMenu += "help\n";
+    helpMenu += "exit";
 
-    // Print recommend command usage
-    out.write("recommend [userid] [productid]\n");
-
-    // Print help command usage
-    out.write("help\n");
+    return helpMenu;
 }
