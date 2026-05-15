@@ -11,6 +11,7 @@
 #include "commands/ICommand.h"
 #include "ParseCommand.h"
 #include "standardOutput/IOutput.h"
+#include "standardOutput/IConnectionReader.h" 
 
 using namespace std;
 
@@ -29,12 +30,12 @@ public:
     /**
      * Constructor
      *
-     * input       - input stream (usually std::cin)
+     * reader      - connection reader abstraction
      * out         - output abstraction
      * commands    - registered commands map
      * dataManager - shared data manager
      */
-    App(istream& input,
+    App(IConnectionReader& reader,
         IOutput& out,
         map<string, unique_ptr<ICommand>>& commands,
         DataManager& dataManager);
@@ -52,8 +53,7 @@ private:
     // Handles application data operations
     DataManager& dataManager;
 
-    // Input stream used to read commands
-    istream& in;
+    IConnectionReader& reader;
 
     // Output abstraction used for printing
     IOutput& out;
