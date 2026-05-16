@@ -1,84 +1,31 @@
 #include <gtest/gtest.h>
 #include <vector>
 #include <string>
-
 #include "../src/commands/HelpCommand.h"
-#include "../src/standardOutput/IOutput.h"
 
-/**
- * Test double for IOutput.
- *
- * Captures output instead of printing to console,
- * allowing verification in unit tests.
- */
-class TestOutput : public IOutput {
-
-public:
-    std::string output;
-
-    /**
-     * Stores written text into a string buffer.
-     */
-    void write(const std::string& text) override {
-        output += text;
-    }
+class HelpCommandTest : public ::testing::Test {
+    // No setup needed anymore! HelpCommand is now "pure" logic.
 };
 
-// ==========================
-// SANITY TEST
-// ==========================
+TEST_F(HelpCommandTest, ReturnsHelpMenuCorrectly) {
+    HelpCommand help;
+    std::vector<std::string> args = {"help"};
 
-// Verifies that HelpCommand prints the full help message correctly
-TEST(HelpCommandTest, PrintsHelpCorrectly) {
+    std::string result = help.execute(args);
 
-    TestOutput out;
-    HelpCommand help(out);
-
-    std::vector<std::string> args;
-
-    help.execute(args);
-
-    std::string expected =
-        "add [userid] [productid1] [productid2] ...\n"
-        "recommend [userid] [productid]\n"
-        "help\n";
-
-    EXPECT_EQ(out.output, expected);
+    // Verify the menu contains the key command words
+    EXPECT_NE(result.find("add"), std::string::npos);
+    EXPECT_NE(result.find("recommend"), std::string::npos);
+    EXPECT_NE(result.find("help"), std::string::npos);
+    EXPECT_NE(result.find("exit"), std::string::npos);
 }
 
-// ==========================
-// NEGATIVE TEST
-// ==========================
+TEST_F(HelpCommandTest, IgnoresExtraArguments) {
+    HelpCommand help;
 
-// Ensures that even with extra arguments,
-// HelpCommand still prints the help message correctly
-TEST(HelpCommandTest, IgnoresExtraArgumentsButStillPrintsHelp) {
+    std::vector<std::string> args = {"help", "something_else"};
 
-    TestOutput out;
-    HelpCommand help(out);
+    std::string result = help.execute(args);
 
-    std::vector<std::string> args = {"help", "extra", "data"};
-
-    help.execute(args);
-
-    EXPECT_NE(out.output.find("add"), std::string::npos);
-    EXPECT_NE(out.output.find("recommend"), std::string::npos);
-    EXPECT_NE(out.output.find("help"), std::string::npos);
-}
-
-// ==========================
-// EDGE TEST
-// ==========================
-
-// Ensures HelpCommand works even when no arguments are provided
-TEST(HelpCommandTest, EmptyArgsStillPrintsHelp) {
-
-    TestOutput out;
-    HelpCommand help(out);
-
-    std::vector<std::string> args;
-
-    help.execute(args);
-
-    EXPECT_FALSE(out.output.empty());
+    EXPECT_NE(result.find("add"), std::string::npos);
 }

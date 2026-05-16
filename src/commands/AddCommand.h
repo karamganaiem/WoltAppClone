@@ -3,40 +3,20 @@
 
 #include "ICommand.h"
 #include "dataManager/DataManager.h"
+#include <string>
+#include <vector>
 
-/**
- * Command responsible for handling:
- * add [userid] [productid1] [productid2] ...
- *
- * Saves products for a specific user
- * using the DataManager.
- */
 class AddCommand : public ICommand {
-
 private:
-
-    // Handles storage and retrieval of data
     DataManager &dataManager;
 
 public:
+    explicit AddCommand(DataManager &dm) : dataManager(dm) {}
 
     /**
-     * Constructor
-     *
-     * Receives a reference to the shared DataManager.
+     * returns std::string to match the new ICommand interface.
      */
-    explicit AddCommand(DataManager &dm)
-        : dataManager(dm) {}
-
-    /**
-     * Executes the add command.
-     *
-     * args format:
-     * [0] = "add"
-     * [1] = user ID
-     * [2...] = product IDs
-     */
-    void execute(const std::vector<std::string> &args) override;
+    std::string execute(const std::vector<std::string> &args) override;
 };
 
 #endif

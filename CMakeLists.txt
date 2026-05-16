@@ -13,7 +13,6 @@ find_package(GTest REQUIRED)
 include_directories(${GTEST_INCLUDE_DIRS})
 
 # The core files shared by both the app and the tests
-# Notice we added src/App.cpp back here!
 set(MY_CORE_FILES 
     src/App.cpp
     src/dataManager/User.cpp
@@ -30,17 +29,19 @@ set(MY_CORE_FILES
     src/recommendationEngine/RelevantUserFinder.cpp
     src/recommendationEngine/ProductScoreAggregator.cpp
     src/recommendationEngine/ProductRanker.cpp
+    src/server/TcpServer.cpp
+    src/server/SocketOutput.cpp
+    src/server/SocketConnectionReader.cpp # <-- Included in core files
 )
 
 # 1. Build the Main Application
-# This creates the "WoltApp" executable using your main.cpp and core files
 add_executable(WoltApp 
     src/main.cpp 
     ${MY_CORE_FILES}
 )
 
 # 2. Build the Test Runner 
-# This creates the "runMyTests" executable
+# Added the SocketConnectionReaderTest.cpp here
 add_executable(runMyTests 
     tests/UserTest.cpp
     tests/DataManagerTest.cpp
@@ -49,6 +50,9 @@ add_executable(runMyTests
     tests/RecommendCommandTest.cpp
     tests/ParseCommandTest.cpp
     tests/HelpCommandTest.cpp
+    tests/TcpServerTest.cpp
+    tests/SocketOutputTest.cpp
+    tests/SocketConnectionReaderTest.cpp # <-- ADDED: New reader tests
     ${MY_CORE_FILES}
 )
 

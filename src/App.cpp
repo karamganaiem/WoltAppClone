@@ -14,11 +14,11 @@ using namespace std;
  * - command registry
  * - shared data manager
  */
-App::App(istream& input,
+App::App(IConnectionReader& reader,
          IOutput& output,
          map<string, unique_ptr<ICommand>>& commands,
          DataManager& dataManager)
-    : in(input),
+    : reader(reader),
       out(output),
       commands(commands),
       dataManager(dataManager) {}
@@ -33,35 +33,36 @@ App::App(istream& input,
  * 4. Executes the command
  */
 void App::run() {
+    std::string command;
+    try {
+        while (true) {
+            command = reader.readLine();
 
-    string command;
+            if (command == "exit") {
+                out.write("Goodbye!");
+                break;
+            }
 
-    // Read commands until EOF
-    while (getline(in, command)) {
+            std::vector<std::string> result = parser.splitCommand(command);
+            if (result.empty()) continue;
 
-        // Split the command into tokens
-        vector<string> result =
-            parser.splitCommand(command);
-
-        // Ignore invalid or empty input
-        if (result.empty()) {
-            continue;
-        }
-
-        // Search for the command in the registry
-        auto it = commands.find(result[0]);
-
-        // Execute the command if it exists
-        if (it != commands.end()) {
-
-            try {
-
-                it->second->execute(result);
-
-            } catch (const exception& e) {
-
-                // Ignore runtime errors from commands
+            auto it = commands.find(result[0]);
+            if (it != commands.end()) {
+                try {
+                    // 1. Run logic & get the response string
+                    std::string response = it->second->execute(result);
+                    
+                    // 2. Send that response to the client
+                    out.write(response);
+                } catch (const std::exception& e) {
+                    out.write("Error: " + std::string(e.what()));
+                }
+            } else {
+                out.write("Unknown command: " + result[0]);
             }
         }
+    } catch (const std::exception& e) {
+        // This handles the "Student B" requirement for graceful disconnect
+        std::cout << "Connection ended: " << e.what() << std::endl;
     }
 }
