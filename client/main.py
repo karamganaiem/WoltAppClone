@@ -44,11 +44,14 @@ def main():
     except TimeoutError:
         print("No response from server")
 
+    except ConnectionRefusedError:
+        print("Connection failed: server is not running or refused the connection")
+
     except OSError:
         print("Connection lost")
 
-    except ConnectionRefusedError:
-        print("Connection failed: server is not running or refused the connection")
+    except KeyboardInterrupt:
+        print("\nClosing client")
 
     finally:
         client.close()
