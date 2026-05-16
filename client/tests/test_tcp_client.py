@@ -82,6 +82,22 @@ class TCPClientTest(unittest.TestCase):
         with self.assertRaises(ConnectionError):
             client.receive_message()
 
+    def test_receive_message_raises_connection_error_on_server_disconnect(self):
+        client = TCPClient("127.0.0.1", 5555)
+
+        mock_socket = Mock()
+        mock_socket.recv.return_value = b""
+
+        client.socket = mock_socket
+
+        with self.assertRaises(ConnectionError):
+            client.receive_message()
+    def test_close_does_nothing_when_socket_is_none(self):
+        client = TCPClient("127.0.0.1", 5555)
+
+        client.close()
+
+        self.assertIsNone(client.socket)
 
 if __name__ == "__main__":
     unittest.main()
