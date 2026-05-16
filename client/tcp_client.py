@@ -9,6 +9,7 @@ class TCPClient:
 
     def connect(self):
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.socket.settimeout(10)
         self.socket.connect((self.server_ip, self.server_port))
 
     def close(self):

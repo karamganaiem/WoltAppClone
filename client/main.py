@@ -41,6 +41,12 @@ def main():
 
             print(f"Server response: {response}")
 
+    except TimeoutError:
+        print("No response from server")
+
+    except OSError:
+        print("Connection lost")
+
     except ConnectionRefusedError:
         print("Connection failed: server is not running or refused the connection")
 
