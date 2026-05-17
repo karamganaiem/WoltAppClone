@@ -80,3 +80,32 @@ TEST(DataManagerTest, UsesInjectedStorageInsteadOfConcreteFileStorage) {
     EXPECT_EQ(retrieved[0], "101");
     EXPECT_EQ(retrieved[1], "102");
 }
+
+TEST(DataManagerTest, DataPersistsAcrossServerRestartLifecycle) {
+    string path = "data/server_restart_persistence_test.txt";
+
+    remove(path.c_str());
+
+    {
+        DataManager firstSession(path);
+        firstSession.saveUserProducts("1", {"101", "102"});
+        firstSession.saveUserProducts("2", {"101", "103"});
+    }
+
+    {
+        DataManager restartedSession(path);
+
+        vector<string> user1Products = restartedSession.getUserProducts("1");
+        vector<string> user2Products = restartedSession.getUserProducts("2");
+
+        ASSERT_EQ(user1Products.size(), 2);
+        EXPECT_EQ(user1Products[0], "101");
+        EXPECT_EQ(user1Products[1], "102");
+
+        ASSERT_EQ(user2Products.size(), 2);
+        EXPECT_EQ(user2Products[0], "101");
+        EXPECT_EQ(user2Products[1], "103");
+    }
+
+    remove(path.c_str());
+}
