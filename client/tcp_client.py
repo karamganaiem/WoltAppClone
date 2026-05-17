@@ -22,8 +22,23 @@ class TCPClient:
             self.socket.sendall((message + "\n").encode())
 
     def receive_message(self):
-        if self.socket is not None:
-            response = self.socket.recv(1024).decode()
-            return response.strip()
+        if self.socket is None:
+            return ""
+
+        chunks = []
+
+        while True:
+            chunk = self.socket.recv(1024)
+
+            if not chunk:
+                raise ConnectionError("Server closed the connection")
+
+            chunks.append(chunk)
+
+            if b"\n" in chunk:
+                break
+
+        response = b"".join(chunks).decode()
+        return response.strip()
 
         return ""        
