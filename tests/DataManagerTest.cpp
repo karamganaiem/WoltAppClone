@@ -1,11 +1,33 @@
 #include <gtest/gtest.h>
 #include "dataManager/DataManager.h"
 #include "dataManager/IDataStorage.h"
+#include "dataManager/ILineStorage.h"
 #include <vector>
 #include <string>
-#include <cstdio> 
+#include <cstdio>
+
 
 using namespace std;
+// Test double used to simulate storage behavior without real file access
+class FakeStorage : public ILineStorage {
+public:
+    vector<string> linesToReturn;
+    vector<string> savedLines;
+
+    void appendLine(const string& userId, const vector<string>& productIds) override {
+        string line = userId;
+
+        for (const string& productId : productIds) {
+            line += " " + productId;
+        }
+
+        savedLines.push_back(line);
+    }
+
+    vector<string> readAllLines() const {
+        return linesToReturn;
+    }
+};
 
 TEST(DataManagerTest, AddAndRetrieveData) {
     // FIXED: Removed ../ so it looks inside WoltApp/data/
@@ -42,4 +64,19 @@ TEST(DataManagerTest, PersistenceAndLoading) {
     // FIXED: Using ASSERT here too
     ASSERT_EQ(retrieved.size(), 2);
     EXPECT_EQ(retrieved[0], "501"); 
+}
+TEST(DataManagerTest, UsesInjectedStorageInsteadOfConcreteFileStorage) {
+    FakeStorage fakeStorage;
+
+    fakeStorage.linesToReturn = {
+        "1 101 102"
+    };
+
+    DataManager dm(fakeStorage);
+
+    vector<string> retrieved = dm.getUserProducts("1");
+
+    ASSERT_EQ(retrieved.size(), 2);
+    EXPECT_EQ(retrieved[0], "101");
+    EXPECT_EQ(retrieved[1], "102");
 }
