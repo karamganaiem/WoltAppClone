@@ -1,31 +1,36 @@
 #include <gtest/gtest.h>
+#include "../src/commands/HelpCommand.h"
 #include <vector>
 #include <string>
-#include "../src/commands/HelpCommand.h"
+#include <algorithm>
 
-class HelpCommandTest : public ::testing::Test {
-    // No setup needed anymore! HelpCommand is now "pure" logic.
-};
+using namespace std;
 
-TEST_F(HelpCommandTest, ReturnsHelpMenuCorrectly) {
-    HelpCommand help;
-    std::vector<std::string> args = {"help"};
 
-    std::string result = help.execute(args);
+//  check if the HelpCommand output in correct
+TEST(HelpCommandTest, CorrectHelpOutput) {
+    HelpCommand helpCommand;
 
-    // Verify the menu contains the key command words
-    EXPECT_NE(result.find("add"), std::string::npos);
-    EXPECT_NE(result.find("recommend"), std::string::npos);
-    EXPECT_NE(result.find("help"), std::string::npos);
-    EXPECT_NE(result.find("exit"), std::string::npos);
+    // execute the command
+    string output = helpCommand.execute({});
+
+    // check that the output matches the expected lines
+    string expectedoutput =
+        "DELETE, arguments:[userid] [productid1] [productid2] ...\n"
+        "GET, arguments: [userid] [movieid]\n"
+        "PATCH, arguments: [userid] [productid1] [productid2] ...\n"
+        "POST, arguments: [userid] [productid1] [productid2] ...\n"
+        "help\n";
+    EXPECT_EQ(expectedoutput, output);
 }
 
-TEST_F(HelpCommandTest, IgnoresExtraArguments) {
-    HelpCommand help;
+    // check if the output is not empty
+TEST(HelpCommandTest, CorrectHelpOutputSize) {
+    HelpCommand helpCommand;
 
-    std::vector<std::string> args = {"help", "something_else"};
+    // execute the command
+    string output = helpCommand.execute({});
 
-    std::string result = help.execute(args);
+    EXPECT_FALSE(output.empty());
 
-    EXPECT_NE(result.find("add"), std::string::npos);
 }
