@@ -9,6 +9,10 @@ DataManager::DataManager(const string& path)
     loadAllData();
 }
 
+/**
+ * Dependency injection constructor used mainly for testing
+ * and abstraction-based storage access.
+ */
 DataManager::DataManager(ILineStorage& storage)
     : fileStorage(""), storage(storage) {
     loadAllData();
