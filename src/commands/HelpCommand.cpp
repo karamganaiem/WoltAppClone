@@ -7,10 +7,10 @@
 std::string HelpCommand::execute(const std::vector<std::string>& args) {
     std::string helpMenu = "";
 
-    helpMenu += "add [userid] [productid1] [productid2] ...\n";
-    helpMenu += "recommend [userid] [productid]\n";
+    helpMenu += "DELETE, arguments:[userid] [productid1] [productid2] ...\n";
+    helpMenu += "GET, arguments:[userid] [productid]\n";
+    helpMenu += "PATCH, arguments:[userid] [productid1] [productid2] ...\n";
+    helpMenu += "POST, arguments:[userid] [productid1] [productid2] ...\n";
     helpMenu += "help\n";
-    helpMenu += "exit";
-
     return helpMenu;
 }
