@@ -44,7 +44,7 @@ public:
     const std::map<std::string, std::vector<std::string>>& getAll() const;
 
     
-    void removeUser(const string& userId);
+    void removeUser(const std::string& userId);
 };
 
 #endif

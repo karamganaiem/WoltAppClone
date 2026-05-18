@@ -86,9 +86,9 @@ TEST(GetCommandTest, ReturnsExpectedRecommendationsForFullDataset) {
     // =========================
 
     string result =
-        getCmd.execute({"GET", "1", "101"});
+        getCmd.execute({"GET", "1", "104"});
 
-    // Expected exact output
+    // Matches assignment example (RecommendationEngineTest)
     string expected =
         "200 Ok\n\n105 106 111 110 112 113 107 108 109 114\n";
 

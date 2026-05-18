@@ -1,4 +1,5 @@
 #include "PatchCommand.h"
+#include <stdexcept>  
 
 using namespace std;
 
@@ -44,7 +45,7 @@ string PatchCommand::execute(const vector<string>& result) {
         }
 
         // Add products to existing user
-        dataManager.addProducts(userID, productsId);
+        dataManager.saveUserProducts(userID, productsId);
 
         return "204 No Content\n";
     }

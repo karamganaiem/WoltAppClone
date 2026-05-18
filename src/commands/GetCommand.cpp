@@ -1,65 +1,89 @@
 #include "GetCommand.h"
 #include <unordered_map>
 #include <unordered_set>
-#include <stdexcept>  
-#include <string>     
+#include <stdexcept>
+#include <string>
+#include <cctype>
 
 using namespace std;
 
-GetCommand::GetCommand(DataManager& dm) : dataManager(dm) {}
-
 string GetCommand::execute(const vector<string>& result) {
-    // Validation: ensure we have [GET] [user] [product]
-    if (result.size() < 3)
-        return "400 Bad Request\n";
-    
-    if (result[1][0] == '-' || result[2][0] == '-') {
+
+    // Must be: GET userId productId
+    if (result.size() < 3) {
         return "400 Bad Request\n";
     }
 
+    const string& userStr = result[1];
+    const string& productStr = result[2];
+
+    // Reject negative numbers early
+    if (userStr[0] == '-' || productStr[0] == '-') {
+        return "400 Bad Request\n";
+    }
+
+    // Ensure both inputs are numeric (prevents stoi crashes)
+    for (char c : userStr) {
+        if (!isdigit(c)) return "400 Bad Request\n";
+    }
+    for (char c : productStr) {
+        if (!isdigit(c)) return "400 Bad Request\n";
+    }
+
+    int userId, productId;
 
     try {
-        // Convert input arguments
-        int userId = stoi(result[1]);
-        int productId = stoi(result[2]);
+        userId = stoi(userStr);
+        productId = stoi(productStr);
+    } catch (...) {
+        return "400 Bad Request\n";
+    }
 
-        // Load and convert data
-        auto allData = dataManager.getAllUsersData();
+    // Load data
+    const auto& allData = dataManager.getAllUsersData();
 
-        if (allData.find(userId) == allData.end()) {
-            return "404 Not Found\n";
-        }
+    // User must exist
+    if (allData.find(userStr) == allData.end()) {
+        return "404 Not Found\n";
+    }
 
-        unordered_map<int, unordered_set<int>> converted;
+    // Convert dataset for recommendation engine
+    unordered_map<int, unordered_set<int>> converted;
 
+    try {
         for (const auto& pair : allData) {
+
+            if (pair.first.empty() || pair.first[0] == '-') {
+                continue;
+            }
+
             int uid = stoi(pair.first);
+
             for (const string& p : pair.second) {
+                if (p.empty() || p[0] == '-') continue;
+
                 converted[uid].insert(stoi(p));
             }
         }
-
-        // Generate recommendations
-        vector<int> recommendations = RecommendationEngine::recommendProducts(userId, productId, converted);
-
-        // 2. Build the result string instead of printing
-        if (recommendations.empty()) {
-            return "";
-        }
-
-        string response = "200 Ok\n\n";
-        for (size_t i = 0; i < recommendations.size(); ++i) {
-            response += to_string(recommendations[i]);
-            if (i + 1 < recommendations.size()) {
-                response += " ";
-            }
-        }
-
-        return response;
-
-    } catch (const std::invalid_argument& e) {
-        return "400 Bad Request\n";
-    } catch (const std::exception& e) {
+    } catch (...) {
         return "400 Bad Request\n";
     }
+
+    // Generate recommendations
+    vector<int> recommendations =
+        RecommendationEngine::recommendProducts(userId, productId, converted);
+
+    // IMPORTANT FIX: never return empty string
+    string response = "200 Ok\n\n";
+
+    for (size_t i = 0; i < recommendations.size(); ++i) {
+        response += to_string(recommendations[i]);
+        if (i + 1 < recommendations.size()) {
+            response += " ";
+        }
+    }
+
+    response += "\n";  // keep output format consistent
+
+    return response;
 }

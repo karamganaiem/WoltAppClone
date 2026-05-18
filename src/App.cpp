@@ -1,68 +1,59 @@
-#include <iostream>
-#include <fstream>
-
 #include "App.h"
+#include "server/SocketConnectionReader.h"
+#include "server/SocketOutput.h"
+
+#include <vector>
+#include <string>
+#include <map>
+#include <memory>
+#include <unistd.h>
+#include <stdexcept>
 
 using namespace std;
 
-/**
- * Constructor
- *
- * Initializes the application with:
- * - input stream
- * - output object
- * - command registry
- * - shared data manager
- */
-App::App(IConnectionReader& reader,
-         IOutput& output,
+App::App(int clientSocket,
          map<string, unique_ptr<ICommand>>& commands,
          DataManager& dataManager)
-    : reader(reader),
-      out(output),
+    : clientSocket(clientSocket),
       commands(commands),
       dataManager(dataManager) {}
 
-/**
- * Main application loop.
- *
- * Continuously:
- * 1. Reads a command from input
- * 2. Parses and validates the command
- * 3. Finds the matching command object
- * 4. Executes the command
- */
 void App::run() {
-    std::string command;
+
+    SocketConnectionReader reader(clientSocket);
+    SocketOutput writer(clientSocket);
+
     try {
         while (true) {
-            command = reader.readLine();
 
-            if (command == "exit") {
-                out.write("Goodbye!");
-                break;
+            // 1. Read full command line safely (TCP-safe)
+            string command = reader.readLine();
+
+            // 2. Parse
+            vector<string> result = parser.splitCommand(command);
+
+            if (result.empty()) {
+                writer.write("400 Bad Request\n");
+                continue;
             }
 
-            std::vector<std::string> result = parser.splitCommand(command);
-            if (result.empty()) continue;
-
+            // 3. Find command
             auto it = commands.find(result[0]);
+
+            string response;
+
             if (it != commands.end()) {
-                try {
-                    // 1. Run logic & get the response string
-                    std::string response = it->second->execute(result);
-                    
-                    // 2. Send that response to the client
-                    out.write(response);
-                } catch (const std::exception& e) {
-                    out.write("Error: " + std::string(e.what()));
-                }
-            } else {
-                out.write("Unknown command: " + result[0]);
-            }
+
+                    response = it->second->execute(result);
+
+            // 4. Send response
+            writer.write(response);
         }
-    } catch (const std::exception& e) {
-        // This handles the "Student B" requirement for graceful disconnect
-        std::cout << "Connection ended: " << e.what() << std::endl;
     }
+
+    }  catch (const runtime_error&) {
+        // Happens when client disconnects in readLine()
+        close(clientSocket);
+    }
+
 }

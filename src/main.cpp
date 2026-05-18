@@ -2,79 +2,67 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <stdexcept>
 
-#include "App.h"
-#include "commands/AddCommand.h"
-#include "commands/HelpCommand.h"
-#include "dataManager/DataManager.h"
-#include "commands/RecommendCommand.h"
 #include "server/TcpServer.h"
-#include "server/SocketConnectionReader.h" 
-#include "server/SocketOutput.h"           
+#include "App.h"
+
+#include "commands/PostCommand.h"
+#include "commands/GetCommand.h"
+#include "commands/PatchCommand.h"
+#include "commands/DeleteCommand.h"
+#include "commands/HelpCommand.h"
+
+#include "dataManager/DataManager.h"
 
 using namespace std;
 
-/**
- * Registers commands for the system.
- */
 void registerCommands(
     map<string, unique_ptr<ICommand>>& commands,
     DataManager& dataManager) {
 
-    commands["add"] = make_unique<AddCommand>(dataManager);
-    commands["recommend"] = make_unique<RecommendCommand>(dataManager);
+    commands["POST"] = make_unique<PostCommand>(dataManager);
+    commands["GET"] = make_unique<GetCommand>(dataManager);
+    commands["PATCH"] = make_unique<PatchCommand>(dataManager);
+    commands["DELETE"] = make_unique<DeleteCommand>(dataManager);
     commands["help"] = make_unique<HelpCommand>();
 }
 
 int main(int argc, char* argv[]) {
-    // Validate Command Line Arguments
+
     if (argc != 2) {
-        cerr << "Usage: " << argv[0] << " <port>" << endl;
+        cerr << "Usage: ./WoltApp <port>" << endl;
         return 1;
     }
 
-    int port = 0;
+    int port;
+
     try {
-        // Parse and validate port number
         port = stoi(argv[1]);
     } catch (...) {
-        cerr << "Invalid port number." << endl;
+        cerr << "Invalid port" << endl;
         return 1;
     }
 
-    try {
-        // Initialize TCP Server
-        TcpServer server(port);
-        
-        // Create, Bind, Listen
-        server.start();        
-        cout << "Server is listening on port " << port << "..." << endl;
-        
-        // Wait for single client
+    map<string, unique_ptr<ICommand>> commands;
+
+    DataManager dataManager("data/DataBase.txt");
+
+    registerCommands(commands, dataManager);
+
+    TcpServer server(port);
+    server.start();
+
+    cout << "Server started on port " << port << endl;
+
+    while (true) {
+
         server.acceptClient();
-        cout << "Client connected successfully!" << endl;
 
-        // --- THE INTEGRATION ---
-        
-        // Create the Network Adapters using the connected socket
-        SocketConnectionReader reader(server.getClientSocket());
-        SocketOutput writer(server.getClientSocket());
+        int clientSocket = server.getClientSocket();
 
-        // Setup Data and Commands
-        DataManager dataManager("data/DataBase.txt"); // Ensure this file exists!
-        map<string, unique_ptr<ICommand>> commands;
-        registerCommands(commands, dataManager);
+        App app(clientSocket, commands, dataManager);
 
-        // Launch the App loop
-        App app(reader, writer, commands, dataManager); 
         app.run();
-
-        cout << "Server shutting down cleanly." << endl;
-
-    } catch (const exception& e) {
-        cerr << "Server Error: " << e.what() << endl;
-        return 1;
     }
 
     return 0;

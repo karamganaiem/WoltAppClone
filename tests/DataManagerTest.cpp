@@ -24,8 +24,13 @@ public:
         savedLines.push_back(line);
     }
 
-    vector<string> readAllLines() const {
+    vector<string> readAllLines() const override {
         return linesToReturn;
+    }
+
+    void clear() override {
+        savedLines.clear();
+        linesToReturn.clear();
     }
 };
 

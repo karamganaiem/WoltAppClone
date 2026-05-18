@@ -46,7 +46,7 @@ def main():
             # Wait for server response
             response = client.receive_message()
 
-            print(f"Server response: {response}")
+            print(f"{response}")
 
     except TimeoutError:
         print("No response from server")

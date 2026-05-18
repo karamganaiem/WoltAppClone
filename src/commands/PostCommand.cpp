@@ -1,4 +1,5 @@
 #include "PostCommand.h"
+#include <stdexcept>  
 
 using namespace std;
 
@@ -21,10 +22,7 @@ string PostCommand::execute(const vector<string>& result) {
             return "400 Bad Request\n";
         }
 
-        // Check existing user
-        const auto& users = dataManager.getAllUsersData();
-
-        if (users.find(userID) != users.end()) {
+        if (!dataManager.getUserProducts(userID).empty()) {
             return "400 Bad Request\n";
         }
 

@@ -60,7 +60,7 @@ public:
      */
     const std::map<std::string, std::vector<std::string>>& getAllUsersData() const override;
 
-    void deleteProducts(const string& userId, const vector<string>& productIds);
+    void deleteProducts(const std::string& userId, const std::vector<std::string>& productIds);
 
     void rewriteStorage();
 };

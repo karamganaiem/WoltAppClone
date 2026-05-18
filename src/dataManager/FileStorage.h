@@ -39,6 +39,8 @@ public:
      * @return std::vector<std::string> A list containing all lines read from the file.
      */
     std::vector<std::string> readAllLines() const override;
+
+    void clear() override;
 };
 
 #endif

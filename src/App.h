@@ -4,24 +4,23 @@
 #include <string>
 #include <vector>
 #include <map>
-#include <iostream>
 #include <memory>
 
 #include "dataManager/DataManager.h"
 #include "commands/ICommand.h"
 #include "ParseCommand.h"
-#include "standardOutput/IOutput.h"
-#include "standardOutput/IConnectionReader.h" 
 
 using namespace std;
 
 /**
- * Main application class.
+ * Main TCP application session class.
  *
  * Responsible for:
- * - Reading user input
- * - Parsing commands
- * - Executing the correct command
+ * - Receiving commands from connected TCP client
+ * - Parsing incoming requests
+ * - Executing matching commands
+ * - Sending responses back through socket
+ * - Maintaining persistent client connection
  */
 class App {
 
@@ -30,38 +29,37 @@ public:
     /**
      * Constructor
      *
-     * reader      - connection reader abstraction
-     * out         - output abstraction
-     * commands    - registered commands map
-     * dataManager - shared data manager
+     * clientSocket - connected TCP client socket
+     * commands     - registered command implementations
+     * dataManager  - shared persistence layer
      */
-    App(IConnectionReader& reader,
-        IOutput& out,
+    App(int clientSocket,
         map<string, unique_ptr<ICommand>>& commands,
         DataManager& dataManager);
 
     /**
-     * Starts the main command loop.
+     * Starts the main TCP communication loop.
      *
-     * Continuously reads commands from input
-     * and executes matching commands.
+     * Continuously:
+     * - receives client requests
+     * - parses commands
+     * - executes matching commands
+     * - sends responses back to client
      */
     void run();
 
 private:
 
-    // Handles application data operations
+    // Connected client socket descriptor used for TCP communication.
+    int clientSocket;
+
+    // Handles application data operations and persistence.
     DataManager& dataManager;
 
-    IConnectionReader& reader;
-
-    // Output abstraction used for printing
-    IOutput& out;
-
-    // Maps command names to command objects
+    // Maps command names to concrete command implementations.
     map<string, unique_ptr<ICommand>>& commands;
 
-    // Responsible for parsing and validating commands
+    // Responsible for parsing incoming command strings.
     ParseCommand parser;
 };
 
