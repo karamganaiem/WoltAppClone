@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include "ILineStorage.h"
 
 /**
  * @class DataManager
@@ -15,7 +16,8 @@
 class DataManager : public IDataStorage {
 private:
     FileStorage fileStorage; // Handles persistent file storage operations
-    UserCache userCache;     // In-memory cache for fast data retrieval
+    ILineStorage& storage; // Abstract storage dependency used for persistence operations
+    UserCache userCache; // In-memory cache for fast data retrieval
 
 public:
     /**
@@ -24,6 +26,11 @@ public:
      * @param path The file path used for the underlying file storage.
      */
     explicit DataManager(const std::string& path);
+    /**
+    * @brief Dependency injection constructor used mainly for testing
+    *        and abstraction-based storage access.
+    */
+    explicit DataManager(ILineStorage& storage);
     
     /**
      * @brief Saves a list of product IDs for a specific user.
