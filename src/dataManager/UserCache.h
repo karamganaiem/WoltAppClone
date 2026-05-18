@@ -42,6 +42,9 @@ public:
      * @return const std::map<std::string, std::vector<std::string>>& A map containing all users and their products.
      */
     const std::map<std::string, std::vector<std::string>>& getAll() const;
+
+    
+    void removeUser(const string& userId);
 };
 
 #endif
