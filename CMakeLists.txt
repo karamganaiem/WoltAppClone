@@ -52,7 +52,8 @@ add_executable(runMyTests
     tests/HelpCommandTest.cpp
     tests/TcpServerTest.cpp
     tests/SocketOutputTest.cpp
-    tests/SocketConnectionReaderTest.cpp # <-- ADDED: New reader tests
+    tests/SocketConnectionReaderTest.cpp
+    tests/FileStorageTest.cpp # <-- ADDED: New reader tests
     ${MY_CORE_FILES}
 )
 
