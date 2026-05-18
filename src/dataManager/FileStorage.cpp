@@ -39,3 +39,10 @@ vector<string> FileStorage::readAllLines() const {
     inputFile.close();
     return lines;
 }
+
+void FileStorage::clear() {
+
+    ofstream file(path, ios::trunc);
+
+    file.close();
+}

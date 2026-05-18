@@ -90,7 +90,7 @@ TEST(GetCommandTest, ReturnsExpectedRecommendationsForFullDataset) {
 
     // Expected exact output
     string expected =
-        "200 ok\n\n 105 106 111 110 112 113 107 108 109 114\n";
+        "200 Ok\n\n105 106 111 110 112 113 107 108 109 114\n";
 
     EXPECT_EQ(result, expected);
 

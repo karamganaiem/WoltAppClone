@@ -21,6 +21,7 @@ public:
     ) = 0;
 
     virtual std::vector<std::string> readAllLines() const = 0;
+    virtual void clear() = 0;
 };
 
 #endif

@@ -60,3 +60,59 @@ vector<string> DataManager::getUserProducts(const string& userId) const {
 const map<string, vector<string>>& DataManager::getAllUsersData() const {
     return userCache.getAll();
 }
+
+// Delete products from user
+void DataManager::deleteProducts( const string& userId, const vector<string>& productIds) {
+
+    // Get current products of the user from cache
+    vector<string> currentProducts = userCache.getProducts(userId);
+
+    vector<string> updatedProducts;
+
+    // Keep only products that are NOT in the delete list
+    for (const string& product : currentProducts) {
+
+        bool shouldDelete = false;
+
+        // Check if current product is in deletion list
+        for (const string& toDelete : productIds) {
+
+            if (product == toDelete) {
+                shouldDelete = true;
+                break;
+            }
+        }
+
+        // If not marked for deletion, keep it
+        if (!shouldDelete) {
+            updatedProducts.push_back(product);
+        }
+    }
+
+    // Remove user from cache completely
+    userCache.removeUser(userId);
+
+    // Re-add user only if there are remaining products
+    if (!updatedProducts.empty()) {
+        userCache.addProducts(userId, updatedProducts);
+    }
+
+    // Rewrite full storage file to reflect changes
+    rewriteStorage();
+}
+
+// Rewrite the entire storage file based on current in-memory cache
+void DataManager::rewriteStorage() {
+
+    // Clear the existing file content
+    storage.clear();
+
+    // Get all users and their products from cache
+    const auto& allUsers = userCache.getAll();
+
+    // Write each user and their products back to storage
+    for (const auto& pair : allUsers) {
+
+        storage.appendLine(pair.first, pair.second);
+    }
+}

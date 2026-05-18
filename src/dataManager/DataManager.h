@@ -59,6 +59,10 @@ public:
      * @return const std::map<std::string, std::vector<std::string>>& A reference to the map containing all user data.
      */
     const std::map<std::string, std::vector<std::string>>& getAllUsersData() const override;
+
+    void deleteProducts(const string& userId, const vector<string>& productIds);
+
+    void rewriteStorage();
 };
 
 #endif

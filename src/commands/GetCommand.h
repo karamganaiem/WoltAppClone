@@ -1,5 +1,5 @@
-#ifndef RECOMMENDCOMMAND_H
-#define RECOMMENDCOMMAND_H
+#ifndef GETCOMMAND_H
+#define GETCOMMAND_H
 
 #include <vector>
 #include <string>
@@ -7,12 +7,12 @@
 #include "recommendationEngine/RecommendationEngine.h"
 #include "dataManager/DataManager.h"
 
-class RecommendCommand : public ICommand {
+class GetCommand : public ICommand {
 private:
     DataManager& dataManager;
 
 public:
-    RecommendCommand(DataManager& dm);
+    GetCommand(DataManager& dm);
 
     /**
      * returns the recommendation result as a string.
