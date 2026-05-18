@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # 1. The C++ Server
+  server:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "12345:12345"
+    container_name: wolt_server
+
+  # 2. The Python Client
+  client:
+    build:
+      context: ./src/client  # Points exactly to where your Python code lives
+      dockerfile: Dockerfile
+    depends_on:
+      - server
+    stdin_open: true # Allows you to interactively type commands
+    tty: true        # Keeps the terminal open
+    # STRICT REQUIREMENT MET: Passes IP and Port as command line arguments
+    command: ["python3", "main.py", "server", "12345"]
+    container_name: wolt_client
+
+  # 3. The C++ Unit Tests
+  unittests:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    # Overrides the server command to run the tests instead
+    command: ["./build/runMyTests"]
+    container_name: wolt_tests

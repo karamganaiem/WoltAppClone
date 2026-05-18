@@ -24,7 +24,7 @@ set(MY_CORE_FILES
     src/commands/PatchCommand.cpp
     src/commands/DeleteCommand.cpp
     src/commands/GetCommand.cpp
-    src/ParseCommand.cpp
+    src/commands/ParseCommand.cpp 
     src/commands/HelpCommand.cpp
     src/recommendationEngine/SimilarityCalculator.cpp
     src/recommendationEngine/RelevantUserFinder.cpp
@@ -32,7 +32,7 @@ set(MY_CORE_FILES
     src/recommendationEngine/ProductRanker.cpp
     src/server/TcpServer.cpp
     src/server/SocketOutput.cpp
-    src/server/SocketConnectionReader.cpp # <-- Included in core files
+    src/server/SocketConnectionReader.cpp
 )
 
 # 1. Build the Main Application
@@ -42,7 +42,6 @@ add_executable(WoltApp
 )
 
 # 2. Build the Test Runner 
-# Added the SocketConnectionReaderTest.cpp here
 add_executable(runMyTests 
     tests/UserTest.cpp
     tests/DataManagerTest.cpp
@@ -56,7 +55,7 @@ add_executable(runMyTests
     tests/TcpServerTest.cpp
     tests/SocketOutputTest.cpp
     tests/SocketConnectionReaderTest.cpp
-    tests/FileStorageTest.cpp # <-- ADDED: New reader tests
+    tests/FileStorageTest.cpp
     ${MY_CORE_FILES}
 )
 

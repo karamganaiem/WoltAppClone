@@ -8,7 +8,7 @@
 
 #include "dataManager/DataManager.h"
 #include "commands/ICommand.h"
-#include "ParseCommand.h"
+#include "commands/ParseCommand.h"
 
 using namespace std;
 

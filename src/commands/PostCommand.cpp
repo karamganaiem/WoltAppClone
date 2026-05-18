@@ -23,7 +23,7 @@ string PostCommand::execute(const vector<string>& result) {
         }
 
         if (!dataManager.getUserProducts(userID).empty()) {
-            return "404 Not Found\n";
+            return "400 Bad Request\n";
         }
 
         vector<string> productsId;
