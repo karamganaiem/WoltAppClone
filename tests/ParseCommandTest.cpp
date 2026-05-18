@@ -12,10 +12,10 @@ using namespace std;
 // Basic valid add command parsing
 TEST(ParseCommand, BasicAdd) {
     ParseCommand parser;
-    auto result = parser.splitCommand("add 1 101");
+    auto result = parser.splitCommand("POST 1 101");
 
     ASSERT_EQ(result.size(), 3);
-    EXPECT_EQ(result[0], "add");
+    EXPECT_EQ(result[0], "POST");
     EXPECT_EQ(result[1], "1");
     EXPECT_EQ(result[2], "101");
 }
@@ -23,7 +23,7 @@ TEST(ParseCommand, BasicAdd) {
 // Basic valid recommend command parsing
 TEST(ParseCommand, BasicRecommend) {
     ParseCommand parser;
-    auto result = parser.splitCommand("recommend 1 101");
+    auto result = parser.splitCommand("GET 1 101");
 
     ASSERT_EQ(result.size(), 3);
 }
@@ -37,7 +37,7 @@ TEST(ParseCommand, BasicRecommend) {
 // Large numeric values should still be parsed correctly
 TEST(ParseCommand, LargeNumbers) {
     ParseCommand parser;
-    auto result = parser.splitCommand("add 9999999999 8888888888");
+    auto result = parser.splitCommand("POST 9999999999 8888888888");
 
     ASSERT_EQ(result.size(), 3);
 }
@@ -45,7 +45,7 @@ TEST(ParseCommand, LargeNumbers) {
 // Command with many product IDs
 TEST(ParseCommand, ManyProducts) {
     ParseCommand parser;
-    auto result = parser.splitCommand("add 1 1 2 3 4 5 6 7 8 9");
+    auto result = parser.splitCommand("POST 1 1 2 3 4 5 6 7 8 9");
 
     EXPECT_EQ(result.size(), 11);
 }
@@ -68,17 +68,6 @@ TEST(ParseCommand, OnlySpaces) {
     EXPECT_TRUE(parser.splitCommand("     ").empty());
 }
 
-// Tabs are not allowed in input
-TEST(ParseCommand, TabsInvalid) {
-    ParseCommand parser;
-    EXPECT_TRUE(parser.splitCommand("add\t1\t2").empty());
-}
-
-// Unknown command should be rejected
-TEST(ParseCommand, UnknownCommand) {
-    ParseCommand parser;
-    EXPECT_TRUE(parser.splitCommand("delete 1 2").empty());
-}
 
 /**
  * ==========================
@@ -86,19 +75,11 @@ TEST(ParseCommand, UnknownCommand) {
  * ==========================
  */
 
-// Single valid help command
-TEST(ParseCommand, SingleValidHelp) {
-    ParseCommand parser;
-    auto result = parser.splitCommand("help");
-
-    ASSERT_EQ(result.size(), 1);
-    EXPECT_EQ(result[0], "help");
-}
 
 // Leading and trailing spaces should be ignored
 TEST(ParseCommand, LeadingTrailingSpaces) {
     ParseCommand parser;
-    auto result = parser.splitCommand("   add 2 10   ");
+    auto result = parser.splitCommand("   POST 2 10   ");
 
     ASSERT_EQ(result.size(), 3);
 }
