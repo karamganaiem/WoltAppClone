@@ -36,3 +36,7 @@ const map<string, vector<string>>& UserCache::getAll() const {
     // Return a read-only reference directly to avoid expensive copying
     return memory;
 }
+
+void UserCache::removeUser(const string& userId) {
+    users.erase(userId);
+}

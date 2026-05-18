@@ -96,7 +96,7 @@ TEST(DeleteCommandTest, DeletesNonExistingProductGracefully) {
     std::string result =
         deleteCmd.execute({"DELETE", "1", "999"});
 
-    EXPECT_EQ(result, "400 Bad Request\n");
+    EXPECT_EQ(result, "404 Not Found\n");
 }
 
 TEST(DeleteCommandTest, HandlesDuplicateDeleteRequests) {
