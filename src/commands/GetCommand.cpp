@@ -1,4 +1,4 @@
-#include "RecommendCommand.h"
+#include "GetCommand.h"
 #include <unordered_map>
 #include <unordered_set>
 #include <stdexcept>  
@@ -6,13 +6,17 @@
 
 using namespace std;
 
-RecommendCommand::RecommendCommand(DataManager& dm) : dataManager(dm) {}
+GetCommand::GetCommand(DataManager& dm) : dataManager(dm) {}
 
-string RecommendCommand::execute(const vector<string>& result) {
-    // Validation: ensure we have [recommend] [user] [product]
-    if (result.size() < 3) {
-        return "ERR: Usage: recommend [userid] [productid]";
+string GetCommand::execute(const vector<string>& result) {
+    // Validation: ensure we have [GET] [user] [product]
+    if (result.size() < 3)
+        return "400 Bad Request\n";
+    
+    if (result[1][0] == '-' || result[2][0] == '-') {
+        return "400 Bad Request\n";
     }
+
 
     try {
         // Convert input arguments
@@ -21,6 +25,11 @@ string RecommendCommand::execute(const vector<string>& result) {
 
         // Load and convert data
         auto allData = dataManager.getAllUsersData();
+
+        if (allData.find(userId) == allData.end()) {
+            return "404 Not Found\n";
+        }
+
         unordered_map<int, unordered_set<int>> converted;
 
         for (const auto& pair : allData) {
@@ -31,16 +40,14 @@ string RecommendCommand::execute(const vector<string>& result) {
         }
 
         // Generate recommendations
-        vector<int> recommendations = RecommendationEngine::recommendProducts(
-            userId, productId, converted
-        );
+        vector<int> recommendations = RecommendationEngine::recommendProducts(userId, productId, converted);
 
         // 2. Build the result string instead of printing
         if (recommendations.empty()) {
-            return "OK: No recommendations found.";
+            return "";
         }
 
-        string response = "";
+        string response = "200 Ok\n\n";
         for (size_t i = 0; i < recommendations.size(); ++i) {
             response += to_string(recommendations[i]);
             if (i + 1 < recommendations.size()) {
@@ -51,8 +58,8 @@ string RecommendCommand::execute(const vector<string>& result) {
         return response;
 
     } catch (const std::invalid_argument& e) {
-        return "ERR: UserID and ProductID must be numbers.";
+        return "400 Bad Request\n";
     } catch (const std::exception& e) {
-        return "ERR: An unexpected error occurred during recommendation.";
+        return "400 Bad Request\n";
     }
 }
