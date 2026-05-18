@@ -38,5 +38,6 @@ const map<string, vector<string>>& UserCache::getAll() const {
 }
 
 void UserCache::removeUser(const string& userId) {
-    users.erase(userId);
+    // Remove user completely from cache
+    memory.erase(userId);
 }

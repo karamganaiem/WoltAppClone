@@ -17,9 +17,9 @@ TEST(HelpCommandTest, CorrectHelpOutput) {
     // check that the output matches the expected lines
     string expectedoutput =
         "DELETE, arguments:[userid] [productid1] [productid2] ...\n"
-        "GET, arguments: [userid] [productid]\n"
-        "PATCH, arguments: [userid] [productid1] [productid2] ...\n"
-        "POST, arguments: [userid] [productid1] [productid2] ...\n"
+        "GET, arguments:[userid] [productid]\n"
+        "PATCH, arguments:[userid] [productid1] [productid2] ...\n"
+        "POST, arguments:[userid] [productid1] [productid2] ...\n"
         "help\n";
     EXPECT_EQ(expectedoutput, output);
 }

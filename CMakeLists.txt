@@ -20,11 +20,12 @@ set(MY_CORE_FILES
     src/dataManager/UserCache.cpp
     src/dataManager/DataManager.cpp
     src/recommendationEngine/RecommendationEngine.cpp
-    src/commands/AddCommand.cpp
-    src/commands/RecommendCommand.cpp
+    src/commands/PostCommand.cpp
+    src/commands/PatchCommand.cpp
+    src/commands/DeleteCommand.cpp
+    src/commands/GetCommand.cpp
     src/ParseCommand.cpp
     src/commands/HelpCommand.cpp
-    src/standardOutput/ConsoleOutput.cpp
     src/recommendationEngine/SimilarityCalculator.cpp
     src/recommendationEngine/RelevantUserFinder.cpp
     src/recommendationEngine/ProductScoreAggregator.cpp
@@ -46,8 +47,10 @@ add_executable(runMyTests
     tests/UserTest.cpp
     tests/DataManagerTest.cpp
     tests/RecommendationEngineTest.cpp
-    tests/AddCommandTest.cpp
-    tests/RecommendCommandTest.cpp
+    tests/PostCommandTest.cpp
+    tests/PatchCommandTest.cpp
+    tests/DeleteCommandTest.cpp
+    tests/GetCommandTest.cpp
     tests/ParseCommandTest.cpp
     tests/HelpCommandTest.cpp
     tests/TcpServerTest.cpp

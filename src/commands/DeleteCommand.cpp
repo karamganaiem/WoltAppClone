@@ -1,10 +1,7 @@
 #include "DeleteCommand.h"
+#include <stdexcept>  
 
 using namespace std;
-
-// Constructor: store reference to DataManager for later use
-DeleteCommand::DeleteCommand(DataManager& dm)
-    : dataManager(dm) {}
 
 // Execute DELETE command: removes products from a user
 string DeleteCommand::execute(const vector<string>& result) {

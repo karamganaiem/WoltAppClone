@@ -12,7 +12,7 @@ private:
     DataManager& dataManager;
 
 public:
-    GetCommand(DataManager& dm);
+    explicit GetCommand(DataManager& dm) : dataManager(dm) {}
 
     /**
      * returns the recommendation result as a string.

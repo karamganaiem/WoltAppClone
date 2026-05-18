@@ -42,7 +42,7 @@ vector<string> FileStorage::readAllLines() const {
 
 void FileStorage::clear() {
 
-    ofstream file(path, ios::trunc);
+    ofstream file(filePath, ios::trunc);
 
     file.close();
 }

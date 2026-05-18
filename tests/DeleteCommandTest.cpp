@@ -1,10 +1,15 @@
 #include <gtest/gtest.h>
 #include <vector>
 #include <string>
+#include <fstream>
+#include <filesystem>
 
 #include "../src/commands/PostCommand.h"
 #include "../src/commands/DeleteCommand.h"
 #include "../src/dataManager/DataManager.h"
+
+using namespace std;
+namespace fs = std::filesystem;
 
 //
 // =========================
@@ -13,31 +18,37 @@
 //
 
 TEST(DeleteCommandTest, DeletesProductsSuccessfully) {
-    DataManager dm("data/TestDB.txt");
+    string file = "test_delete.txt";
+    ofstream(file).close();
 
+    DataManager dm(file);
     PostCommand postCmd(dm);
     DeleteCommand deleteCmd(dm);
 
     postCmd.execute({"POST", "1", "100", "101"});
 
-    std::string result =
-        deleteCmd.execute({"DELETE", "1", "100"});
+    string result = deleteCmd.execute({"DELETE", "1", "100"});
 
     EXPECT_EQ(result, "204 No Content\n");
+
+    fs::remove(file);
 }
 
 TEST(DeleteCommandTest, DeletesMultipleProductsSuccessfully) {
-    DataManager dm("data/TestDB.txt");
+    string file = "test_delete_multi.txt";
+    ofstream(file).close();
 
+    DataManager dm(file);
     PostCommand postCmd(dm);
     DeleteCommand deleteCmd(dm);
 
     postCmd.execute({"POST", "1", "100", "101", "102"});
 
-    std::string result =
-        deleteCmd.execute({"DELETE", "1", "100", "101"});
+    string result = deleteCmd.execute({"DELETE", "1", "100", "101"});
 
     EXPECT_EQ(result, "204 No Content\n");
+
+    fs::remove(file);
 }
 
 //
@@ -47,36 +58,45 @@ TEST(DeleteCommandTest, DeletesMultipleProductsSuccessfully) {
 //
 
 TEST(DeleteCommandTest, ReturnsNotFoundForUnknownUser) {
-    DataManager dm("data/TestDB.txt");
+    string file = "test_delete.txt";
+    ofstream(file).close();
 
+    DataManager dm(file);
     DeleteCommand deleteCmd(dm);
 
-    std::string result =
-        deleteCmd.execute({"DELETE", "3", "100"});
+    string result = deleteCmd.execute({"DELETE", "3", "100"});
 
     EXPECT_EQ(result, "404 Not Found\n");
+
+    fs::remove(file);
 }
 
 TEST(DeleteCommandTest, ReturnsBadRequestOnMissingArguments) {
-    DataManager dm("data/TestDB.txt");
+    string file = "test_delete.txt";
+    ofstream(file).close();
 
+    DataManager dm(file);
     DeleteCommand deleteCmd(dm);
 
-    std::string result =
-        deleteCmd.execute({"DELETE"});
+    string result = deleteCmd.execute({"DELETE"});
 
     EXPECT_EQ(result, "400 Bad Request\n");
+
+    fs::remove(file);
 }
 
 TEST(DeleteCommandTest, ReturnsBadRequestWhenMissingProducts) {
-    DataManager dm("data/TestDB.txt");
+    string file = "test_delete.txt";
+    ofstream(file).close();
 
+    DataManager dm(file);
     DeleteCommand deleteCmd(dm);
 
-    std::string result =
-        deleteCmd.execute({"DELETE", "1"});
+    string result = deleteCmd.execute({"DELETE", "1"});
 
     EXPECT_EQ(result, "400 Bad Request\n");
+
+    fs::remove(file);
 }
 
 //
@@ -86,22 +106,27 @@ TEST(DeleteCommandTest, ReturnsBadRequestWhenMissingProducts) {
 //
 
 TEST(DeleteCommandTest, DeletesNonExistingProductGracefully) {
-    DataManager dm("data/TestDB.txt");
+    string file = "test_delete.txt";
+    ofstream(file).close();
 
+    DataManager dm(file);
     PostCommand postCmd(dm);
     DeleteCommand deleteCmd(dm);
 
     postCmd.execute({"POST", "1", "100"});
 
-    std::string result =
-        deleteCmd.execute({"DELETE", "1", "999"});
+    string result = deleteCmd.execute({"DELETE", "1", "999"});
 
     EXPECT_EQ(result, "404 Not Found\n");
+
+    fs::remove(file);
 }
 
 TEST(DeleteCommandTest, HandlesDuplicateDeleteRequests) {
-    DataManager dm("data/TestDB.txt");
+    string file = "test_delete.txt";
+    ofstream(file).close();
 
+    DataManager dm(file);
     PostCommand postCmd(dm);
     DeleteCommand deleteCmd(dm);
 
@@ -109,8 +134,9 @@ TEST(DeleteCommandTest, HandlesDuplicateDeleteRequests) {
 
     deleteCmd.execute({"DELETE", "1", "100"});
 
-    std::string result =
-        deleteCmd.execute({"DELETE", "1", "100"});
+    string result = deleteCmd.execute({"DELETE", "1", "100"});
 
     EXPECT_EQ(result, "404 Not Found\n");
+
+    fs::remove(file);
 }
