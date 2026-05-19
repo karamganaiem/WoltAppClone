@@ -89,8 +89,6 @@ void DataManager::deleteProducts( const string& userId, const vector<string>& pr
         }
     }
 
-        // IMPORTANT CHANGE:
-    // Do NOT remove the user completely anymore
 
     // Always update user with new product list (even if empty)
     userCache.updateUser(userId, updatedProducts);

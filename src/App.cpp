@@ -45,11 +45,12 @@ void App::run() {
             if (it != commands.end()) {
 
                     response = it->second->execute(result);
-
+            } else {
+                response = "400 Bad Request\n";
+            }
             // 4. Send response
             writer.write(response);
         }
-    }
 
     }  catch (const runtime_error&) {
         // Happens when client disconnects in readLine()

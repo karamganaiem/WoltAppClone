@@ -11,7 +11,7 @@ using namespace std;
  *
  * Validates the input, checks whether the user exists,
  * updates the user's product list,
- * and returns an HTTP-style response.
+ * and returns an response.
  *
  * @param result Vector containing command arguments.
  * @return Response message indicating success or failure.

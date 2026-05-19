@@ -4,9 +4,6 @@
 using namespace std;
 
 /**
- * ==========================
- * ParseCommand Unit Tests
- * ==========================
  *
  * These tests validate the behavior of the command parser,
  * ensuring correct tokenization and input validation.
@@ -141,11 +138,7 @@ TEST(ParseCommand, LeadingTrailingSpaces) {
     ASSERT_EQ(result.size(), 3);
 }
 
-//
-// ==========================
-// CASE INSENSITIVITY TESTS
-// ==========================
-//
+
 
 /**
  * Test: Lowercase command name should be normalized.

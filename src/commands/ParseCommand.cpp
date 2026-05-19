@@ -1,4 +1,6 @@
 #include "ParseCommand.h"
+#include <algorithm>
+#include <cctype>
 
 using namespace std;
 
@@ -8,13 +10,6 @@ using namespace std;
  * The function separates the input string by spaces
  * and returns the extracted tokens in a vector.
  *
- * Invalid input cases:
- * - Empty string
- * - Input containing tab characters
- *
- * Example:
- * Input:  "POST 1 101 102"
- * Output: ["POST", "1", "101", "102"]
  *
  * @param commandToSplit Command line entered by the user.
  * @return Vector containing separated command arguments.
@@ -67,10 +62,14 @@ vector<string> ParseCommand::splitCommand(
     }
 
     // Normalize command name (first token only) to uppercase
-    if (!splittedCommand.empty()) {
+   if (!splittedCommand.empty()) {
         string &cmd = splittedCommand[0];
 
         transform(cmd.begin(), cmd.end(), cmd.begin(), [](unsigned char c) { return std::toupper(c); });
+
+        if (cmd == "HELP") {
+            cmd = "help";
+        }
     }
 
     // Return parsed command arguments

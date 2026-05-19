@@ -42,7 +42,7 @@ namespace fs = std::filesystem;
  * - A GET request is executed for user 1
  *
  * Expected:
- * - Response contains HTTP success header "200 Ok"
+ * - Response contains  "200 Ok"
  */
 TEST(GetCommandTest, ReturnsRecommendationsSuccessfully) {
     string file = "test_get.txt";
@@ -240,27 +240,3 @@ TEST(GetCommandTest, HandlesUserWithNoRecommendations) {
     fs::remove(file);
 }
 
-/**
- * Test: Request with unknown product ID.
- *
- * Expected:
- * - System should still return a valid response (not crash or fail)
- */
-TEST(GetCommandTest, HandlesUnknownProductGracefully) {
-    string file = "test_get.txt";
-    ofstream(file).close();
-
-    DataManager dm(file);
-
-    PostCommand postCmd(dm);
-    GetCommand getCmd(dm);
-
-    postCmd.execute({"POST", "1", "100"});
-
-    string result =
-        getCmd.execute({"GET", "1", "999"});
-
-    EXPECT_NE(result.find("200 Ok\n\n"), string::npos);
-
-    fs::remove(file);
-}

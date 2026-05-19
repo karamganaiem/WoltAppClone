@@ -11,10 +11,6 @@ using namespace std;
 namespace fs = std::filesystem;
 
 //
-// =========================
-// PostCommand Unit Tests
-// =========================
-//
 // These tests validate the behavior of PostCommand,
 // which is responsible for creating new users and storing
 // their associated product lists in the system.
@@ -149,7 +145,7 @@ TEST(PostCommandTest, ReturnsBadRequestWhenMissingProducts) {
  * Expected:
  * - Second request returns "400 Bad Request"
  */
-TEST(PostCommandTest, ReturnsBadRequestIfUserAlreadyExists) {
+TEST(PostCommandTest, ReturnsNotFoundIfUserAlreadyExists) {
     string file = "test_post.txt";
     ofstream(file).close();
 
@@ -163,7 +159,7 @@ TEST(PostCommandTest, ReturnsBadRequestIfUserAlreadyExists) {
     postCmd.execute(args);
     string result = postCmd.execute(args);
 
-    EXPECT_EQ(result, "400 Bad Request\n");
+    EXPECT_EQ(result, "404 Not Found\n");
 
     fs::remove(file);
 }

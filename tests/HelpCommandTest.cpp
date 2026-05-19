@@ -7,9 +7,6 @@
 using namespace std;
 
 /**
- * =========================
- * HelpCommand Unit Tests
- * =========================
  *
  * These tests validate the HelpCommand output,
  * ensuring it correctly returns the list of supported commands
@@ -35,15 +32,14 @@ TEST(HelpCommandTest, CorrectHelpOutput) {
 
     HelpCommand helpCommand;
 
-    // Execute help command
-    string output = helpCommand.execute({});
+    string output = helpCommand.execute({"help"});
 
     // Expected help menu output
     string expectedoutput =
-        "DELETE, arguments:[userid] [productid1] [productid2] ...\n"
-        "GET, arguments:[userid] [productid]\n"
-        "PATCH, arguments:[userid] [productid1] [productid2] ...\n"
-        "POST, arguments:[userid] [productid1] [productid2] ...\n"
+        "DELETE, arguments: [userid] [productid1] [productid2] ...\n"
+        "GET, arguments: [userid] [productid]\n"
+        "PATCH, arguments: [userid] [productid1] [productid2] ...\n"
+        "POST, arguments: [userid] [productid1] [productid2] ...\n"
         "help\n";
 
     // Validate exact match
@@ -63,9 +59,14 @@ TEST(HelpCommandTest, CorrectHelpOutputSize) {
 
     HelpCommand helpCommand;
 
-    // Execute help command
-    string output = helpCommand.execute({});
+    string output = helpCommand.execute({"help"});
 
-    // Ensure output is not empty
     EXPECT_FALSE(output.empty());
+}
+
+TEST(HelpCommandTest, ReturnsBadRequestWhenExtraArguments) {
+    HelpCommand helpCommand;
+
+    EXPECT_EQ(helpCommand.execute({"help", "extra"}), "400 Bad Request\n");
+    EXPECT_EQ(helpCommand.execute({"help", "1", "2"}), "400 Bad Request\n");
 }

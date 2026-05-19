@@ -13,17 +13,13 @@ using namespace std;
 namespace fs = std::filesystem;
 
 /**
- * =========================
- * DeleteCommand Unit Tests
- * =========================
- *
  * These tests verify the behavior of the DeleteCommand implementation.
  *
  * Each test follows this structure:
  * - Create a temporary test database file
  * - Initialize DataManager and required commands
  * - Execute operations (POST/PATCH/DELETE)
- * - Validate expected HTTP-style responses
+ * - Validate expected responses
  * - Clean up test file
  */
 
@@ -195,6 +191,44 @@ TEST(DeleteCommandTest, DeletesNonExistingProductGracefully) {
  * Expected:
  * - Second call returns "404 Not Found"
  */
+TEST(DeleteCommandTest, ReturnsNotFoundWhenDuplicateProductInSameRequest) {
+    string file = "test_delete_dup_same_request.txt";
+    ofstream(file).close();
+
+    DataManager dm(file);
+    PostCommand postCmd(dm);
+    DeleteCommand deleteCmd(dm);
+
+    postCmd.execute({"POST", "1", "100", "101", "102", "103"});
+
+    string result = deleteCmd.execute({"DELETE", "1", "101", "101"});
+
+    EXPECT_EQ(result, "404 Not Found\n");
+    EXPECT_EQ(dm.getUserProducts("1"),
+              (vector<string>{"100", "102", "103"}));
+
+    fs::remove(file);
+}
+
+TEST(DeleteCommandTest, AppliesDeletionsBeforeNotFoundInSameRequest) {
+    string file = "test_delete_partial_same_request.txt";
+    ofstream(file).close();
+
+    DataManager dm(file);
+    PostCommand postCmd(dm);
+    DeleteCommand deleteCmd(dm);
+
+    postCmd.execute({"POST", "3", "100", "101", "102"});
+
+    EXPECT_EQ(deleteCmd.execute({"DELETE", "3", "100", "100"}),
+              "404 Not Found\n");
+    EXPECT_EQ(dm.getUserProducts("3"), (vector<string>{"101", "102"}));
+
+    EXPECT_EQ(deleteCmd.execute({"DELETE", "3", "100"}), "404 Not Found\n");
+
+    fs::remove(file);
+}
+
 TEST(DeleteCommandTest, HandlesDuplicateDeleteRequests) {
     string file = "test_delete.txt";
     ofstream(file).close();
@@ -224,10 +258,8 @@ TEST(DeleteCommandTest, HandlesDuplicateDeleteRequests) {
  *   - some products that do not exist
  *
  * Expected:
- * - If your system is strict → return "404 Not Found"
- *   (because at least one product is missing)
- *
- * This test assumes strict behavior (recommended for consistency).
+ * - "404 Not Found" for the missing product
+ * - Products deleted before the failure remain removed
  */
 TEST(DeleteCommandTest, MixedExistingAndNonExistingProducts) {
     string file = "test_delete_mixed.txt";
@@ -237,15 +269,13 @@ TEST(DeleteCommandTest, MixedExistingAndNonExistingProducts) {
     PostCommand postCmd(dm);
     DeleteCommand deleteCmd(dm);
 
-    // Create user with products 100, 101, 102
     postCmd.execute({"POST", "1", "100", "101", "102"});
 
-    // Try deleting:
-    // 100 (exists), 999 (does NOT exist)
     string result =
         deleteCmd.execute({"DELETE", "1", "100", "999"});
 
     EXPECT_EQ(result, "404 Not Found\n");
+    EXPECT_EQ(dm.getUserProducts("1"), (vector<string>{"101", "102"}));
 
     fs::remove(file);
 }

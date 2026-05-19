@@ -18,7 +18,7 @@ using namespace std;
  * and returns a list of recommended products.
  *
  * @param result Vector containing command arguments.
- * @return HTTP-style response string with recommendations or error message.
+ * @return  response string with recommendations or error message.
  */
 string GetCommand::execute(const vector<string>& result) {
 
