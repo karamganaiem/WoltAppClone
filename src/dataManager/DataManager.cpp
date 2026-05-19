@@ -89,13 +89,9 @@ void DataManager::deleteProducts( const string& userId, const vector<string>& pr
         }
     }
 
-    // Remove user from cache completely
-    userCache.removeUser(userId);
 
-    // Re-add user only if there are remaining products
-    if (!updatedProducts.empty()) {
-        userCache.addProducts(userId, updatedProducts);
-    }
+    // Always update user with new product list (even if empty)
+    userCache.updateUser(userId, updatedProducts);
 
     // Rewrite full storage file to reflect changes
     rewriteStorage();

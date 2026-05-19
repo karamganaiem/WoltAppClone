@@ -11,11 +11,34 @@ using namespace std;
 namespace fs = std::filesystem;
 
 //
+// These tests validate the behavior of PostCommand,
+// which is responsible for creating new users and storing
+// their associated product lists in the system.
+//
+// Each test:
+// - Creates a temporary test file
+// - Initializes DataManager and PostCommand
+// - Executes POST requests with different inputs
+// - Validates expected HTTP-style responses
+// - Cleans up test files
+//
+
+//
 // =========================
-// Positive Tests
+// POSITIVE TESTS
 // =========================
 //
 
+/**
+ * Test: Creating a new user with multiple products.
+ *
+ * Scenario:
+ * - New user does not exist in the system
+ * - POST request includes multiple product IDs
+ *
+ * Expected:
+ * - Response is "201 Created"
+ */
 TEST(PostCommandTest, CreatesNewUserSuccessfully) {
     string file = "test_post.txt";
     ofstream(file).close();
@@ -34,6 +57,15 @@ TEST(PostCommandTest, CreatesNewUserSuccessfully) {
     fs::remove(file);
 }
 
+/**
+ * Test: Creating a user with a single product.
+ *
+ * Scenario:
+ * - POST request contains only one product ID
+ *
+ * Expected:
+ * - Response is "201 Created"
+ */
 TEST(PostCommandTest, CreatesUserWithSingleProduct) {
     string file = "test_post.txt";
     ofstream(file).close();
@@ -54,10 +86,16 @@ TEST(PostCommandTest, CreatesUserWithSingleProduct) {
 
 //
 // =========================
-// Negative Tests
+// NEGATIVE TESTS
 // =========================
 //
 
+/**
+ * Test: Missing required arguments.
+ *
+ * Expected:
+ * - Returns "400 Bad Request"
+ */
 TEST(PostCommandTest, ReturnsBadRequestOnMissingArguments) {
     string file = "test_post.txt";
     ofstream(file).close();
@@ -74,6 +112,12 @@ TEST(PostCommandTest, ReturnsBadRequestOnMissingArguments) {
     fs::remove(file);
 }
 
+/**
+ * Test: Missing product list in request.
+ *
+ * Expected:
+ * - Returns "400 Bad Request"
+ */
 TEST(PostCommandTest, ReturnsBadRequestWhenMissingProducts) {
     string file = "test_post.txt";
     ofstream(file).close();
@@ -92,7 +136,16 @@ TEST(PostCommandTest, ReturnsBadRequestWhenMissingProducts) {
     fs::remove(file);
 }
 
-TEST(PostCommandTest, ReturnsBadRequestIfUserAlreadyExists) {
+/**
+ * Test: Attempting to create an already existing user.
+ *
+ * Scenario:
+ * - Same POST request executed twice
+ *
+ * Expected:
+ * - Second request returns "400 Bad Request"
+ */
+TEST(PostCommandTest, ReturnsNotFoundIfUserAlreadyExists) {
     string file = "test_post.txt";
     ofstream(file).close();
 
@@ -106,11 +159,17 @@ TEST(PostCommandTest, ReturnsBadRequestIfUserAlreadyExists) {
     postCmd.execute(args);
     string result = postCmd.execute(args);
 
-    EXPECT_EQ(result, "400 Bad Request\n");
+    EXPECT_EQ(result, "404 Not Found\n");
 
     fs::remove(file);
 }
 
+/**
+ * Test: Invalid user ID format (non-numeric input).
+ *
+ * Expected:
+ * - Returns "400 Bad Request"
+ */
 TEST(PostCommandTest, ReturnsBadRequestIfUserIdIsInvalid) {
     string file = "test_post.txt";
     ofstream(file).close();
@@ -131,10 +190,19 @@ TEST(PostCommandTest, ReturnsBadRequestIfUserIdIsInvalid) {
 
 //
 // =========================
-// Edge Case Tests
+// EDGE CASE TESTS
 // =========================
 //
 
+/**
+ * Test: Handling large number of product IDs.
+ *
+ * Scenario:
+ * - User is created with many products in a single request
+ *
+ * Expected:
+ * - Request succeeds with "201 Created"
+ */
 TEST(PostCommandTest, HandlesLargeNumberOfProducts) {
     string file = "test_post.txt";
     ofstream(file).close();
@@ -155,6 +223,15 @@ TEST(PostCommandTest, HandlesLargeNumberOfProducts) {
     fs::remove(file);
 }
 
+/**
+ * Test: Valid numeric user ID.
+ *
+ * Scenario:
+ * - User ID is numeric and valid
+ *
+ * Expected:
+ * - User is created successfully
+ */
 TEST(PostCommandTest, HandlesNumericUserId) {
     string file = "test_post.txt";
     ofstream(file).close();

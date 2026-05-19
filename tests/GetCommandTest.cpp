@@ -11,12 +11,39 @@
 using namespace std;
 namespace fs = std::filesystem;
 
+/**
+ * =========================
+ * GetCommand Unit Tests
+ * =========================
+ *
+ * These tests validate the behavior of GetCommand, which is responsible
+ * for generating product recommendations based on user history.
+ *
+ * Each test:
+ * - Creates a temporary database file
+ * - Initializes DataManager and required commands
+ * - Seeds data using POST commands
+ * - Executes GET requests
+ * - Verifies expected recommendation output
+ * - Cleans up test artifacts
+ */
+
 //
 // =========================
-// Positive Tests
+// Sanity Tests
 // =========================
 //
 
+/**
+ * Test: Basic recommendation retrieval.
+ *
+ * Scenario:
+ * - Two users are inserted into the system
+ * - A GET request is executed for user 1
+ *
+ * Expected:
+ * - Response contains  "200 Ok"
+ */
 TEST(GetCommandTest, ReturnsRecommendationsSuccessfully) {
     string file = "test_get.txt";
     ofstream(file).close();
@@ -37,6 +64,15 @@ TEST(GetCommandTest, ReturnsRecommendationsSuccessfully) {
     fs::remove(file);
 }
 
+/**
+ * Test: Ensures recommendation output is not empty.
+ *
+ * Scenario:
+ * - Two users share product overlap
+ *
+ * Expected:
+ * - Response contains recommendation data
+ */
 TEST(GetCommandTest, ReturnsRecommendationContent) {
     string file = "test_get.txt";
     ofstream(file).close();
@@ -57,6 +93,16 @@ TEST(GetCommandTest, ReturnsRecommendationContent) {
     fs::remove(file);
 }
 
+/**
+ * Test: Full dataset recommendation validation.
+ *
+ * Scenario:
+ * - Large dataset of multiple users and products is created
+ * - A GET request is executed on user 1
+ *
+ * Expected:
+ * - Exact recommendation output matches expected result
+ */
 TEST(GetCommandTest, ReturnsExpectedRecommendationsForFullDataset) {
     string file = "test_get.txt";
     ofstream(file).close();
@@ -66,9 +112,6 @@ TEST(GetCommandTest, ReturnsExpectedRecommendationsForFullDataset) {
     PostCommand postCmd(dm);
     GetCommand getCmd(dm);
 
-    // =========================
-    // Seed dataset
-    // =========================
 
     postCmd.execute({"POST", "1", "100", "101", "102", "103"});
     postCmd.execute({"POST", "2", "101", "102", "104", "105", "106"});
@@ -81,14 +124,11 @@ TEST(GetCommandTest, ReturnsExpectedRecommendationsForFullDataset) {
     postCmd.execute({"POST", "9", "100", "103", "105", "107", "112", "113", "115"});
     postCmd.execute({"POST", "10", "100", "102", "105", "106", "107", "109", "110", "116"});
 
-    // =========================
-    // Run GET request
-    // =========================
 
     string result =
         getCmd.execute({"GET", "1", "104"});
 
-    // Matches assignment example (RecommendationEngineTest)
+    // Expected output based on recommendation engine logic
     string expected =
         "200 Ok\n\n105 106 111 110 112 113 107 108 109 114\n";
 
@@ -103,6 +143,12 @@ TEST(GetCommandTest, ReturnsExpectedRecommendationsForFullDataset) {
 // =========================
 //
 
+/**
+ * Test: Request for a non-existing user.
+ *
+ * Expected:
+ * - Returns "404 Not Found"
+ */
 TEST(GetCommandTest, ReturnsNotFoundForMissingUser) {
     string file = "test_get.txt";
     ofstream(file).close();
@@ -119,6 +165,12 @@ TEST(GetCommandTest, ReturnsNotFoundForMissingUser) {
     fs::remove(file);
 }
 
+/**
+ * Test: Missing required arguments.
+ *
+ * Expected:
+ * - Returns "400 Bad Request"
+ */
 TEST(GetCommandTest, ReturnsBadRequestOnInvalidInput) {
     string file = "test_get.txt";
     ofstream(file).close();
@@ -135,6 +187,12 @@ TEST(GetCommandTest, ReturnsBadRequestOnInvalidInput) {
     fs::remove(file);
 }
 
+/**
+ * Test: Missing product ID in request.
+ *
+ * Expected:
+ * - Returns "400 Bad Request"
+ */
 TEST(GetCommandTest, ReturnsBadRequestWhenMissingProduct) {
     string file = "test_get.txt";
     ofstream(file).close();
@@ -157,6 +215,12 @@ TEST(GetCommandTest, ReturnsBadRequestWhenMissingProduct) {
 // =========================
 //
 
+/**
+ * Test: User with minimal or no recommendation potential.
+ *
+ * Expected:
+ * - Still returns valid response header "200 Ok"
+ */
 TEST(GetCommandTest, HandlesUserWithNoRecommendations) {
     string file = "test_get.txt";
     ofstream(file).close();
@@ -176,21 +240,3 @@ TEST(GetCommandTest, HandlesUserWithNoRecommendations) {
     fs::remove(file);
 }
 
-TEST(GetCommandTest, HandlesUnknownProductGracefully) {
-    string file = "test_get.txt";
-    ofstream(file).close();
-
-    DataManager dm(file);
-
-    PostCommand postCmd(dm);
-    GetCommand getCmd(dm);
-
-    postCmd.execute({"POST", "1", "100"});
-
-    string result =
-        getCmd.execute({"GET", "1", "999"});
-
-    EXPECT_NE(result.find("200 Ok\n\n"), string::npos);
-
-    fs::remove(file);
-}

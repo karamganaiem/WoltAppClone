@@ -13,10 +13,20 @@ namespace fs = std::filesystem;
 
 //
 // =========================
-// Positive Tests
+// SANITY TESTS
 // =========================
 //
 
+/**
+ * Test: Updating an existing user with multiple new products.
+ *
+ * Scenario:
+ * - User is created using POST
+ * - PATCH is used to add multiple products
+ *
+ * Expected:
+ * - Response is "204 No Content"
+ */
 TEST(PatchCommandTest, UpdatesExistingUserSuccessfully) {
     string file = "test_patch.txt";
     ofstream(file).close();
@@ -36,6 +46,16 @@ TEST(PatchCommandTest, UpdatesExistingUserSuccessfully) {
     fs::remove(file);
 }
 
+/**
+ * Test: Adding a single product using PATCH.
+ *
+ * Scenario:
+ * - User exists in system
+ * - One product is added via PATCH
+ *
+ * Expected:
+ * - Response is "204 No Content"
+ */
 TEST(PatchCommandTest, AddsSingleProductSuccessfully) {
     string file = "test_patch.txt";
     ofstream(file).close();
@@ -57,10 +77,16 @@ TEST(PatchCommandTest, AddsSingleProductSuccessfully) {
 
 //
 // =========================
-// Negative Tests
+// NEGATIVE TESTS
 // =========================
 //
 
+/**
+ * Test: PATCH request for a non-existing user.
+ *
+ * Expected:
+ * - Returns "404 Not Found"
+ */
 TEST(PatchCommandTest, ReturnsNotFoundForMissingUser) {
     string file = "test_patch.txt";
     ofstream(file).close();
@@ -77,6 +103,12 @@ TEST(PatchCommandTest, ReturnsNotFoundForMissingUser) {
     fs::remove(file);
 }
 
+/**
+ * Test: Invalid PATCH input (missing arguments).
+ *
+ * Expected:
+ * - Returns "400 Bad Request"
+ */
 TEST(PatchCommandTest, ReturnsBadRequestForInvalidInput) {
     string file = "test_patch.txt";
     ofstream(file).close();
@@ -93,6 +125,12 @@ TEST(PatchCommandTest, ReturnsBadRequestForInvalidInput) {
     fs::remove(file);
 }
 
+/**
+ * Test: Missing product list in PATCH request.
+ *
+ * Expected:
+ * - Returns "400 Bad Request"
+ */
 TEST(PatchCommandTest, ReturnsBadRequestWhenMissingProducts) {
     string file = "test_patch.txt";
     ofstream(file).close();
@@ -111,10 +149,19 @@ TEST(PatchCommandTest, ReturnsBadRequestWhenMissingProducts) {
 
 //
 // =========================
-// Edge Case Tests
+// EDGE CASE TESTS
 // =========================
 //
 
+/**
+ * Test: Large PATCH request with many products.
+ *
+ * Scenario:
+ * - User is updated with a large number of products
+ *
+ * Expected:
+ * - Operation succeeds with "204 No Content"
+ */
 TEST(PatchCommandTest, HandlesLargeUpdateRequest) {
     string file = "test_patch.txt";
     ofstream(file).close();
@@ -139,6 +186,16 @@ TEST(PatchCommandTest, HandlesLargeUpdateRequest) {
     fs::remove(file);
 }
 
+/**
+ * Test: Duplicate products in PATCH request.
+ *
+ * Scenario:
+ * - Same product is provided multiple times
+ *
+ * Expected:
+ * - System handles duplicates gracefully
+ * - Returns success response
+ */
 TEST(PatchCommandTest, AllowsDuplicateProductsGracefully) {
     string file = "test_patch.txt";
     ofstream(file).close();

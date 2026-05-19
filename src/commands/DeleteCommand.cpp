@@ -50,32 +50,27 @@ string DeleteCommand::execute(const vector<string>& result) {
             productsId.push_back(result[i]);
         }
 
-        // Get all current products of the user
-vector<string> existing = dataManager.getUserProducts(userID);
+        // Delete products in order; stop with 404 when one is missing.
+        // Earlier deletions in the same request are kept.
+        for (const string& product : productsId) {
+            vector<string> current = dataManager.getUserProducts(userID);
+            bool found = false;
 
-    // Check that every product requested for deletion exists
-    for (const string& product : productsId) {
-
-        bool found = false;
-
-        // Search for the product in user's existing products
-        for (const string& current : existing) {
-
-            if (product == current) {
-                found = true;
-                break;
+            for (const string& owned : current) {
+                if (owned == product) {
+                    found = true;
+                    break;
+                }
             }
-        }
 
-        // If product was not found return error
-        if (!found) {
-        return "404 Not Found\n";
+            if (!found) {
+                return "404 Not Found\n";
+            }
+            // Perform deletion in DataManager
+            dataManager.deleteProducts(userID, {product});
         }
-    }
-        // Perform deletion in DataManager
-        dataManager.deleteProducts(userID, productsId);
-
         // Successful deletion response
+
         return "204 No Content\n";
 
     } catch (const invalid_argument&) {

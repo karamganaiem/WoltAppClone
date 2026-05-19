@@ -6,31 +6,67 @@
 
 using namespace std;
 
+/**
+ *
+ * These tests validate the HelpCommand output,
+ * ensuring it correctly returns the list of supported commands
+ * and their usage instructions.
+ */
 
-//  check if the HelpCommand output in correct
+//
+// =========================
+// Sanity Tests
+// =========================
+//
+
+/**
+ * Test: Verify full help menu output is correct.
+ *
+ * Scenario:
+ * - HelpCommand is executed with no arguments
+ *
+ * Expected:
+ * - Output matches the predefined help menu exactly
+ */
 TEST(HelpCommandTest, CorrectHelpOutput) {
+
     HelpCommand helpCommand;
 
-    // execute the command
-    string output = helpCommand.execute({});
+    string output = helpCommand.execute({"help"});
 
-    // check that the output matches the expected lines
+    // Expected help menu output
     string expectedoutput =
-        "DELETE, arguments:[userid] [productid1] [productid2] ...\n"
-        "GET, arguments:[userid] [productid]\n"
-        "PATCH, arguments:[userid] [productid1] [productid2] ...\n"
-        "POST, arguments:[userid] [productid1] [productid2] ...\n"
+        "DELETE, arguments: [userid] [productid1] [productid2] ...\n"
+        "GET, arguments: [userid] [productid]\n"
+        "PATCH, arguments: [userid] [productid1] [productid2] ...\n"
+        "POST, arguments: [userid] [productid1] [productid2] ...\n"
         "help\n";
+
+    // Validate exact match
     EXPECT_EQ(expectedoutput, output);
 }
 
-    // check if the output is not empty
+/**
+ * Test: Ensure help output is not empty.
+ *
+ * Scenario:
+ * - HelpCommand is executed
+ *
+ * Expected:
+ * - Output should not be empty string
+ */
 TEST(HelpCommandTest, CorrectHelpOutputSize) {
+
     HelpCommand helpCommand;
 
-    // execute the command
-    string output = helpCommand.execute({});
+    string output = helpCommand.execute({"help"});
 
     EXPECT_FALSE(output.empty());
+}
 
+TEST(HelpCommandTest, ReturnsBadRequestWhenExtraArguments) {
+    HelpCommand helpCommand;
+
+    EXPECT_EQ(helpCommand.execute({"help", "extra"}), "400 Bad Request\n");
+    EXPECT_EQ(helpCommand.execute({"help", "1", "2"}), "400 Bad Request\n");
 }

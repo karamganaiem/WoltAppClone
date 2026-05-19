@@ -23,4 +23,4 @@ EXPOSE 12345
 
 # STRICT REQUIREMENT MET: Start the Server with the port as an argument
 WORKDIR /app
-CMD ["./WoltApp", "12345"]
+CMD ["./build/WoltApp", "12345"]

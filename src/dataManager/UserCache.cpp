@@ -36,8 +36,8 @@ const map<string, vector<string>>& UserCache::getAll() const {
     // Return a read-only reference directly to avoid expensive copying
     return memory;
 }
+void UserCache::updateUser(const string& userId, const vector<string>& products) {
 
-void UserCache::removeUser(const string& userId) {
-    // Remove user completely from cache
-    memory.erase(userId);
+    auto& ref = memory[userId];
+    ref = products;
 }
