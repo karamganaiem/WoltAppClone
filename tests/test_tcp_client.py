@@ -4,8 +4,17 @@ import socket
 import sys
 import os
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+# 1. Get the directory this test file is in (the 'tests' folder)
+current_dir = os.path.dirname(os.path.abspath(__file__))
 
+# 2. Go up one level (..), then down into the folder holding the client code
+# NOTE: If you put tcp_client.py directly in 'src', change this to '../src'
+src_client_dir = os.path.abspath(os.path.join(current_dir, '../src/client'))
+
+# 3. Add it to Python's path
+sys.path.insert(0, src_client_dir)
+
+# 4. Now the import will find the file!
 from tcp_client import TCPClient
 
 

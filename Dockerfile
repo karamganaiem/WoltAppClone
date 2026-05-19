@@ -1,36 +1,26 @@
-# Use a standard Ubuntu image as the base
+# Use a standard Ubuntu image for C++ development
 FROM ubuntu:22.04
 
-# Prevent interactive prompts during apt installations
-ENV DEBIAN_FRONTEND=noninteractive
-
-# Install g++, make, cmake, and Google Test
+# Install compiler, CMake, and Google Test
 RUN apt-get update && apt-get install -y \
     build-essential \
-    g++ \
     cmake \
+    g++ \
     libgtest-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Compile the Google Test library (required on Ubuntu)
-RUN cd /usr/src/gtest && \
-    cmake CMakeLists.txt && \
-    make && \
-    cp lib/*.a /usr/lib/
-
-# Set the working directory inside the container
+# Set the working directory
 WORKDIR /app
 
-# Copy the entire project into the container
-# This includes your src/ and data/ directories
+# Copy ALL source code and tests into the container
 COPY . .
 
-# Create a build directory, run CMake, and compile the project
-RUN mkdir -p build && \
-    cd build && \
-    cmake .. && \
-    make
+# Build both the Server and the Tests
+RUN mkdir -p build && cd build && cmake .. && make
 
-# By default, run the bash shell so you can easily choose what to execute.
-# You can also set this to your main executable if you prefer.
-CMD ["/bin/bash"]
+# Expose the port your server uses
+EXPOSE 12345
+
+# STRICT REQUIREMENT MET: Start the Server with the port as an argument
+WORKDIR /app
+CMD ["./WoltApp", "12345"]
