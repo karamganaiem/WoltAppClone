@@ -44,7 +44,7 @@ public:
     const std::map<std::string, std::vector<std::string>>& getAll() const;
 
     
-    void removeUser(const std::string& userId);
+    void UserCache::updateUser(const std::string& userId, const std::vector<std::string>& products);
 };
 
 #endif
