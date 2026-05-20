@@ -23,9 +23,21 @@ The project includes:
     * The Python client communicates with the server using TCP sockets.
 
 * **Command Support**:
-    * `add [userid] [productids...]`: Registers products viewed by a specific user.
-    * `recommend [userid] [productid]`: Provides up to 10 product recommendations.
-    * `help`: Displays all available commands.
+
+### POST
+Adds products for a user.
+
+### GET
+Returns product recommendations for a user.
+
+### PATCH
+Updates existing user product data.
+
+### DELETE
+Deletes products for a user.
+
+### help
+Displays all available commands.
 
 * **Robust Architecture**: Designed using **SOLID** principles and **Loose Coupling**.
 
@@ -43,9 +55,11 @@ The project follows a strict organizational hierarchy:
 * `/src`: Contains all C++ server source files (`.cpp`) and headers (`.h`).
 * `/src/server`: TCP server infrastructure and socket handling.
 * `/src/commands`: Command implementations.
-* `/client`: Python TCP client application.
+* `/src/client`: Python TCP client application.
+* `/src/dataManager`: Persistent storage and user data management.
+* `/src/recommendationEngine`: Recommendation engine logic.
+* `/src/tests`: Contains all unit tests.
 * `/data`: Stores persistent data files.
-* `/tests`: Contains all unit tests.
 * `Dockerfile`: Docker configuration for the C++ server.
 * `docker-compose.yml`: Runs the full system using Docker Compose.
 * `CMakeLists.txt`: Main build configuration.
@@ -84,37 +98,22 @@ Example:
 git clone https://github.com/your-repository/WoltApp.git
 ```
 
----
-
-## Build the Project
-
-From the project root directory:
-
-```bash
-mkdir build
-cd build
-cmake ..
-make
-```
-
----
-
 ## Running the System Locally
 
 ### Run the TCP Server
 
 ```bash
-./build/WoltApp 5555
+./build/WoltApp 12345
 ```
 
-The server will start listening on port `5555`.
+The server will start listening on port `12345`.
 
 ### Run the Python Client
 
 Open another terminal and run:
 
 ```bash
-python3 client/main.py 127.0.0.1 5555
+python3 src/client/main.py 127.0.0.1 12345
 ```
 
 ---
@@ -124,7 +123,7 @@ python3 client/main.py 127.0.0.1 5555
 The default examples in this README use port:
 
 ```bash
-5555
+12345
 ```
 
 However, you may use any available port you want.
@@ -140,7 +139,7 @@ However, you may use any available port you want.
 #### Run the Client
 
 ```bash
-python3 client/main.py 127.0.0.1 8080
+python3 src/client/main.py 127.0.0.1 8080
 ```
 
 Important:  
@@ -170,31 +169,50 @@ docker build -t recommendation-system .
 
 ---
 
-### Run the Server Container
+## Run the Server Container
 
 ```bash
-docker run -it -p 5555:5555 recommendation-system ./build/WoltApp 5555
+docker run -it -p 12345:12345 recommendation-system ./build/WoltApp 12345
 ```
 
 ---
 
-## Python Client Docker
+## Docker Compose Workflows
 
-### Build the Client Docker Image
+### 1. Run the Unit Tests
+
+This runs all Google Test unit tests inside a Docker container.
 
 ```bash
-cd client
-
-docker build -t wolt-client .
+docker-compose up --build unittests
 ```
+
+![alt text](image.png)
 
 ---
 
-### Run the Client Container
+### 2. Run the Server
+
+This boots up the C++ server and binds it to port `12345`.
 
 ```bash
-docker run -it wolt-client host.docker.internal 5555
+docker-compose up --build server
 ```
+
+![alt text](image-1.png)
+
+---
+
+### 3. Run the Interactive Client
+
+This launches the Python client container and connects it to the server.
+
+```bash
+docker-compose run client
+```
+
+![alt text](image-2.png)
+
 
 ---
 
