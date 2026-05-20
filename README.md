@@ -1,75 +1,213 @@
 # Product Recommendation System (CLI)
 
 ## Project Overview
-This project is a C++ command-line interface (CLI) designed to provide product recommendations to users. It identifies users with similar tastes based on shared product views and suggests items using a specific similarity algorithm.
+This project is a Product Recommendation System built using C++ and Python with a TCP client-server architecture.
+
+The system recommends products to users based on similarity between viewed products and shared user interests.
+
+The project includes:
+- A C++ TCP server
+- A Python client
+- Persistent file storage
+- Docker and Docker Compose support
+- Unit testing using Google Test (GTest)
+
+---
 
 ## Key Features
+
 * **Persistent Storage**: All data added via the system is automatically saved to files and reloaded upon startup.
+
+* **TCP Client-Server Communication**:
+    * The C++ server handles recommendation logic and storage.
+    * The Python client communicates with the server using TCP sockets.
+
 * **Command Support**:
     * `add [userid] [productids...]`: Registers products viewed by a specific user.
     * `recommend [userid] [productid]`: Provides up to 10 product recommendations.
     * `help`: Displays all available commands.
-* **Robust Architecture**: Designed using **SOLID** principles and **Loose Coupling** to allow for future extensions, such as different storage methods or I/O sources.
-* **Docker Integration**: The application is containerized for consistent deployment and testing.
+
+* **Robust Architecture**: Designed using **SOLID** principles and **Loose Coupling**.
+
+* **Docker Integration**:
+    * Dockerized server
+    * Dockerized Python client
+    * Docker Compose support
+
+---
 
 ## Project Structure
+
 The project follows a strict organizational hierarchy:
-* `/src`: Contains all C++ source files (`.cpp`) and headers (`.h`).
-* `/data`: Stores the persistent data files used by the application.
-* `README.md`: Application documentation and instructions.
-* `Dockerfile`: Configuration for building the Docker image.
-* `/tests`: Contains the unit test source files and Google Test (GTest) configurations.
-* `CMakeLists.txt`: The primary build configuration file for compiling the application and the test suite.  
+
+* `/src`: Contains all C++ server source files (`.cpp`) and headers (`.h`).
+* `/src/server`: TCP server infrastructure and socket handling.
+* `/src/commands`: Command implementations.
+* `/client`: Python TCP client application.
+* `/data`: Stores persistent data files.
+* `/tests`: Contains all unit tests.
+* `Dockerfile`: Docker configuration for the C++ server.
+* `docker-compose.yml`: Runs the full system using Docker Compose.
+* `CMakeLists.txt`: Main build configuration.
+* `README.md`: Project documentation.
+
+---
 
 ## Getting Started
 
 ### Prerequisites
-* C++ Compiler (supporting standard libraries).
-* Docker.
-* Google Test (GTest) for running unit tests.
 
-### Installation & Running with Docker
-1. **Build the Image**:
-   ```bash
-   docker build -t recommendation-system .
+* C++ Compiler (`g++`)
+* CMake
+* Python 3
+* Docker Desktop
+* Google Test (GTest)
 
-2. **run the application**:
-   ```bash
-   docker run -it recommendation-system
+### Recommended Environment
 
-then we have two options :
-1. **run the application**:
-   ```bash
-   ./build/WoltApp
+* Ubuntu / WSL2
+* Visual Studio Code
 
-2. **run the tests**:
-   ```bash
-   ./build/runMyTests
+---
 
-<img width="1713" height="1188" alt="Screenshot (218)" src="https://github.com/user-attachments/assets/7904a38a-9f51-47c7-9dab-5f2c9ca5b5a2" />
- 
+## Clone the Repository
 
-## Running Example:
-## Help command
-<img width="1155" height="200" alt="image" src="https://github.com/user-attachments/assets/3b05f26f-5587-4a0b-a723-122fe71bb051" />
+Clone the project from GitHub:
 
-## Add command 
-<img width="600" height="167" alt="image" src="https://github.com/user-attachments/assets/ee01fbdc-e01e-4d20-909c-94bb0d5db354" />
+```bash
+git clone <repository-url>
+```
 
-## Recommend example 
-<img width="589" height="400" alt="image" src="https://github.com/user-attachments/assets/2085bebe-0b22-4793-8136-e98ce40eae9a" />
+Example:
 
-## Invalid add 
-<img width="588" height="210" alt="image" src="https://github.com/user-attachments/assets/809da3ec-9677-4cb1-a07e-f152ae5dd381" />
+```bash
+git clone https://github.com/your-repository/WoltApp.git
+```
 
-## Invalid recommend
-<img width="582" height="208" alt="image" src="https://github.com/user-attachments/assets/9feb1056-2490-42a7-858d-318df82bb66b" />
+---
 
-## Presistence example 
-<img width="612" height="293" alt="image" src="https://github.com/user-attachments/assets/887f4bd0-3aac-434e-8916-449a4349fc1a" />
+## Build the Project
 
+From the project root directory:
 
+```bash
+mkdir build
+cd build
+cmake ..
+make
+```
 
+---
 
+## Running the System Locally
 
- 
+### Run the TCP Server
+
+```bash
+./build/WoltApp 5555
+```
+
+The server will start listening on port `5555`.
+
+### Run the Python Client
+
+Open another terminal and run:
+
+```bash
+python3 client/main.py 127.0.0.1 5555
+```
+
+---
+
+## Port Configuration
+
+The default examples in this README use port:
+
+```bash
+5555
+```
+
+However, you may use any available port you want.
+
+### Example Using a Different Port
+
+#### Run the Server
+
+```bash
+./build/WoltApp 8080
+```
+
+#### Run the Client
+
+```bash
+python3 client/main.py 127.0.0.1 8080
+```
+
+Important:  
+The client and the server must use the same port number.
+
+---
+
+## Running Unit Tests
+
+Run all tests using:
+
+```bash
+./build/runMyTests
+```
+
+---
+
+## Docker Instructions
+
+### Build the Server Docker Image
+
+From the project root:
+
+```bash
+docker build -t recommendation-system .
+```
+
+---
+
+### Run the Server Container
+
+```bash
+docker run -it -p 5555:5555 recommendation-system ./build/WoltApp 5555
+```
+
+---
+
+## Python Client Docker
+
+### Build the Client Docker Image
+
+```bash
+cd client
+
+docker build -t wolt-client .
+```
+
+---
+
+### Run the Client Container
+
+```bash
+docker run -it wolt-client host.docker.internal 5555
+```
+
+---
+
+## Docker Compose
+
+Run the entire system using:
+
+```bash
+docker compose up --build
+```
+
+This automatically:
+* Builds the server container
+* Builds the client container
+* Creates internal networking
+* Starts the full system
