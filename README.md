@@ -77,109 +77,19 @@ The project follows a strict organizational hierarchy:
 * Docker Desktop
 * Google Test (GTest)
 
-### Recommended Environment
-
-* Ubuntu / WSL2
-* Visual Studio Code
-
 ---
 
-## Clone the Repository
+## 1. Clone the Repository
 
 Clone the project from GitHub:
 
 ```bash
-git clone <repository-url>
+git clone <https://github.com/mariam589/WoltApp.git>
 ```
-
-Example:
-
-```bash
-git clone https://github.com/your-repository/WoltApp.git
-```
-
-## Running the System Locally
-
-### Run the TCP Server
-
-```bash
-./build/WoltApp 12345
-```
-
-The server will start listening on port `12345`.
-
-### Run the Python Client
-
-Open another terminal and run:
-
-```bash
-python3 src/client/main.py 127.0.0.1 12345
-```
-
----
-
-## Port Configuration
-
-The default examples in this README use port:
-
-```bash
-12345
-```
-
-However, you may use any available port you want.
-
-### Example Using a Different Port
-
-#### Run the Server
-
-```bash
-./build/WoltApp 8080
-```
-
-#### Run the Client
-
-```bash
-python3 src/client/main.py 127.0.0.1 8080
-```
-
-Important:  
-The client and the server must use the same port number.
-
----
-
-## Running Unit Tests
-
-Run all tests using:
-
-```bash
-./build/runMyTests
-```
-
----
-
-## Docker Instructions
-
-### Build the Server Docker Image
-
-From the project root:
-
-```bash
-docker build -t recommendation-system .
-```
-
----
-
-## Run the Server Container
-
-```bash
-docker run -it -p 12345:12345 recommendation-system ./build/WoltApp 12345
-```
-
----
 
 ## Docker Compose Workflows
 
-### 1. Run the Unit Tests
+### 2. Run the Unit Tests
 
 This runs all Google Test unit tests inside a Docker container.
 
@@ -191,7 +101,7 @@ docker-compose up --build unittests
 
 ---
 
-### 2. Run the Server
+### 3. Run the Server
 
 This boots up the C++ server and binds it to port `12345`.
 
@@ -203,7 +113,7 @@ docker-compose up --build server
 
 ---
 
-### 3. Run the Interactive Client
+### 4. Run the Interactive Client
 
 This launches the Python client container and connects it to the server.
 
@@ -229,3 +139,30 @@ This automatically:
 * Builds the client container
 * Creates internal networking
 * Starts the full system
+
+## Port Configuration
+
+The default port used in this project is:
+
+```bash
+12345
+```
+
+You may change the port by updating both the server and the client configuration.
+
+### Example
+
+Run the server on a different port:
+
+```bash
+./build/WoltApp 8080
+```
+
+Update the client command in `docker-compose.yml`:
+
+```yaml
+command: ["python3", "main.py", "server", "8080"]
+```
+
+Important:
+The server and client must use the same port number.
