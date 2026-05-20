@@ -1,75 +1,202 @@
 # Product Recommendation System (CLI)
 
 ## Project Overview
-This project is a C++ command-line interface (CLI) designed to provide product recommendations to users. It identifies users with similar tastes based on shared product views and suggests items using a specific similarity algorithm.
+This project is a Product Recommendation System built using C++ and Python with a TCP client-server architecture.
+
+The system recommends products to users based on similarity between viewed products and shared user interests.
+
+The project includes:
+- A C++ TCP server
+- A Python client
+- Persistent file storage
+- Docker and Docker Compose support
+- Unit testing using Google Test (GTest)
+
+---
 
 ## Key Features
+
 * **Persistent Storage**: All data added via the system is automatically saved to files and reloaded upon startup.
+
+* **TCP Client-Server Communication**:
+    * The C++ server handles recommendation logic and storage.
+    * The Python client communicates with the server using TCP sockets.
+
 * **Command Support**:
-    * `add [userid] [productids...]`: Registers products viewed by a specific user.
-    * `recommend [userid] [productid]`: Provides up to 10 product recommendations.
-    * `help`: Displays all available commands.
-* **Robust Architecture**: Designed using **SOLID** principles and **Loose Coupling** to allow for future extensions, such as different storage methods or I/O sources.
-* **Docker Integration**: The application is containerized for consistent deployment and testing.
+
+### POST
+Adds products for a user.
+
+### GET
+Returns product recommendations for a user.
+
+### PATCH
+Updates existing user product data.
+
+### DELETE
+Deletes products for a user.
+
+### help
+Displays all available commands.
+
+* **Robust Architecture**: Designed using **SOLID** principles and **Loose Coupling**.
+
+* **Docker Integration**:
+    * Dockerized server
+    * Dockerized Python client
+    * Docker Compose support
+
+---
 
 ## Project Structure
+
 The project follows a strict organizational hierarchy:
-* `/src`: Contains all C++ source files (`.cpp`) and headers (`.h`).
-* `/data`: Stores the persistent data files used by the application.
-* `README.md`: Application documentation and instructions.
-* `Dockerfile`: Configuration for building the Docker image.
-* `/tests`: Contains the unit test source files and Google Test (GTest) configurations.
-* `CMakeLists.txt`: The primary build configuration file for compiling the application and the test suite.  
+
+* `/src`: Contains all C++ server source files (`.cpp`) and headers (`.h`).
+* `/src/server`: TCP server infrastructure and socket handling.
+* `/src/commands`: Command implementations.
+* `/src/client`: Python TCP client application.
+* `/src/dataManager`: Persistent storage and user data management.
+* `/src/recommendationEngine`: Recommendation engine logic.
+* `/src/tests`: Contains all unit tests.
+* `/data`: Stores persistent data files.
+* `Dockerfile`: Docker configuration for the C++ server.
+* `docker-compose.yml`: Runs the full system using Docker Compose.
+* `CMakeLists.txt`: Main build configuration.
+* `README.md`: Project documentation.
+
+---
 
 ## Getting Started
 
 ### Prerequisites
-* C++ Compiler (supporting standard libraries).
-* Docker.
-* Google Test (GTest) for running unit tests.
 
-### Installation & Running with Docker
-1. **Build the Image**:
-   ```bash
-   docker build -t recommendation-system .
+* C++ Compiler (`g++`)
+* CMake
+* Python 3
+* Docker Desktop
+* Google Test (GTest)
 
-2. **run the application**:
-   ```bash
-   docker run -it recommendation-system
+---
 
-then we have two options :
-1. **run the application**:
-   ```bash
-   ./build/WoltApp
+## 1. Clone the Repository
 
-2. **run the tests**:
-   ```bash
-   ./build/runMyTests
+Clone the project from GitHub:
 
-<img width="1713" height="1188" alt="Screenshot (218)" src="https://github.com/user-attachments/assets/7904a38a-9f51-47c7-9dab-5f2c9ca5b5a2" />
- 
+```bash
+git clone <https://github.com/mariam589/WoltApp.git>
+```
 
-## Running Example:
-## Help command
-<img width="1155" height="200" alt="image" src="https://github.com/user-attachments/assets/3b05f26f-5587-4a0b-a723-122fe71bb051" />
+## Docker Compose Workflows
 
-## Add command 
-<img width="600" height="167" alt="image" src="https://github.com/user-attachments/assets/ee01fbdc-e01e-4d20-909c-94bb0d5db354" />
+### 2. Run the Unit Tests
 
-## Recommend example 
-<img width="589" height="400" alt="image" src="https://github.com/user-attachments/assets/2085bebe-0b22-4793-8136-e98ce40eae9a" />
+This runs all Google Test unit tests inside a Docker container.
 
-## Invalid add 
-<img width="588" height="210" alt="image" src="https://github.com/user-attachments/assets/809da3ec-9677-4cb1-a07e-f152ae5dd381" />
+```bash
+docker-compose up --build unittests
+```
 
-## Invalid recommend
-<img width="582" height="208" alt="image" src="https://github.com/user-attachments/assets/9feb1056-2490-42a7-858d-318df82bb66b" />
+![alt text](image.png)
 
-## Presistence example 
-<img width="612" height="293" alt="image" src="https://github.com/user-attachments/assets/887f4bd0-3aac-434e-8916-449a4349fc1a" />
+---
+
+### 3. Run the Server
+
+This boots up the C++ server and binds it to port `12345`.
+
+```bash
+docker-compose up --build server
+```
+
+![alt text](image-1.png)
+
+---
+
+### 4. Run the Interactive Client
+
+This launches the Python client container and connects it to the server.
+
+```bash
+docker-compose run client
+```
+
+![alt text](image-2.png)
 
 
+This automatically:
+* Builds the server container
+* Builds the client container
+* Creates internal networking
+* Starts the full system
 
+## Port Configuration
 
+The default port used in this project is:
 
- 
+```bash
+12345
+```
+
+You may change the port by updating the server and client configuration files.
+
+### Step 1 - Update the Dockerfile
+
+Change:
+
+```dockerfile
+EXPOSE 12345
+CMD ["./build/WoltApp", "12345"]
+```
+
+To:
+
+```dockerfile
+EXPOSE 8080
+CMD ["./build/WoltApp", "8080"]
+```
+
+---
+
+### Step 2 - Update `docker-compose.yml`
+
+Change the server ports mapping:
+
+```yaml
+ports:
+  - "12345:12345"
+```
+
+To:
+
+```yaml
+ports:
+  - "8080:8080"
+```
+
+---
+
+### Step 3 - Update the Client Command
+
+Change:
+
+```yaml
+command: ["python3", "main.py", "server", "12345"]
+```
+
+To:
+
+```yaml
+command: ["python3", "main.py", "server", "8080"]
+```
+
+---
+
+### Step 4 - Restart the Containers
+
+```bash
+docker compose up --build
+```
+
+Important:  
+The server and client must use the same port number.
