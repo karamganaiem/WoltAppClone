@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 #include <unistd.h>
-#include "../src/server/SocketOutput.h"
+#include "../server/SocketOutput.h"
 
 class SocketOutputTest : public ::testing::Test {
 protected:

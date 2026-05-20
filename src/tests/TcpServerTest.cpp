@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "../src/server/TcpServer.h" 
+#include "../server/TcpServer.h" 
 
 // Test User Story 1.1: TCP Socket Creation and Binding
 TEST(TcpServerTest, InitializationAndBinding) {

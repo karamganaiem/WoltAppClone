@@ -18,6 +18,7 @@ TcpServer::~TcpServer() {
     }
 }
 
+// Configures the underlying OS socket framework and puts the system in a passive listening state
 void TcpServer::start() {
     // 1. Create the TCP socket
     serverSocket = socket(AF_INET, SOCK_STREAM, 0);
@@ -44,12 +45,12 @@ void TcpServer::start() {
     }
 
     // 4. Start listening for incoming connections
-    // The assignment specifies only 1 client at a time, so a backlog of 1 is fine
     if (listen(serverSocket, 1) < 0) {
         throw std::runtime_error("Failed to listen on socket");
     }
 }
 
+// Halts execution path to await and establish a dedicated connection channel with a client
 void TcpServer::acceptClient() {
     struct sockaddr_in clientAddr;
     socklen_t clientLen = sizeof(clientAddr);
@@ -62,10 +63,12 @@ void TcpServer::acceptClient() {
     }
 }
 
+// Returns the parent server socket descriptor reference
 int TcpServer::getServerSocket() const {
     return serverSocket;
 }
 
+// Returns the dedicated active client connection stream descriptor reference
 int TcpServer::getClientSocket() const {
     return clientSocket;
 }

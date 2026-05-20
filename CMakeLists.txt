@@ -35,7 +35,7 @@ set(MY_CORE_FILES
     src/server/SocketConnectionReader.cpp
 )
 
-# 1. Build the Main Application
+# 1. Build the Main Application (Unchanged)
 add_executable(WoltApp 
     src/main.cpp 
     ${MY_CORE_FILES}
@@ -43,19 +43,19 @@ add_executable(WoltApp
 
 # 2. Build the Test Runner 
 add_executable(runMyTests 
-    tests/UserTest.cpp
-    tests/DataManagerTest.cpp
-    tests/RecommendationEngineTest.cpp
-    tests/PostCommandTest.cpp
-    tests/PatchCommandTest.cpp
-    tests/DeleteCommandTest.cpp
-    tests/GetCommandTest.cpp
-    tests/ParseCommandTest.cpp
-    tests/HelpCommandTest.cpp
-    tests/TcpServerTest.cpp
-    tests/SocketOutputTest.cpp
-    tests/SocketConnectionReaderTest.cpp
-    tests/FileStorageTest.cpp
+    src/tests/UserTest.cpp
+    src/tests/DataManagerTest.cpp
+    src/tests/RecommendationEngineTest.cpp
+    src/tests/PostCommandTest.cpp
+    src/tests/PatchCommandTest.cpp
+    src/tests/DeleteCommandTest.cpp
+    src/tests/GetCommandTest.cpp
+    src/tests/ParseCommandTest.cpp
+    src/tests/HelpCommandTest.cpp
+    src/tests/TcpServerTest.cpp
+    src/tests/SocketOutputTest.cpp
+    src/tests/SocketConnectionReaderTest.cpp
+    src/tests/FileStorageTest.cpp
     ${MY_CORE_FILES}
 )
 
