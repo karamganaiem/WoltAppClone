@@ -124,16 +124,6 @@ docker-compose run client
 ![alt text](image-2.png)
 
 
----
-
-## Docker Compose
-
-Run the entire system using:
-
-```bash
-docker compose up --build
-```
-
 This automatically:
 * Builds the server container
 * Builds the client container
