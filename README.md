@@ -224,3 +224,179 @@ Calculates and returns up to 10 product recommendations based on user similarity
 ### 6. Error Handling
 The server gracefully handles invalid inputs and logical errors by returning standard HTTP-style status codes. For example, malformed commands return `400 Bad Request`, and attempting to update a non-existent user returns `404 Not Found`.
 <img width="1473" height="231" alt="Image" src="https://github.com/user-attachments/assets/08248d81-fa55-4244-9443-d0b983850a4c" />
+
+
+# Open/Closed Principle Analysis
+
+---
+
+## 1. Did changing the command names require modifying code that should be closed for modification?
+
+Mostly no.
+
+In Exercise 1, the application already used a command map:
+
+```cpp
+map<string, unique_ptr<ICommand>> commands;
+```
+
+The `App` class did not know specific command names.  
+It only searched for the command inside the map and executed it.
+
+Because of this, changing:
+
+- `add` → `POST`
+- `recommend` → `GET`
+
+required only changing the command registration in `main.cpp`.
+
+### What helped us in Exercise 1?
+
+Using:
+
+- `ICommand`
+- command map
+
+allowed us to change command names without changing the main application logic.
+
+---
+
+## 2. Did adding new commands require modifying code that should be closed for modification?
+
+Mostly no.
+
+The system was already built using the Command Pattern.
+
+Each command was implemented as a separate class that inherits from `ICommand`.
+
+To add:
+
+- `PATCH`
+- `DELETE`
+
+we only:
+
+1. Created new command classes
+2. Registered them in the command map
+
+Example:
+
+```cpp
+commands["PATCH"] = make_unique<PatchCommand>(dataManager);
+commands["DELETE"] = make_unique<DeleteCommand>(dataManager);
+```
+
+The `App` class itself did not need changes.
+
+### What helped us in Exercise 1?
+
+Separating each command into its own class made the system easy to extend.
+
+---
+
+## 3. Did changing the command output require modifying code that should be closed for modification?
+
+Yes.
+
+In Exercise 1, commands printed directly using `cout`.
+
+For example:
+
+```cpp
+cout << recommendations[i];
+```
+
+In Exercise 2, we needed to return responses like:
+
+```text
+200 Ok
+400 Bad Request
+201 Created
+```
+
+Because of this, we changed the design so commands return a string instead of printing directly.
+
+### Old Design
+
+```cpp
+void execute(...)
+```
+
+### New Design
+
+```cpp
+string execute(...)
+```
+
+### How did we improve the design?
+
+Now commands only create the response, and the `App` class sends it to the client.
+
+This makes future output changes easier.
+
+---
+
+## 4. Did moving from console input/output to sockets require modifying code that should be closed for modification?
+
+Only a little.
+
+In Exercise 1, the business logic was already separated from the input/output logic.
+
+Because of this:
+
+- `DataManager`
+- command classes
+- recommendation logic
+
+did not need major changes.
+
+We mainly replaced:
+
+```cpp
+getline(in, command);
+```
+
+with:
+
+```cpp
+reader.readLine();
+```
+
+and added:
+
+```cpp
+writer.write(response);
+```
+
+### What helped us in Exercise 1?
+
+The code already had good separation between:
+
+- business logic
+- parsing
+- input/output
+
+so switching to sockets was easier.
+
+---
+
+## 5. Is the current implementation ready for supporting multiple clients in the future?
+
+Partially yes.
+
+Right now the server handles one client at a time.
+
+However, the design is modular:
+
+- every client has its own `App` object
+- socket reading/writing are separated into dedicated classes
+- business logic is separated from networking
+
+Because of this, adding multi-threading later will be easier.
+
+
+without changing most of the system.
+
+### What still needs improvement?
+
+`DataManager` is shared between clients, so mutexes or locks would need to be added to make it thread-safe.
