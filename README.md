@@ -138,21 +138,65 @@ The default port used in this project is:
 12345
 ```
 
-You may change the port by updating both the server and the client configuration.
+You may change the port by updating the server and client configuration files.
 
-### Example
+### Step 1 - Update the Dockerfile
 
-Run the server on a different port:
+Change:
 
-```bash
-./build/WoltApp 8080
+```dockerfile
+EXPOSE 12345
+CMD ["./build/WoltApp", "12345"]
 ```
 
-Update the client command in `docker-compose.yml`:
+To:
+
+```dockerfile
+EXPOSE 8080
+CMD ["./build/WoltApp", "8080"]
+```
+
+---
+
+### Step 2 - Update `docker-compose.yml`
+
+Change the server ports mapping:
+
+```yaml
+ports:
+  - "12345:12345"
+```
+
+To:
+
+```yaml
+ports:
+  - "8080:8080"
+```
+
+---
+
+### Step 3 - Update the Client Command
+
+Change:
+
+```yaml
+command: ["python3", "main.py", "server", "12345"]
+```
+
+To:
 
 ```yaml
 command: ["python3", "main.py", "server", "8080"]
 ```
 
-Important:
+---
+
+### Step 4 - Restart the Containers
+
+```bash
+docker compose up --build
+```
+
+Important:  
 The server and client must use the same port number.
