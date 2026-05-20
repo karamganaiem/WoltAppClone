@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "../src/commands/ParseCommand.h"
+#include "../commands/ParseCommand.h"
 
 using namespace std;
 

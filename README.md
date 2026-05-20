@@ -97,8 +97,7 @@ This runs all Google Test unit tests inside a Docker container.
 docker-compose up --build unittests
 ```
 
-![alt text](image.png)
-
+<img width="923" height="149" alt="Image" src="https://github.com/user-attachments/assets/6ccaa63a-b820-4080-8187-fefb2e27a5f0" />
 ---
 
 ### 3. Run the Server
@@ -109,8 +108,7 @@ This boots up the C++ server and binds it to port `12345`.
 docker-compose up --build server
 ```
 
-![alt text](image-1.png)
-
+<img width="952" height="245" alt="Image" src="https://github.com/user-attachments/assets/6ea1e101-187b-4721-bc70-4a03db8df112" />
 ---
 
 ### 4. Run the Interactive Client
@@ -121,7 +119,7 @@ This launches the Python client container and connects it to the server.
 docker-compose run client
 ```
 
-![alt text](image-2.png)
+<img width="960" height="197" alt="Image" src="https://github.com/user-attachments/assets/da439634-4588-4baa-bd9f-bd92cae98181" />
 
 
 This automatically:
@@ -201,6 +199,31 @@ docker compose up --build
 Important:  
 The server and client must use the same port number.
 
+## Running Examples
+
+### 1. Help Command
+Displays all available commands and their required arguments in alphabetical order.
+<img width="1505" height="357" alt="Image" src="https://github.com/user-attachments/assets/e4c7b678-0e3c-46ee-a424-0cb3f3638379" />
+
+### 2. POST Command (Create User)
+Registers a new user in the system along with their initially viewed products. If the user does not already exist, the server successfully processes the request and returns a standard HTTP `201 Created` response.
+<img width="1514" height="193" alt="Image" src="https://github.com/user-attachments/assets/3eb80c69-7f94-4453-a01f-9f18e988e6f3" />
+
+### 3. PATCH Command (Update Existing User)
+Appends newly viewed products to a user that already exists in the system. The server processes the update and returns a standard HTTP `204 No Content` response on success.
+<img width="1530" height="145" alt="Image" src="https://github.com/user-attachments/assets/7b1f8783-cf4b-48c9-b5a2-563c258d5640" />
+
+### 4. DELETE Command (Remove Products)
+Removes specific products from an existing user's view history. The server successfully processes the deletion and returns a standard HTTP `204 No Content` response.
+<img width="1486" height="129" alt="Image" src="https://github.com/user-attachments/assets/e59893d5-1b54-4860-b34d-6464a826141c" />
+
+### 5. GET Command (Recommendations)
+Calculates and returns up to 10 product recommendations based on user similarity. Returns `200 Ok` followed by two newlines and the space-separated results. (In this isolated test case, it correctly recommends product 106 based on the similarity between User 1 and User 2).
+<img width="1490" height="146" alt="Image" src="https://github.com/user-attachments/assets/8ea0a697-43ad-47e6-908c-bf2da22c827a" />
+
+### 6. Error Handling
+The server gracefully handles invalid inputs and logical errors by returning standard HTTP-style status codes. For example, malformed commands return `400 Bad Request`, and attempting to update a non-existent user returns `404 Not Found`.
+<img width="1473" height="231" alt="Image" src="https://github.com/user-attachments/assets/08248d81-fa55-4244-9443-d0b983850a4c" />
 
 
 # Open/Closed Principle Analysis

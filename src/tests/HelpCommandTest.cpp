@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "../src/commands/HelpCommand.h"
+#include "../commands/HelpCommand.h"
 #include <vector>
 #include <string>
 #include <algorithm>

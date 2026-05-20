@@ -4,9 +4,9 @@
 #include <fstream>
 #include <filesystem>
 
-#include "../src/commands/PostCommand.h"
-#include "../src/commands/PatchCommand.h"
-#include "../src/dataManager/DataManager.h"
+#include "../commands/PostCommand.h"
+#include "../commands/PatchCommand.h"
+#include "../dataManager/DataManager.h"
 
 using namespace std;
 namespace fs = std::filesystem;

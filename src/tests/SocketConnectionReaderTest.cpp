@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 #include <unistd.h>
-#include "../src/server/SocketConnectionReader.h"
+#include "../server/SocketConnectionReader.h"
 
 class SocketConnectionReaderTest : public ::testing::Test {
 protected:
