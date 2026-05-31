@@ -5,10 +5,13 @@ const PORT = 3000;
 // Middleware to parse JSON bodies
 app.use(express.json());
 
-// Import your routes (We will create this file next)
+// Import API routes
 const statusRoutes = require('./routes/statusRouter');
-// Mount the routes to the main pipeline
+const restaurantsRouter = require('./routes/restaurantsRouter');
+
+// Register API routes
 app.use('/api', statusRoutes);
+app.use('/api', restaurantsRouter);
 
 // Start the server
 app.listen(PORT, () => {
