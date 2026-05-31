@@ -1,33 +1,26 @@
 version: '3.8'
 
 services:
-  # 1. The C++ Server
-  server:
+  # 1. The C++ Server (From Assignment 2)
+  cpp_server:
     build: 
       context: .
       dockerfile: Dockerfile
     ports:
       - "12345:12345"
-    container_name: wolt_server
+    container_name: wolt_cpp_server
 
-  # 2. The Python Client
-  client:
+  # 2. The Node.js MVC Web Server (New for Assignment 3)
+  web_server:
     build:
-      context: ./src/client  # Points exactly to where your Python code lives
-      dockerfile: Dockerfile
-    depends_on:
-      - server
-    stdin_open: true # Allows you to interactively type commands
-    tty: true        # Keeps the terminal open
-    # STRICT REQUIREMENT MET: Passes IP and Port as command line arguments
-    command: ["python3", "main.py", "server", "12345"]
-    container_name: wolt_client
-
-  # 3. The C++ Unit Tests
-  unittests:
-    build: 
       context: .
-      dockerfile: Dockerfile
-    # Overrides the server command to run the tests instead
-    command: ["./build/runMyTests"]
-    container_name: wolt_tests
+      dockerfile: Dockerfile.node
+    ports:
+      - "3000:3000"
+    depends_on:
+      - cpp_server
+    container_name: wolt_web_server
+    environment:
+      # Optional: Good practice to pass the C++ host to Node.js dynamically
+      - CPP_SERVER_HOST=cpp_server 
+      - CPP_SERVER_PORT=12345
