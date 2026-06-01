@@ -7,11 +7,11 @@ app.use(express.json());
 
 // Import API routes
 const statusRoutes = require('./routes/statusRouter');
-const restaurantsRouter = require('./routes/restaurantsRouter');
+const restaurantsRouter = require('./routes/restaurants');
 
 // Register API routes
 app.use('/api', statusRoutes);
-app.use('/api', restaurantsRouter);
+app.use('/api', restaurants);
 
 // Start the server
 app.listen(PORT, () => {
