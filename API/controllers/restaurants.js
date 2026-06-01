@@ -48,7 +48,7 @@ const createRestaurant = (req, res) => {
     // Validate restaurant name
     if (!name || name.trim() === '') {
     return res.status(400).json({
-        error: 'Restaurant name is required'
+        error: 'Name is required'
     });
 }
 
