@@ -8,10 +8,12 @@ app.use(express.json());
 // Import API routes
 const statusRoutes = require('./routes/statusRouter');
 const restaurantsRouter = require('./routes/restaurantsRouter');
+const userRoutes = require('./routes/user');
 
 // Register API routes
 app.use('/api', statusRoutes);
 app.use('/api', restaurantsRouter);
+app.use('/api/users', userRoutes);   // Any request to /api/users/* goes here
 
 // Start the server
 app.listen(PORT, () => {
