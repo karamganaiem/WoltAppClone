@@ -48,7 +48,7 @@ const createRestaurant = (req, res) => {
     // Validate restaurant name
     if (!name || name.trim() === '') {
     return res.status(400).json({
-        error: 'Restaurant name is required'
+        error: 'Name is required'
     });
 }
 
@@ -80,6 +80,10 @@ const deleteRestaurant = (req, res) => {
     }
 
     memoryStore.restaurants.splice(restaurantIndex, 1);
+    // Remove all products that belong to the deleted restaurant
+    memoryStore.products = memoryStore.products.filter(
+    product => product.restaurantId !== restaurantId
+);
 
     res.status(204).send();
 };
