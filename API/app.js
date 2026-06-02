@@ -2,6 +2,9 @@ const express = require('express');
 const app = express();
 const PORT = 3000;
 
+// 1. Import the TCP service bridge
+const tcpService = require('./services/tcpClient');
+
 // Middleware to parse JSON bodies
 app.use(express.json());
 
@@ -15,6 +18,9 @@ app.use('/api', statusRoutes);
 app.use('/api', restaurantsRouter);
 app.use('/api', productsRouter);
 
+
+// 2. Initialize the TCP connection to the C++ server
+tcpService.connectToServer();
 
 // Start the server
 app.listen(PORT, () => {
