@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const restaurantsController = require('../controllers/restaurantsController');
+const restaurantsController = require('../controllers/restaurants');
 
 // Return all restaurants in the system
 router.get('/restaurants', restaurantsController.getAllRestaurants);
