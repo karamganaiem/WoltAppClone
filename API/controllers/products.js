@@ -1,4 +1,5 @@
 const memoryStore = require('../data/memoryStore');
+const crypto = require('crypto');
 
 // Return all products that belong to a specific restaurant
 const getRestaurantProducts = (req, res) => {
@@ -16,7 +17,7 @@ const createRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
     const { name } = req.body;
 
-    
+
     // Verify restaurant exists
     const restaurant = memoryStore.restaurants.find(
     restaurant => restaurant.id === restaurantId
@@ -36,7 +37,7 @@ if (!restaurant) {
     }
 
     const product = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         restaurantId: restaurantId,
         name: name
     };
