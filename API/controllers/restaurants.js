@@ -1,6 +1,7 @@
 const memoryStore = require('../data/memoryStore');
 const crypto = require('crypto');
 
+
 // Return all restaurants stored in memory
 const getAllRestaurants = (req, res) => {
     res.status(200).json(memoryStore.restaurants);
