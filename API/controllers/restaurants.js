@@ -1,19 +1,18 @@
-const memoryStore = require('../data/memoryStore');
+const Restaurant = require('../models/restaurant');
+const Product = require('../models/product');
 const crypto = require('crypto');
 
 
 // Return all restaurants stored in memory
 const getAllRestaurants = (req, res) => {
-    res.status(200).json(memoryStore.restaurants);
+    res.status(200).json(Restaurant.getAll());
 };
 
 // Get restaurant by id
 const getRestaurantById = (req, res) => {
     const restaurantId = req.params.id;
 
-    const restaurant = memoryStore.restaurants.find(
-        restaurant => restaurant.id === restaurantId
-    );
+    const restaurant = Restaurant.findById(restaurantId);
 
     if (!restaurant) {
         return res.status(404).json({
@@ -29,8 +28,9 @@ const updateRestaurant = (req, res) => {
     const restaurantId = req.params.id;
     const { name } = req.body;
 
-    const restaurant = memoryStore.restaurants.find(
-        restaurant => restaurant.id === restaurantId
+    const restaurant = Restaurant.update(
+    restaurantId,
+    { name }
     );
 
     if (!restaurant) {
@@ -38,8 +38,6 @@ const updateRestaurant = (req, res) => {
             error: 'Restaurant not found'
         });
     }
-
-    restaurant.name = name;
 
     res.status(204).send();
 };
@@ -59,7 +57,7 @@ const createRestaurant = (req, res) => {
         name: name
     };
 
-    memoryStore.restaurants.push(restaurant);
+    Restaurant.create(restaurant);
 
     res
     .location(`/api/restaurants/${restaurant.id}`)
@@ -71,21 +69,16 @@ const createRestaurant = (req, res) => {
 const deleteRestaurant = (req, res) => {
     const restaurantId = req.params.id;
 
-    const restaurantIndex = memoryStore.restaurants.findIndex(
-        restaurant => restaurant.id === restaurantId
-    );
+    const deleted = Restaurant.remove(restaurantId);
 
-    if (restaurantIndex === -1) {
-        return res.status(404).json({
-            error: 'Restaurant not found'
+    if (!deleted) {
+    return res.status(404).json({
+        error: 'Restaurant not found'
         });
     }
 
-    memoryStore.restaurants.splice(restaurantIndex, 1);
     // Remove all products that belong to the deleted restaurant
-    memoryStore.products = memoryStore.products.filter(
-    product => product.restaurantId !== restaurantId
-);
+    Product.removeByRestaurantId(restaurantId);
 
     res.status(204).send();
 };
