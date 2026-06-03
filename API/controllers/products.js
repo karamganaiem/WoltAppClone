@@ -1,7 +1,7 @@
 const memoryStore = require('../data/memoryStore');
-const tcpClient = require('../services/tcpClient'); // Import your new TCP client
+const tcpClient = require('../utils/tcpClient'); // Import your new TCP client
 const crypto = require('crypto');
-const idMapper = require('../services/idMapping');
+const idMapper = require('../utils/idMapping');
 
 // Return all products that belong to a specific restaurant
 const getRestaurantProducts = (req, res) => {
