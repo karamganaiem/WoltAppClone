@@ -1,13 +1,12 @@
-const memoryStore = require('../data/memoryStore');
+const Product = require('../models/product');
+const Restaurant = require('../models/restaurant');
 const crypto = require('crypto');
 
 // Return all products that belong to a specific restaurant
 const getRestaurantProducts = (req, res) => {
     const restaurantId = req.params.id;
 
-    const products = memoryStore.products.filter(
-        product => product.restaurantId === restaurantId
-    );
+    const products = Product.findByRestaurantId(restaurantId);
 
     res.json(products);
 };
@@ -19,11 +18,9 @@ const createRestaurantProduct = (req, res) => {
 
 
     // Verify restaurant exists
-    const restaurant = memoryStore.restaurants.find(
-    restaurant => restaurant.id === restaurantId
-);
+    const restaurant = Restaurant.findById(restaurantId);
 
-if (!restaurant) {
+    if (!restaurant) {
     return res.status(404).json({
         error: 'Restaurant not found'
     });
@@ -42,7 +39,7 @@ if (!restaurant) {
         name: name
     };
 
-    memoryStore.products.push(product);
+    Product.create(product);
 
     res
         .location(`/api/restaurants/${restaurantId}/products/${product.id}`)
@@ -55,17 +52,13 @@ const getRestaurantProductById = (req, res) => {
     const restaurantId = req.params.id;
     const productId = req.params.pid;
 
-    const product = memoryStore.products.find(
-        product =>
-            product.restaurantId === restaurantId &&
-            product.id === productId
-    );
+    const product = Product.findById(productId);
 
-    if (!product) {
-        return res.status(404).json({
-            error: 'Product not found'
-        });
-    }
+    if (!product || product.restaurantId !== restaurantId) {
+    return res.status(404).json({
+        error: 'Product not found'
+    });
+}
 
     res.json(product);
 };
@@ -76,43 +69,41 @@ const updateRestaurantProduct = (req, res) => {
     const productId = req.params.pid;
     const { name } = req.body;
 
-    const product = memoryStore.products.find(
-        product =>
-            product.restaurantId === restaurantId &&
-            product.id === productId
-    );
+    const product = Product.findById(productId);
 
-    if (!product) {
-        return res.status(404).json({
-            error: 'Product not found'
-        });
-    }
+    if (!product || product.restaurantId !== restaurantId) {
+    return res.status(404).json({
+        error: 'Product not found'
+    });
+}
 
-    product.name = name;
+    const updatedProduct = Product.update(
+    productId,
+    { name }
+);
 
-    res.json(product);
+    res.json(updatedProduct);
+
 };
+
 
 // Delete a product by id
 const deleteRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
     const productId = req.params.pid;
 
-    const productIndex = memoryStore.products.findIndex(
-        product =>
-            product.restaurantId === restaurantId &&
-            product.id === productId
-    );
+    const product = Product.findById(productId);
 
-    if (productIndex === -1) {
-        return res.status(404).json({
-            error: 'Product not found'
-        });
-    }
+    if (!product || product.restaurantId !== restaurantId) {
+    return res.status(404).json({
+        error: 'Product not found'
+    });
+}
 
-    memoryStore.products.splice(productIndex, 1);
+    Product.remove(productId);
 
     res.status(204).send();
+
 };
 
 module.exports = {
