@@ -2,7 +2,7 @@
 const stringToIntMap = new Map();
 const intToStringMap = new Map();
 
-// The auto-incrementing counter for the C++ server
+// The auto incrementing counter for the server
 let currentIntId = 1;
 
 /**
@@ -20,7 +20,6 @@ const getOrAssignIntId = (stringId) => {
 
 /**
  * Takes an integer from the C++ server and returns the original UUID string.
- * This will be crucial when you implement the GET /api/recommendations route.
  */
 const getStringFromIntId = (intId) => {
     return intToStringMap.get(Number(intId)) || null;

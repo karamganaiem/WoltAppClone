@@ -25,7 +25,7 @@ function sendCommand(command) {
             client.removeListener('data', onData);
             client.removeListener('error', onError);
             
-            // Resolve the string response (e.g., "201 Created\n")
+            // Resolve the string response
             resolve(data.toString().trim());
         };
 

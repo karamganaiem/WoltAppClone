@@ -62,7 +62,7 @@ const createRestaurant = (req, res) => {
     res
     .location(`/api/restaurants/${restaurant.id}`)
     .status(201)
-    .json(restaurant);
+    .end();
 };
 
 // Delete restaurant by id
