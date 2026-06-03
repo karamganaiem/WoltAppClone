@@ -19,6 +19,7 @@ const createRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
     const { name } = req.body;
 
+
     // Verify restaurant exists
     const restaurant = memoryStore.restaurants.find(
         restaurant => restaurant.id === restaurantId
