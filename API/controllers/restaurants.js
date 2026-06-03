@@ -1,4 +1,6 @@
 const memoryStore = require('../data/memoryStore');
+const crypto = require('crypto');
+
 
 // Return all restaurants stored in memory
 const getAllRestaurants = (req, res) => {
@@ -53,7 +55,7 @@ const createRestaurant = (req, res) => {
 }
 
     const restaurant = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         name: name
     };
 

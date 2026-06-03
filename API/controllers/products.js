@@ -1,4 +1,7 @@
 const memoryStore = require('../data/memoryStore');
+const tcpClient = require('../services/tcpClient'); // Import your new TCP client
+const crypto = require('crypto');
+const idMapper = require('../services/idMapping');
 
 // Return all products that belong to a specific restaurant
 const getRestaurantProducts = (req, res) => {
@@ -16,17 +19,16 @@ const createRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
     const { name } = req.body;
 
-    
     // Verify restaurant exists
     const restaurant = memoryStore.restaurants.find(
-    restaurant => restaurant.id === restaurantId
-);
+        restaurant => restaurant.id === restaurantId
+    );
 
-if (!restaurant) {
-    return res.status(404).json({
-        error: 'Restaurant not found'
-    });
-}
+    if (!restaurant) {
+        return res.status(404).json({
+            error: 'Restaurant not found'
+        });
+    }
 
     // Validate product name
     if (!name || name.trim() === '') {
@@ -36,7 +38,7 @@ if (!restaurant) {
     }
 
     const product = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         restaurantId: restaurantId,
         name: name
     };
@@ -50,9 +52,13 @@ if (!restaurant) {
 };
 
 // Return a specific product by id
-const getRestaurantProductById = (req, res) => {
+// NOTE: Made this function async to handle the TCP request
+const getRestaurantProductById = async (req, res) => {
     const restaurantId = req.params.id;
     const productId = req.params.pid;
+    
+    // Extract user ID from headers as per Ex3 instructions [cite: 178]
+    const userId = req.headers['x-user-id']; 
 
     const product = memoryStore.products.find(
         product =>
@@ -64,6 +70,29 @@ const getRestaurantProductById = (req, res) => {
         return res.status(404).json({
             error: 'Product not found'
         });
+    }
+
+    // --- C++ Recommendation Server Integration (MAPPED) ---
+    if (userId) {
+        try {
+            // Translate the string UUIDs into integers so the C++ server doesn't crash or reject them
+            const cppUserId = idMapper.getOrAssignIntId(userId);
+            const cppProductId = idMapper.getOrAssignIntId(productId);
+
+            // According to Ex2 protocol: PATCH is used if the user already exists[cite: 497].
+            let response = await tcpClient.sendCommand(`PATCH ${cppUserId} ${cppProductId}`);
+            console.log(`[TCP BRIDGE] C++ Server replied to PATCH:`, response);
+            
+            // If PATCH returns 404, the user doesn't exist yet, so we POST them instead[cite: 494, 512, 513].
+            if (response === '404 Not Found') {
+                let postResponse = await tcpClient.sendCommand(`POST ${cppUserId} ${cppProductId}`);
+                console.log(`[TCP BRIDGE] C++ Server replied to POST:`, postResponse);
+            }
+        } catch (err) {
+            console.error('TCP Server Error: Could not update recommendations.', err);
+            // We catch the error but don't return a 500 to the client. 
+            // The user should still see the product even if the rec engine is down.
+        }
     }
 
     res.json(product);

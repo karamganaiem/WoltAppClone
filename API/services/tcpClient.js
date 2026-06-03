@@ -1,41 +1,49 @@
 const net = require('net');
 
-// Configuration for the C++ server
-const HOST = process.env.CPP_SERVER_HOST || '127.0.0.1';
-const PORT = process.env.CPP_SERVER_PORT || 12345;
+// Read from Docker environment variables, but fall back to local testing defaults
+const TCP_PORT = process.env.CPP_SERVER_PORT || 12345; 
+const TCP_HOST = process.env.CPP_SERVER_HOST || '127.0.0.1';
 
 const client = new net.Socket();
 
-const connectToServer = () => {
-    client.connect(PORT, HOST, () => {
-        console.log(`Connected to Server at ${HOST}:${PORT}`);
+function connectToServer() {
+    client.connect(TCP_PORT, TCP_HOST, () => {
+        console.log(`Connected to C++ Recommendation Server at ${TCP_HOST}:${TCP_PORT}`);
     });
-};
-
-// Handle incoming data from C++
-client.on('data', (data) => {
-    console.log('Received from server:', data.toString());
-});
-
-// Handle errors and disconnections
-client.on('close', () => {
-    console.log('TCP connection closed');
-});
+}
 
 client.on('error', (err) => {
-    console.error('TCP Error:', err.message);
+    console.error('TCP Connection Error:', err.message);
 });
 
-// Function to send data to the C++ side
-const sendData = (data) => {
-    if (client.writable) {
-        client.write(data);
-    } else {
-        console.error('Cannot send data: Socket not writable');
-    }
-};
+// Create a Promise wrapper to send commands to the C++ server
+function sendCommand(command) {
+    return new Promise((resolve, reject) => {
+        // Prepare a one time listener for the server's response
+        const onData = (data) => {
+            // Clean up listeners so they don't stack up on the persistent socket
+            client.removeListener('data', onData);
+            client.removeListener('error', onError);
+            
+            // Resolve the string response (e.g., "201 Created\n")
+            resolve(data.toString().trim());
+        };
+
+        const onError = (err) => {
+            client.removeListener('data', onData);
+            client.removeListener('error', onError);
+            reject(err);
+        };
+
+        client.on('data', onData);
+        client.on('error', onError);
+
+        // Send the command
+        client.write(command + '\n');
+    });
+}
 
 module.exports = {
     connectToServer,
-    sendData
+    sendCommand
 };
