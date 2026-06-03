@@ -9,11 +9,13 @@ app.use(express.json());
 const statusRoutes = require('./routes/statusRouter');
 const restaurantsRouter = require('./routes/restaurants');
 const productsRouter = require('./routes/products');
+const ordersRouter = require('./routes/orders');
 
 // Register API routes
 app.use('/api', statusRoutes);
 app.use('/api', restaurantsRouter);
 app.use('/api', productsRouter);
+app.use('/api/orders', ordersRouter);
 
 
 // Start the server
