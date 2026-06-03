@@ -13,7 +13,7 @@ services:
   # 2. The Node.js MVC Web Server (New for Assignment 3)
   web_server:
     build:
-      context: .
+      context: ./API
       dockerfile: Dockerfile.node
     ports:
       - "3000:3000"

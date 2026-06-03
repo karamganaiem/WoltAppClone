@@ -2,6 +2,7 @@ const Restaurant = require('../models/restaurant');
 const Product = require('../models/product');
 const crypto = require('crypto');
 
+
 // Return all restaurants stored in memory
 const getAllRestaurants = (req, res) => {
     res.status(200).json(Restaurant.getAll());
