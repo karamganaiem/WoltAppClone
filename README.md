@@ -207,7 +207,8 @@ The application was built and started using Docker Compose:
 ```bash
 docker compose up --build
 ```
-<img width="891" height="521" alt="Screenshot 2026-06-04 155626" src="https://github.com/user-attachments/assets/d28e577e-cca3-49b8-b9d3-c5a5e674c67c" />
+<img width="917" height="130" alt="Screenshot 2026-06-04 155154" src="https://github.com/user-attachments/assets/70e664df-1ecc-40e5-8bd6-963d6995d1d3" />
+
 
 
 ### 2. Create User
