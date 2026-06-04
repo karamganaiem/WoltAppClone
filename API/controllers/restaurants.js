@@ -1,5 +1,5 @@
 const Restaurant = require('../models/restaurants');
-const Product = require('../models/products'); // Assuming you have this
+const Product = require('../models/products');
 const crypto = require('crypto');
 
 // Return all restaurants stored in memory

@@ -1,6 +1,5 @@
-// API/controllers/searchController.js
 const Product = require('../models/products');
-const Restaurant = require('../models/restaurants'); // Assuming you have this model
+const Restaurant = require('../models/restaurants');
 
 const globalSearch = (req, res) => {
     try {

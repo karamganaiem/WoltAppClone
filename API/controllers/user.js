@@ -1,5 +1,5 @@
 const User = require('../models/user');
-const crypto = require('crypto'); // Import the built-in crypto module
+const crypto = require('crypto');
 
 // 1. Method to create a new user
 const createUser = (req, res) => {

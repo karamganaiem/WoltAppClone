@@ -1,5 +1,5 @@
-const Product = require('../models/products'); // Make sure this matches your exact filename
-const Restaurant = require('../models/restaurants'); // Make sure this matches your exact filename
+const Product = require('../models/products'); 
+const Restaurant = require('../models/restaurants'); 
 const tcpClient = require('../utils/tcpClient'); 
 const crypto = require('crypto');
 const idMapper = require('../utils/idMapping');
