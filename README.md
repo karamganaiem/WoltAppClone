@@ -201,29 +201,63 @@ The server and client must use the same port number.
 
 ## Running Examples
 
-### 1. Help Command
-Displays all available commands and their required arguments in alphabetical order.
-<img width="1505" height="357" alt="Image" src="https://github.com/user-attachments/assets/e4c7b678-0e3c-46ee-a424-0cb3f3638379" />
+### 1.Running the System
 
-### 2. POST Command (Create User)
-Registers a new user in the system along with their initially viewed products. If the user does not already exist, the server successfully processes the request and returns a standard HTTP `201 Created` response.
-<img width="1514" height="193" alt="Image" src="https://github.com/user-attachments/assets/3eb80c69-7f94-4453-a01f-9f18e988e6f3" />
+The application was built and started using Docker Compose:
+```bash
+docker compose up --build
+```
+<img width="891" height="521" alt="Screenshot 2026-06-04 155626" src="https://github.com/user-attachments/assets/d28e577e-cca3-49b8-b9d3-c5a5e674c67c" />
 
-### 3. PATCH Command (Update Existing User)
-Appends newly viewed products to a user that already exists in the system. The server processes the update and returns a standard HTTP `204 No Content` response on success.
-<img width="1530" height="145" alt="Image" src="https://github.com/user-attachments/assets/7b1f8783-cf4b-48c9-b5a2-563c258d5640" />
 
-### 4. DELETE Command (Remove Products)
-Removes specific products from an existing user's view history. The server successfully processes the deletion and returns a standard HTTP `204 No Content` response.
-<img width="1486" height="129" alt="Image" src="https://github.com/user-attachments/assets/e59893d5-1b54-4860-b34d-6464a826141c" />
+### 2. Create User
+Creates a new user in the system. The server validates the provided information and returns the newly created user object together with a unique ID.
+<img width="1761" height="362" alt="image" src="https://github.com/user-attachments/assets/2689669c-b1ed-4f1e-a34b-e2335a26b0e4" />
 
-### 5. GET Command (Recommendations)
-Calculates and returns up to 10 product recommendations based on user similarity. Returns `200 Ok` followed by two newlines and the space-separated results. (In this isolated test case, it correctly recommends product 106 based on the similarity between User 1 and User 2).
-<img width="1490" height="146" alt="Image" src="https://github.com/user-attachments/assets/8ea0a697-43ad-47e6-908c-bf2da22c827a" />
 
-### 6. Error Handling
-The server gracefully handles invalid inputs and logical errors by returning standard HTTP-style status codes. For example, malformed commands return `400 Bad Request`, and attempting to update a non-existent user returns `404 Not Found`.
-<img width="1473" height="231" alt="Image" src="https://github.com/user-attachments/assets/08248d81-fa55-4244-9443-d0b983850a4c" />
+### 3. Get User
+Retrieves a specific user by their unique ID. The server returns the user's information if the user exists in the system.
+<img width="1817" height="323" alt="image" src="https://github.com/user-attachments/assets/a5958baa-0f7a-4124-87ff-743aeba70fa5" />
+
+
+### 4. Create Restaurant
+Creates a new restaurant in the system. The server validates the request and stores the restaurant with a unique ID.
+<img width="1270" height="316" alt="image" src="https://github.com/user-attachments/assets/25892d41-fa02-47da-9a4b-fae3bf10a092" />
+
+
+### 5. Get Restaurants
+Retrieves all restaurants currently registered in the system. The server returns the complete list of restaurants in JSON format together with a `200 OK` response.
+<img width="1451" height="284" alt="image" src="https://github.com/user-attachments/assets/ab88a094-3fe7-4382-ab37-eb56fa7e4421" />
+
+
+### 6. Create Product
+Creates a new product under an existing restaurant. The server stores the product and associates it with the specified restaurant.
+<img width="1769" height="261" alt="image" src="https://github.com/user-attachments/assets/dd3a0a66-df97-4458-aaac-78a87beb12c2" />
+
+
+### 7. Create Order
+Creates a new order for an existing user. The server stores the order and associates it with the user account.
+<img width="1820" height="388" alt="image" src="https://github.com/user-attachments/assets/9fcc24cf-39a1-4e2f-9804-1f78577ff811" />
+
+
+### 8. Get Orders
+Retrieves all orders associated with a specific user. The server returns the user's order history including the ordered items.
+<img width="1817" height="349" alt="image" src="https://github.com/user-attachments/assets/51fc8c9b-d5d2-4eb6-b531-2cfe4a71ca74" />
+
+
+### 9. Get Restaurant Products
+Retrieves all products that belong to a specific restaurant. The server returns the associated products together with their identifiers.
+<img width="1674" height="298" alt="image" src="https://github.com/user-attachments/assets/e6a00c3b-56fa-43dc-9fa2-c39b1a6de7e1" />
+
+
+### 10. Input Validation
+The API validates user input before creating resources. In this example, a user creation request is rejected because the password does not satisfy the security requirements, and the server returns detailed validation errors.
+<img width="1819" height="380" alt="image" src="https://github.com/user-attachments/assets/d5569363-3c27-440d-b14d-50e8b4fee366" />
+
+
+### 11. Error Handling
+The API validates required request headers before processing protected operations. In this example, an order creation request is sent without the required `user-id` header, causing the server to reject the request and return an error response.
+<img width="1291" height="343" alt="image" src="https://github.com/user-attachments/assets/5b30785b-5af5-4346-a967-e90b88c1f091" />
 
 
 # Open/Closed Principle Analysis
