@@ -46,7 +46,7 @@ const createRestaurantProduct = (req, res) => {
     res
         .location(`/api/restaurants/${restaurantId}/products/${product.id}`)
         .status(201)
-        .json(product);
+        .end();
 };
 
 // Return a specific product by id
@@ -66,24 +66,24 @@ const getRestaurantProductById = async (req, res) => {
     });
 }
 
-    // --- C++ Recommendation Server Integration (MAPPED) ---
+    // Server Integration
     if (userId) {
         try {
-            // Translate the string UUIDs into integers so the C++ server doesn't crash or reject them
+            // Translate the string UUIDs into integers
             const cppUserId = idMapper.getOrAssignIntId(userId);
             const cppProductId = idMapper.getOrAssignIntId(productId);
 
-            // According to Ex2 protocol: PATCH is used if the user already exists[cite: 497].
+            // PATCH is used if the user already exists
             let response = await tcpClient.sendCommand(`PATCH ${cppUserId} ${cppProductId}`);
-            console.log(`[TCP BRIDGE] C++ Server replied to PATCH:`, response);
+            console.log(`[TCP BRIDGE] Server replied to PATCH:`, response);
             
-            // If PATCH returns 404, the user doesn't exist yet, so we POST them instead[cite: 494, 512, 513].
+            // If PATCH returns 404, the user doesn't exist yet
             if (response === '404 Not Found') {
                 let postResponse = await tcpClient.sendCommand(`POST ${cppUserId} ${cppProductId}`);
-                console.log(`[TCP BRIDGE] C++ Server replied to POST:`, postResponse);
+                console.log(`[TCP BRIDGE] Server replied to POST:`, postResponse);
             }
         } catch (err) {
-            console.error('TCP Server Error: Could not update recommendations.', err);
+            console.error('[TCP BRIDGE] Server Error: Could not update recommendations.', err);
             // We catch the error but don't return a 500 to the client. 
             // The user should still see the product even if the rec engine is down.
         }

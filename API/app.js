@@ -19,7 +19,7 @@ const tokenRoutes = require('./routes/token');
 app.use('/api', restaurantsRouter);
 app.use('/api', productsRouter);
 app.use('/api/users', userRoutes);
-app.use('/api/orders', ordersRouter);   // Integrated teammate's new order system
+app.use('/api/orders', ordersRouter);
 app.use('/api/tokens', tokenRoutes);
 
 // 2. Initialize the TCP connection to the C++ server
