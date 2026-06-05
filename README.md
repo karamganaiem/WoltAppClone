@@ -89,115 +89,57 @@ git clone <https://github.com/mariam589/WoltApp.git>
 
 ## Docker Compose Workflows
 
-### 2. Run the Unit Tests
-
-This runs all Google Test unit tests inside a Docker container.
-
-```bash
-docker-compose up --build unittests
-```
-
-<img width="923" height="149" alt="Image" src="https://github.com/user-attachments/assets/6ccaa63a-b820-4080-8187-fefb2e27a5f0" />
----
-
-### 3. Run the Server
-
-This boots up the C++ server and binds it to port `12345`.
+### 1. Build and Launch the Dual-Server Environment
+This single command starts both the C++ Recommendation Server and the Python TCP client using Docker Compose on an internal virtual network.
 
 ```bash
-docker-compose up --build server
-```
 
-<img width="952" height="245" alt="Image" src="https://github.com/user-attachments/assets/6ea1e101-187b-4721-bc70-4a03db8df112" />
----
+docker-compose up --build -d
+2. Verify the Microservice Connection
+Check the web server logs to ensure the Node.js app successfully established its TCP bridge to the C++ backend:
 
-### 4. Run the Interactive Client
+Bash
+docker-compose logs web_server
+Expected Output:
+You should see explicit confirmation that both servers are communicating:
 
-This launches the Python client container and connects it to the server.
+[WEB SERVER] Successfully listening on port 3000
+[TCP BRIDGE] Connected to C++ Recommendation Server at cpp_server:12345
 
-```bash
-docker-compose run client
-```
+Port Configuration
+Because this application uses a microservice architecture, it utilizes two distinct ports to separate web traffic from internal backend processing:
 
-<img width="960" height="197" alt="Image" src="https://github.com/user-attachments/assets/da439634-4588-4baa-bd9f-bd92cae98181" />
+Port 3000 (HTTP Web Server): This is the public-facing Node.js Express server. All frontend interactions and curl HTTP commands should be directed to this port (e.g., http://localhost:3000/api/...).
 
+Port 12345 (TCP Bridge): This is the private internal port for the C++ Recommendation Engine. The Express server uses this strictly as a backstage pass to send raw background commands. You do not need to send commands directly to this port.
 
-This automatically:
-* Builds the server container
-* Builds the client container
-* Creates internal networking
-* Starts the full system
+Important: The web server binds to 0.0.0.0 on port 3000 to ensure Docker properly routes external traffic into the container.
 
-## Port Configuration
+How to Change the Ports
+If you need to run the application on different ports, you can modify them entirely through the docker-compose.yml file.
 
-The default port used in this project is:
+Changing the Web Server Port (Default: 3000)
+To change the public port you use for curl commands (e.g., changing it to 8080), update the port mapping for the web_server service:
 
-```bash
-12345
-```
-
-You may change the port by updating the server and client configuration files.
-
-### Step 1 - Update the Dockerfile
-
-Change:
-
-```dockerfile
-EXPOSE 12345
-CMD ["./build/WoltApp", "12345"]
-```
-
-To:
-
-```dockerfile
-EXPOSE 8080
-CMD ["./build/WoltApp", "8080"]
-```
-
----
-
-### Step 2 - Update `docker-compose.yml`
-
-Change the server ports mapping:
-
-```yaml
+YAML
+# Inside docker-compose.yml under web_server:
 ports:
-  - "12345:12345"
-```
+  - "8080:3000" # Maps local port 8080 to container port 3000
+Changing the Internal TCP Bridge Port (Default: 12345)
+If you need to change the internal C++ communication port, update the environment variables so Node.js knows where to find the new C++ port:
 
-To:
+YAML
+# Inside docker-compose.yml
+services:
+  cpp_server:
+    ports:
+      - "9000:9000" # Change C++ container port to 9000
+      
+  web_server:
+    environment:
+      - CPP_SERVER_PORT=9000 # Tell Node.js to connect to 9000
+Important: After making any changes to the ports or docker-compose.yml file, you must rebuild the containers using docker-compose up --build -d.
 
-```yaml
-ports:
-  - "8080:8080"
-```
-
----
-
-### Step 3 - Update the Client Command
-
-Change:
-
-```yaml
-command: ["python3", "main.py", "server", "12345"]
-```
-
-To:
-
-```yaml
-command: ["python3", "main.py", "server", "8080"]
-```
-
----
-
-### Step 4 - Restart the Containers
-
-```bash
-docker compose up --build
-```
-
-Important:  
-The server and client must use the same port number.
 
 ## Running Examples
 
