@@ -93,8 +93,9 @@ git clone <https://github.com/mariam589/WoltApp.git>
 This single command starts both the C++ Recommendation Server and the Python TCP client using Docker Compose on an internal virtual network.
 
 ```bash
-
 docker-compose up --build -d
+```
+
 2. Verify the Microservice Connection
 Check the web server logs to ensure the Node.js app successfully established its TCP bridge to the C++ backend:
 
@@ -146,9 +147,11 @@ Important: After making any changes to the ports or docker-compose.yml file, you
 ### 1.Running the System
 
 The application was built and started using Docker Compose:
+
 ```bash
 docker compose up --build
 ```
+
 <img width="917" height="130" alt="Screenshot 2026-06-04 155154" src="https://github.com/user-attachments/assets/70e664df-1ecc-40e5-8bd6-963d6995d1d3" />
 
 
