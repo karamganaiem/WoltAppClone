@@ -1,4 +1,4 @@
-const Order = require('../models/order');
+const Order = require('../models/orders');
 const User = require('../models/user');
 const crypto = require('crypto');
 

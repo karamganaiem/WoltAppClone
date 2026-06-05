@@ -8,12 +8,12 @@ const client = new net.Socket();
 
 function connectToServer() {
     client.connect(TCP_PORT, TCP_HOST, () => {
-        console.log(`Connected to C++ Recommendation Server at ${TCP_HOST}:${TCP_PORT}`);
+        console.log(`[TCP BRIDGE] Connected to C++ Recommendation Server at ${TCP_HOST}:${TCP_PORT}`);
     });
 }
 
 client.on('error', (err) => {
-    console.error('TCP Connection Error:', err.message);
+    console.error('[TCP BRIDGE] Server Connection Error:', err.message);
 });
 
 // Create a Promise wrapper to send commands to the C++ server
