@@ -169,9 +169,3 @@ The API validates required request headers before processing protected operation
 
 
 
-
-without changing most of the system.
-
-### What still needs improvement?
-
-`DataManager` is shared between clients, so mutexes or locks would need to be added to make it thread-safe.
