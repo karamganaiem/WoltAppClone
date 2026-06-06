@@ -1,83 +1,44 @@
-# Product Recommendation System (CLI)
+##  About the Application
 
-## Project Overview
-This project is a Product Recommendation System built using C++ and Python with a TCP client-server architecture.
+This project implements the core backend for a food delivery application (Wolt-style). The web server is built with **Node.js** and **Express** using a strict **MVC (Model-View-Controller)** architecture , keeping the system modular, decoupled, and easily extendable. All data is managed **in-memory**.
 
-The system recommends products to users based on similarity between viewed products and shared user interests.
+###  Directory Structure
 
-The project includes:
-- A C++ TCP server
-- A Python client
-- Persistent file storage
-- Docker and Docker Compose support
-- Unit testing using Google Test (GTest)
+```text
+├── API/
+│   ├── controllers/      # Handles business logic & HTTP requests
+│   ├── models/           # Manages in-memory data structures
+│   ├── routes/           # Maps endpoints to HTTP methods
+│   ├── utils/            # Shared utilities (Networking & translation)
+│   └── app.js            # Main Express application entry point
+└── src/                  # C++ core server from Exercise 2
 
----
+```
 
-## Key Features
+###  C++ Backend Integration & ID Mapping
 
-* **Persistent Storage**: All data added via the system is automatically saved to files and reloaded upon startup.
+To handle complex system operations, the Node.js server communicates directly with the C++ server using a low-level network layer:
 
-* **TCP Client-Server Communication**:
-    * The C++ server handles recommendation logic and storage.
-    * The Python client communicates with the server using TCP sockets.
+* **`tcpClient.js`**: Operates as a persistent TCP client socket that connects directly to the C++ core server to exchange data.
 
-* **Command Support**:
 
-### POST
-Adds products for a user.
+* **`idMapping.js`**: Resolves an architectural mismatch between the layers. The Node.js API layer uses modern **UUID strings** to manage entities, while the C++ backend utilizes localized sequence string identifiers. This utility provides a transparent, bi-directional translation map between both ID formats during live data exchanges.
 
-### GET
-Returns product recommendations for a user.
+###  Implemented API Features
 
-### PATCH
-Updates existing user product data.
+* **User & Token Management**: Handles secure user registration, profile retrieval, and credential verification (`/api/users`, `/api/tokens`).
 
-### DELETE
-Deletes products for a user.
 
-### help
-Displays all available commands.
+* **Restaurant & Menu CRUD**: Full support for creating, reading, updating, and deleting restaurants and their corresponding dish products.
 
-* **Robust Architecture**: Designed using **SOLID** principles and **Loose Coupling**.
 
-* **Docker Integration**:
-    * Dockerized server
-    * Dockerized Python client
-    * Docker Compose support
+* **Order Processing**: Allows authenticated users to create and fetch their order history (`/api/orders`).
 
----
 
-## Project Structure
+* **Global Search Engine**: Filters and matches queries against both restaurant names and product descriptions simultaneously (`/api/search/:query`).
 
-The project follows a strict organizational hierarchy:
 
-* `/src`: Contains all C++ server source files (`.cpp`) and headers (`.h`).
-* `/src/server`: TCP server infrastructure and socket handling.
-* `/src/commands`: Command implementations.
-* `/src/client`: Python TCP client application.
-* `/src/dataManager`: Persistent storage and user data management.
-* `/src/recommendationEngine`: Recommendation engine logic.
-* `/src/tests`: Contains all unit tests.
-* `/data`: Stores persistent data files.
-* `Dockerfile`: Docker configuration for the C++ server.
-* `docker-compose.yml`: Runs the full system using Docker Compose.
-* `CMakeLists.txt`: Main build configuration.
-* `README.md`: Project documentation.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-* C++ Compiler (`g++`)
-* CMake
-* Python 3
-* Docker Desktop
-* Google Test (GTest)
-
----
+* **REST Standards**: Strictly communicates via **JSON payloads** (no HTML) and maps responses to exact HTTP status codes (e.g., `200`, `201`, `204`, `400`, `404`).
 
 ## 1. Clone the Repository
 
@@ -206,177 +167,5 @@ The API validates required request headers before processing protected operation
 <img width="1291" height="343" alt="image" src="https://github.com/user-attachments/assets/5b30785b-5af5-4346-a967-e90b88c1f091" />
 
 
-# Open/Closed Principle Analysis
 
----
 
-## 1. Did changing the command names require modifying code that should be closed for modification?
-
-Mostly no.
-
-In Exercise 1, the application already used a command map:
-
-```cpp
-map<string, unique_ptr<ICommand>> commands;
-```
-
-The `App` class did not know specific command names.  
-It only searched for the command inside the map and executed it.
-
-Because of this, changing:
-
-- `add` → `POST`
-- `recommend` → `GET`
-
-required only changing the command registration in `main.cpp`.
-
-### What helped us in Exercise 1?
-
-Using:
-
-- `ICommand`
-- command map
-
-allowed us to change command names without changing the main application logic.
-
----
-
-## 2. Did adding new commands require modifying code that should be closed for modification?
-
-Mostly no.
-
-The system was already built using the Command Pattern.
-
-Each command was implemented as a separate class that inherits from `ICommand`.
-
-To add:
-
-- `PATCH`
-- `DELETE`
-
-we only:
-
-1. Created new command classes
-2. Registered them in the command map
-
-Example:
-
-```cpp
-commands["PATCH"] = make_unique<PatchCommand>(dataManager);
-commands["DELETE"] = make_unique<DeleteCommand>(dataManager);
-```
-
-The `App` class itself did not need changes.
-
-### What helped us in Exercise 1?
-
-Separating each command into its own class made the system easy to extend.
-
----
-
-## 3. Did changing the command output require modifying code that should be closed for modification?
-
-Yes.
-
-In Exercise 1, commands printed directly using `cout`.
-
-For example:
-
-```cpp
-cout << recommendations[i];
-```
-
-In Exercise 2, we needed to return responses like:
-
-```text
-200 Ok
-400 Bad Request
-201 Created
-```
-
-Because of this, we changed the design so commands return a string instead of printing directly.
-
-### Old Design
-
-```cpp
-void execute(...)
-```
-
-### New Design
-
-```cpp
-string execute(...)
-```
-
-### How did we improve the design?
-
-Now commands only create the response, and the `App` class sends it to the client.
-
-This makes future output changes easier.
-
----
-
-## 4. Did moving from console input/output to sockets require modifying code that should be closed for modification?
-
-Only a little.
-
-In Exercise 1, the business logic was already separated from the input/output logic.
-
-Because of this:
-
-- `DataManager`
-- command classes
-- recommendation logic
-
-did not need major changes.
-
-We mainly replaced:
-
-```cpp
-getline(in, command);
-```
-
-with:
-
-```cpp
-reader.readLine();
-```
-
-and added:
-
-```cpp
-writer.write(response);
-```
-
-### What helped us in Exercise 1?
-
-The code already had good separation between:
-
-- business logic
-- parsing
-- input/output
-
-so switching to sockets was easier.
-
----
-
-## 5. Is the current implementation ready for supporting multiple clients in the future?
-
-Partially yes.
-
-Right now the server handles one client at a time.
-
-However, the design is modular:
-
-- every client has its own `App` object
-- socket reading/writing are separated into dedicated classes
-- business logic is separated from networking
-
-Because of this, adding multi-threading later will be easier.
-
-
-without changing most of the system.
-
-### What still needs improvement?
-
-`DataManager` is shared between clients, so mutexes or locks would need to be added to make it thread-safe.
