@@ -19,32 +19,26 @@ This project implements the core backend for a food delivery application (Wolt-s
 
 To handle complex system operations, the Node.js server communicates directly with the C++ server using a low-level network layer:
 
-* 
-**`tcpClient.js`**: Operates as a persistent TCP client socket that connects directly to the C++ core server to exchange data.
+* **`tcpClient.js`**: Operates as a persistent TCP client socket that connects directly to the C++ core server to exchange data.
 
 
 * **`idMapping.js`**: Resolves an architectural mismatch between the layers. The Node.js API layer uses modern **UUID strings** to manage entities, while the C++ backend utilizes localized sequence string identifiers. This utility provides a transparent, bi-directional translation map between both ID formats during live data exchanges.
 
 ###  Implemented API Features
 
-* 
-**User & Token Management**: Handles secure user registration, profile retrieval, and credential verification (`/api/users`, `/api/tokens`).
+* **User & Token Management**: Handles secure user registration, profile retrieval, and credential verification (`/api/users`, `/api/tokens`).
 
 
-* 
-**Restaurant & Menu CRUD**: Full support for creating, reading, updating, and deleting restaurants and their corresponding dish products.
+* **Restaurant & Menu CRUD**: Full support for creating, reading, updating, and deleting restaurants and their corresponding dish products.
 
 
-* 
-**Order Processing**: Allows authenticated users to create and fetch their order history (`/api/orders`).
+* **Order Processing**: Allows authenticated users to create and fetch their order history (`/api/orders`).
 
 
-* 
-**Global Search Engine**: Filters and matches queries against both restaurant names and product descriptions simultaneously (`/api/search/:query`).
+* **Global Search Engine**: Filters and matches queries against both restaurant names and product descriptions simultaneously (`/api/search/:query`).
 
 
-* 
-**REST Standards**: Strictly communicates via **JSON payloads** (no HTML) and maps responses to exact HTTP status codes (e.g., `200`, `201`, `204`, `400`, `404`).
+* **REST Standards**: Strictly communicates via **JSON payloads** (no HTML) and maps responses to exact HTTP status codes (e.g., `200`, `201`, `204`, `400`, `404`).
 
 ## 1. Clone the Repository
 
@@ -173,173 +167,7 @@ The API validates required request headers before processing protected operation
 <img width="1291" height="343" alt="image" src="https://github.com/user-attachments/assets/5b30785b-5af5-4346-a967-e90b88c1f091" />
 
 
-# Open/Closed Principle Analysis
 
----
-
-## 1. Did changing the command names require modifying code that should be closed for modification?
-
-Mostly no.
-
-In Exercise 1, the application already used a command map:
-
-```cpp
-map<string, unique_ptr<ICommand>> commands;
-```
-
-The `App` class did not know specific command names.  
-It only searched for the command inside the map and executed it.
-
-Because of this, changing:
-
-- `add` → `POST`
-- `recommend` → `GET`
-
-required only changing the command registration in `main.cpp`.
-
-### What helped us in Exercise 1?
-
-Using:
-
-- `ICommand`
-- command map
-
-allowed us to change command names without changing the main application logic.
-
----
-
-## 2. Did adding new commands require modifying code that should be closed for modification?
-
-Mostly no.
-
-The system was already built using the Command Pattern.
-
-Each command was implemented as a separate class that inherits from `ICommand`.
-
-To add:
-
-- `PATCH`
-- `DELETE`
-
-we only:
-
-1. Created new command classes
-2. Registered them in the command map
-
-Example:
-
-```cpp
-commands["PATCH"] = make_unique<PatchCommand>(dataManager);
-commands["DELETE"] = make_unique<DeleteCommand>(dataManager);
-```
-
-The `App` class itself did not need changes.
-
-### What helped us in Exercise 1?
-
-Separating each command into its own class made the system easy to extend.
-
----
-
-## 3. Did changing the command output require modifying code that should be closed for modification?
-
-Yes.
-
-In Exercise 1, commands printed directly using `cout`.
-
-For example:
-
-```cpp
-cout << recommendations[i];
-```
-
-In Exercise 2, we needed to return responses like:
-
-```text
-200 Ok
-400 Bad Request
-201 Created
-```
-
-Because of this, we changed the design so commands return a string instead of printing directly.
-
-### Old Design
-
-```cpp
-void execute(...)
-```
-
-### New Design
-
-```cpp
-string execute(...)
-```
-
-### How did we improve the design?
-
-Now commands only create the response, and the `App` class sends it to the client.
-
-This makes future output changes easier.
-
----
-
-## 4. Did moving from console input/output to sockets require modifying code that should be closed for modification?
-
-Only a little.
-
-In Exercise 1, the business logic was already separated from the input/output logic.
-
-Because of this:
-
-- `DataManager`
-- command classes
-- recommendation logic
-
-did not need major changes.
-
-We mainly replaced:
-
-```cpp
-getline(in, command);
-```
-
-with:
-
-```cpp
-reader.readLine();
-```
-
-and added:
-
-```cpp
-writer.write(response);
-```
-
-### What helped us in Exercise 1?
-
-The code already had good separation between:
-
-- business logic
-- parsing
-- input/output
-
-so switching to sockets was easier.
-
----
-
-## 5. Is the current implementation ready for supporting multiple clients in the future?
-
-Partially yes.
-
-Right now the server handles one client at a time.
-
-However, the design is modular:
-
-- every client has its own `App` object
-- socket reading/writing are separated into dedicated classes
-- business logic is separated from networking
-
-Because of this, adding multi-threading later will be easier.
 
 
 without changing most of the system.
