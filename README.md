@@ -1,83 +1,50 @@
-# Product Recommendation System (CLI)
+##  About the Application
 
-## Project Overview
-This project is a Product Recommendation System built using C++ and Python with a TCP client-server architecture.
+This project implements the core backend for a food delivery application (Wolt-style). The web server is built with **Node.js** and **Express** using a strict **MVC (Model-View-Controller)** architecture , keeping the system modular, decoupled, and easily extendable. All data is managed **in-memory**.
 
-The system recommends products to users based on similarity between viewed products and shared user interests.
+###  Directory Structure
 
-The project includes:
-- A C++ TCP server
-- A Python client
-- Persistent file storage
-- Docker and Docker Compose support
-- Unit testing using Google Test (GTest)
+```text
+├── API/
+│   ├── controllers/      # Handles business logic & HTTP requests
+│   ├── models/           # Manages in-memory data structures
+│   ├── routes/           # Maps endpoints to HTTP methods
+│   ├── utils/            # Shared utilities (Networking & translation)
+│   └── app.js            # Main Express application entry point
+└── src/                  # C++ core server from Exercise 2
 
----
+```
 
-## Key Features
+###  C++ Backend Integration & ID Mapping
 
-* **Persistent Storage**: All data added via the system is automatically saved to files and reloaded upon startup.
+To handle complex system operations, the Node.js server communicates directly with the C++ server using a low-level network layer:
 
-* **TCP Client-Server Communication**:
-    * The C++ server handles recommendation logic and storage.
-    * The Python client communicates with the server using TCP sockets.
+* 
+**`tcpClient.js`**: Operates as a persistent TCP client socket that connects directly to the C++ core server to exchange data.
 
-* **Command Support**:
 
-### POST
-Adds products for a user.
+* **`idMapping.js`**: Resolves an architectural mismatch between the layers. The Node.js API layer uses modern **UUID strings** to manage entities, while the C++ backend utilizes localized sequence string identifiers. This utility provides a transparent, bi-directional translation map between both ID formats during live data exchanges.
 
-### GET
-Returns product recommendations for a user.
+###  Implemented API Features
 
-### PATCH
-Updates existing user product data.
+* 
+**User & Token Management**: Handles secure user registration, profile retrieval, and credential verification (`/api/users`, `/api/tokens`).
 
-### DELETE
-Deletes products for a user.
 
-### help
-Displays all available commands.
+* 
+**Restaurant & Menu CRUD**: Full support for creating, reading, updating, and deleting restaurants and their corresponding dish products.
 
-* **Robust Architecture**: Designed using **SOLID** principles and **Loose Coupling**.
 
-* **Docker Integration**:
-    * Dockerized server
-    * Dockerized Python client
-    * Docker Compose support
+* 
+**Order Processing**: Allows authenticated users to create and fetch their order history (`/api/orders`).
 
----
 
-## Project Structure
+* 
+**Global Search Engine**: Filters and matches queries against both restaurant names and product descriptions simultaneously (`/api/search/:query`).
 
-The project follows a strict organizational hierarchy:
 
-* `/src`: Contains all C++ server source files (`.cpp`) and headers (`.h`).
-* `/src/server`: TCP server infrastructure and socket handling.
-* `/src/commands`: Command implementations.
-* `/src/client`: Python TCP client application.
-* `/src/dataManager`: Persistent storage and user data management.
-* `/src/recommendationEngine`: Recommendation engine logic.
-* `/src/tests`: Contains all unit tests.
-* `/data`: Stores persistent data files.
-* `Dockerfile`: Docker configuration for the C++ server.
-* `docker-compose.yml`: Runs the full system using Docker Compose.
-* `CMakeLists.txt`: Main build configuration.
-* `README.md`: Project documentation.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-* C++ Compiler (`g++`)
-* CMake
-* Python 3
-* Docker Desktop
-* Google Test (GTest)
-
----
+* 
+**REST Standards**: Strictly communicates via **JSON payloads** (no HTML) and maps responses to exact HTTP status codes (e.g., `200`, `201`, `204`, `400`, `404`).
 
 ## 1. Clone the Repository
 
