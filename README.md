@@ -167,5 +167,29 @@ The API validates required request headers before processing protected operation
 <img width="1291" height="343" alt="image" src="https://github.com/user-attachments/assets/5b30785b-5af5-4346-a967-e90b88c1f091" />
 
 
+### Integration with Exercise 2 Recommendation Server
+
+When a user retrieves a specific product, the Web API communicates with the Recommendation Server from Exercise 2 through a TCP connection.
+
+To verify the integration:
+
+1. The recommendation database (`DataBase.txt`) was initially empty.
+2. A product was retrieved using:
+   - Restaurant ID
+   - Product ID
+   - `x-user-id` header
+3. The API returned `HTTP/1.1 200 OK`.
+4. The Recommendation Server database was updated automatically.
+
+Before:
+ <img width="524" height="45" alt="image" src="https://github.com/user-attachments/assets/b4ea85f3-22f9-4160-ac58-6734a31bf4df" />
+
+After:
+<img width="1817" height="373" alt="image" src="https://github.com/user-attachments/assets/75ae31ba-9985-4a03-b172-f66fb31d558d" />
+<img width="524" height="80" alt="image" src="https://github.com/user-attachments/assets/e7879451-2a66-4d1f-8d22-a662f738270b" />
+
+
+
+
 
 
