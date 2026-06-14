@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" width="100%" height="100%">
+  <defs>
+    <!-- Simple drop shadow to make it feel premium, like a real app logo -->
+    <filter id="subtle-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+  
+  <!-- Text styled with Wolt's signature heavy italicized tracking look -->
+  <text 
+    x="10" 
+    y="30" 
+    font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+    font-size="28" 
+    font-weight="900" 
+    font-style="italic" 
+    letter-spacing="-1px"
+    fill="#00c2e8"
+    filter="url(#subtle-shadow)">
+    KEMOLT
+  </text>
+</svg>

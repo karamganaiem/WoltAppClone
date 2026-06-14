@@ -1,0 +1,63 @@
+/* src/App.css */
+
+/* Global box resizing rule to prevent layout breaks from margins/paddings */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Master application layout structural frame */
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Main Content Area Wrapper matching Wolt's grid structure */
+.main-content {
+  flex: 1 0 auto; /* Forces content area to fill screen space, keeping footers pushed down */
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* Global utility buttons matching the Wolt Design System */
+.wolt-btn-primary {
+  background-color: var(--color-wolt-blue);
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.wolt-btn-primary:hover {
+  background-color: var(--color-wolt-blue-hover);
+}
+
+.wolt-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Custom Scrollbar matching your dark navy theme cleanly */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
