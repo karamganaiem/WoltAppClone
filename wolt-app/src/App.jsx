@@ -5,6 +5,7 @@ import Home from './pages/homePage';
 import Login from './pages/loginPage';
 import Register from './pages/registerPage';
 import AdminDashboard from './pages/adminDashboard';
+import RestaurantPage from './pages/RestaurantPage';
 import './App.css';
 
 function App() {
@@ -20,18 +21,17 @@ function App() {
 
   return (
     <Router>
-      {/* Outer master layout container */}
       <div className="app-layout">
         
         <Navbar theme={theme} toggleTheme={toggleTheme} />
         
-        {/* Main dynamic routing content window */}
         <main className="main-content">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/restaurant/:id" element={<RestaurantPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

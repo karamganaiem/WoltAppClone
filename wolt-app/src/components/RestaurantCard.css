@@ -1,0 +1,40 @@
+.restaurant-card {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+    width: 100%;
+    transition: transform 0.15s ease;
+}
+
+.restaurant-card:hover {
+    transform: scale(1.02);
+}
+
+.restaurant-image {
+    width: 100%;
+    aspect-ratio: 1 / 1; /* Forces a perfect square like Wolt */
+    object-fit: cover;
+    border-radius: 12px;
+    background-color: var(--bg-surface); /* Placeholder background */
+}
+
+.restaurant-info {
+    padding: 0.5rem 0.25rem 0 0.25rem;
+}
+
+.restaurant-info h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Truncates long names with "..." */
+}
+
+.restaurant-info p {
+    display: none; /* Wolt brand cards do not show descriptions */
+}
