@@ -1,14 +1,16 @@
 const express = require('express');
+const cors = require('cors'); // Required to fix the CORS policy error
 const app = express();
 const PORT = 3000;
 
 // 1. Import the TCP service bridge
 const tcpService = require('./utils/tcpClient');
 
-// Middleware to parse JSON bodies
+// 2. Middleware
+app.use(cors()); // Fixes the browser "Access-Control-Allow-Origin" error
 app.use(express.json());
 
-// Import API routes
+// 3. Import API routes
 const userRoutes = require('./routes/user');
 const restaurantsRouter = require('./routes/restaurants');
 const productsRouter = require('./routes/products');
@@ -16,7 +18,7 @@ const ordersRouter = require('./routes/orders');
 const tokenRoutes = require('./routes/token');
 const searchRoutes = require('./routes/search');
 
-// Register API routes (Merged & Deduplicated)
+// 4. Register API routes
 app.use('/api/search', searchRoutes);
 app.use('/api', restaurantsRouter);
 app.use('/api', productsRouter);
@@ -24,10 +26,10 @@ app.use('/api/users', userRoutes);
 app.use('/api/orders', ordersRouter);
 app.use('/api/tokens', tokenRoutes);
 
-// 2. Initialize the TCP connection to the C++ server
+// 5. Initialize the TCP connection to the C++ server
 tcpService.connectToServer();
 
-// Start the server (with '0.0.0.0' for Docker compatibility)
+// 6. Start the server
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`[WEB SERVER] Successfully listening on port ${PORT}`);
 });
