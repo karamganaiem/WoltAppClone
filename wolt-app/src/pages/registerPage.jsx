@@ -1,3 +1,173 @@
-import React from 'react';
-function Register() { return <div></div>; }
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import './registerPage.css';
+function Register() {
+
+    const navigate = useNavigate();
+    const [username, setUsername] = useState('');
+    const [email, setEmail] = useState('');
+    const [phonenumber, setPhonenumber] = useState('');
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [profileImage, setProfileImage] = useState(null);
+    const [errors, setErrors] = useState([]);
+    const validateForm = () => {
+        const newErrors = [];
+
+        if (!username) {
+            newErrors.push("Username is required");
+        }
+
+        if (username && (username.length < 3 || username.length > 30)) {
+              newErrors.push("Username must be between 3 and 30 characters");
+        }
+
+        if (
+            username && 
+            !/^(?=.*[a-zA-Z])[a-zA-Z0-9](?!.*[._-]{2})[a-zA-Z0-9._-]*[a-zA-Z0-9]$/.test(username)
+        ) {
+            newErrors.push("Invalid username!");
+        }
+
+        if (!password) {
+          newErrors.push("Password is required");
+        }
+
+        if (password && password.length < 8) {
+            newErrors.push("Password must be at least 8 characters long");
+        }
+
+        if (password && !/[a-z]/.test(password)) {
+            newErrors.push("Password must contain at least one lowercase letter");
+        }
+
+        if (password && !/[A-Z]/.test(password)) {
+            newErrors.push("Password must contain at least one uppercase letter");
+        }
+
+        if (password && !/[0-9]/.test(password)) {
+            newErrors.push("Password must contain at least one number");
+        }
+
+        if (password && !/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+            newErrors.push("Password must contain at least one special character");
+        }
+
+        if (!email && !phonenumber) {
+          newErrors.push("Either email or phone number is required");
+        }
+
+        if (email && !/^(?![.-])[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
+            newErrors.push("Invalid email!");
+        }
+
+        if (phonenumber && !/^\+?[0-9]\d{1,14}$/.test(phonenumber)) {
+            newErrors.push("Invalid phone number!");
+        }
+
+        if (password !== confirmPassword) {
+          newErrors.push("Passwords do not match");
+        }
+
+        setErrors(newErrors);
+
+        return newErrors.length === 0;
+    };
+
+    const handleRegister = async () => {
+        const isValid = validateForm();
+
+            if (!isValid) {
+                return;
+            }
+
+            const response = await fetch('http://localhost:3000/api/users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username,
+                    password,
+                    email,
+                    phonenumber,
+                    profileImage: profileImage ? profileImage.name : null
+            })
+        });
+        const data = await response.json();
+
+        console.log(data);
+        console.log(response.status);
+
+        if (response.status === 201) {
+            console.log("Navigating to login...");
+            navigate('/login');
+        }
+    };
+
+    return (
+  <div className="register-container">
+    <h1>Register</h1>
+
+    {errors.map((error, index) => (
+     <p key={index}>
+       {error}
+     </p>
+))}
+
+    <form className="register-form">
+    <input
+      type="text"
+      placeholder="Username"
+      value={username}
+      onChange={(e) => setUsername(e.target.value)}
+    />
+    <input
+     type="email"
+     placeholder="Email"
+     value={email}
+     onChange={(e) => setEmail(e.target.value)}
+    />
+    <input
+     type="text"
+     placeholder="Phone Number"
+     value={phonenumber}
+     onChange={(e) => setPhonenumber(e.target.value)}
+    />
+     <input
+     type="password"
+     placeholder="Password"
+     value={password}
+     onChange={(e) => setPassword(e.target.value)}
+    />
+    <input
+     type="password"
+     placeholder="Confirm Password"
+     value={confirmPassword}
+     onChange={(e) => setConfirmPassword(e.target.value)}
+    />
+    <input
+     type="file"
+     accept="image/*"
+     onChange={(e) => setProfileImage(e.target.files[0])}
+    />
+    {profileImage && (
+    <img
+    className="profile-preview"
+    src={URL.createObjectURL(profileImage)}
+    alt="Preview"
+    />
+    
+)}
+    <button
+      type="button"
+      onClick={handleRegister}
+   >
+      Register
+    </button>
+  </form>
+  </div>
+);
+}
+
 export default Register;
