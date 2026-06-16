@@ -1,12 +1,14 @@
 const express = require('express');
 const app = express();
 const PORT = 3000;
+const cors = require('cors');
 
 // 1. Import the TCP service bridge
 const tcpService = require('./utils/tcpClient');
 
 // Middleware to parse JSON bodies
 app.use(express.json());
+app.use(cors());
 
 // Import API routes
 const userRoutes = require('./routes/user');
