@@ -46,7 +46,7 @@ function Login() {
             const data = await response.json();
 
             if (response.status === 200) {
-                localStorage.setItem('userId', data.id);
+                localStorage.setItem('token', data.token);
                 navigate('/');
                 return;
             }

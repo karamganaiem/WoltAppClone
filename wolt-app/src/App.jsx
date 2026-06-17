@@ -5,6 +5,7 @@ import Home from './pages/homePage';
 import Login from './pages/loginPage';
 import Register from './pages/registerPage';
 import AdminDashboard from './pages/adminDashboard';
+import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 
 function App() {
@@ -31,7 +32,14 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/admin" element={<AdminDashboard />} />
+            <Route
+                   path="/admin"
+                   element={
+                    <ProtectedRoute>
+                      <AdminDashboard />
+                    </ProtectedRoute>
+    }
+/>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

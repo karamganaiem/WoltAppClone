@@ -1,5 +1,6 @@
 const User = require('../models/user');
 const crypto = require('crypto');
+const { createToken } = require('../utils/jwt');
 
 // 1. Method to create a new user
 const createUser = (req, res) => {
@@ -90,8 +91,14 @@ const loginUser = (req, res) => {
             return res.status(400).json({ "error": "Username or Password not correct" });
         }
 
-        // Return only the user's generated unique identifier as JSON as mandated
-        return res.status(200).json({ id: user.id });
+        const token = createToken({
+            id: user.id,
+            username: user.username
+        });
+
+        return res.status(200).json({
+            token
+        });
     } catch (err) {
         console.error("Error logging in user:", err.message);
         return res.status(500).json({ "error": "Internal Server Error" });
