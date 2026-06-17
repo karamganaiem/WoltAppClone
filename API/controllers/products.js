@@ -15,8 +15,8 @@ const getRestaurantProducts = (req, res) => {
 const createRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
     
-    // EXTRACT BOTH FIELDS
-    const { name, description } = req.body;
+    // EXTRACT EXPANDED FIELDS (Image added, Category removed)
+    const { name, description, price, imageUrl } = req.body;
 
     // Verify restaurant exists
     const restaurant = Restaurant.findById(restaurantId);
@@ -33,12 +33,22 @@ const createRestaurantProduct = (req, res) => {
         });
     }
 
-    // INCLUDE DESCRIPTION IN THE SAVED OBJECT
+    // Validate price limit
+    const priceNum = parseFloat(price);
+    if (isNaN(priceNum) || priceNum <= 0) {
+        return res.status(400).json({
+            error: 'Price must be a positive number'
+        });
+    }
+
+    // INCLUDE ALL FIELDS IN SAVED OBJECT
     const product = {
         id: crypto.randomUUID(),
         restaurantId: restaurantId,
         name: name,
-        description: description 
+        description: description,
+        price: priceNum,
+        imageUrl: imageUrl || ''
     };
 
     Product.create(product);
@@ -94,8 +104,8 @@ const updateRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
     const productId = req.params.pid;
     
-    // EXTRACT BOTH FIELDS
-    const { name, description } = req.body;
+    // EXTRACT EXPANDED FIELDS
+    const { name, description, price, imageUrl } = req.body;
 
     const product = Product.findById(productId);
 
@@ -105,14 +115,30 @@ const updateRestaurantProduct = (req, res) => {
         });
     }
 
-    // Build update object dynamically 
+    // BUILD UPDATE OBJECT DYNAMICALLY
     const updateData = {};
-    if (name !== undefined) updateData.name = name;
+    if (name !== undefined) {
+        if (name.trim() === '') {
+            return res.status(400).json({ error: 'Name cannot be empty' });
+        }
+        updateData.name = name;
+    }
+
     if (description !== undefined) updateData.description = description;
+
+    if (price !== undefined) {
+        const priceNum = parseFloat(price);
+        if (isNaN(priceNum) || priceNum <= 0) {
+            return res.status(400).json({ error: 'Price must be a positive number' });
+        }
+        updateData.price = priceNum;
+    }
+
+    // MAP URL TO OBJECT IF PROVIDED
+    if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
 
     Product.update(productId, updateData);
 
-    // Homework instructions use 204 No Content for PATCH successful updates
     res.status(204).send();
 };
 
