@@ -1,0 +1,186 @@
+/* Container & Layout */
+.dashboard-container {
+    direction: ltr !important; 
+    text-align: left !important;
+    padding: 1.5rem; /* Reduced outer padding */
+    max-width: 1400px; 
+    margin: 0 auto;
+    color: var(--text-primary);
+}
+
+.dashboard-header {
+    margin-bottom: 1.5rem; /* Reduced margin */
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.75rem; /* Reduced padding */
+}
+
+.dashboard-header h2 {
+    font-size: 1.5rem; /* Smaller header */
+    margin: 0 0 0.25rem 0;
+}
+
+.dashboard-header p {
+    font-size: 0.85rem; /* Smaller subtext */
+    margin: 0;
+    color: var(--text-secondary);
+}
+
+.dashboard-main {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem; /* Reduced gap between columns */
+    align-items: start;
+}
+
+@media (min-width: 992px) { 
+    .dashboard-main {
+        grid-template-columns: 320px 1fr; /* Slightly narrower form column */
+    }
+}
+
+/* Form Styling */
+.form-section {
+    background-color: var(--bg-surface);
+    padding: 1.25rem; /* Tighter internal padding */
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    position: sticky; 
+    top: 1.5rem; /* Sticks closer to the top */
+}
+
+.form-section h3 {
+    font-size: 1.2rem;
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.product-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem; /* Tighter gap between inputs */
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem; /* Tighter gap between label and input */
+}
+
+.form-group label {
+    font-size: 0.85rem; /* Smaller label text */
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.product-form input {
+    padding: 0.4rem 0.6rem; /* Much tighter input padding */
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 0.9rem; /* Smaller input text */
+}
+
+.product-form input:focus {
+    outline: none;
+    border-color: var(--color-wolt-blue);
+}
+
+/* Catalog Grid Styling */
+.catalog-section {
+    width: 100%;
+}
+
+.catalog-section h3 {
+    font-size: 1.2rem;
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); /* Narrower cards to fit more per row */
+    gap: 1rem; 
+}
+
+.product-card {
+    background-color: var(--bg-surface);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+}
+
+.product-image {
+    width: 100%;
+    height: 120px; /* Reduced image height */
+    object-fit: cover;
+    background-color: var(--bg-primary); 
+}
+
+.product-info {
+    padding: 0.75rem; /* Tighter padding inside card */
+    flex-grow: 1;
+}
+
+.product-info h4 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1rem; /* Smaller title */
+    color: var(--text-primary);
+}
+
+.product-info .description {
+    color: var(--text-secondary);
+    font-size: 0.8rem; /* Smaller description */
+    margin: 0 0 0.5rem 0;
+    line-height: 1.3;
+}
+
+.product-info .price {
+    font-weight: bold;
+    font-size: 1rem; /* Smaller price */
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.card-actions {
+    display: flex;
+    padding: 0.75rem; /* Tighter padding */
+    gap: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    background-color: transparent;
+}
+
+/* Button Styling */
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600; /* Slightly less bold */
+    padding: 0.5rem 0.75rem; /* Tighter button padding */
+    font-size: 0.9rem; /* Smaller button text */
+    transition: filter 0.2s, background-color 0.2s;
+}
+
+button:hover {
+    filter: brightness(1.1);
+}
+
+.btn-primary {
+    background-color: var(--color-wolt-blue);
+    color: #ffffff; 
+    width: 100%;
+}
+
+.btn-secondary {
+    background-color: var(--border-color); 
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.btn-danger {
+    background-color: #dc3545; 
+    color: #ffffff;
+    flex: 1;
+}
