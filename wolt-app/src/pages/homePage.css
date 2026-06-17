@@ -1,0 +1,17 @@
+/* src/pages/homePage.css */
+/* src/pages/homePage.css */
+
+.home-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+}
+
+/* REMOVE .restaurant-grid { display: grid; ... } from here */
+
+.home-container h1 {
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    color: var(--text-primary);
+}

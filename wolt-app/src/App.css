@@ -1,5 +1,4 @@
-
-/* Global box resizing rule to prevent layout breaks from margins/paddings */
+/* Global box resizing rule */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -14,16 +13,16 @@
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Main Content Area Wrapper matching Wolt's grid structure */
+/* Main Content Area Wrapper */
 .main-content {
-  flex: 1 0 auto; /* Forces content area to fill screen space, keeping footers pushed down */
+  flex: 1 0 auto;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 32px 24px;
 }
 
-/* Global utility buttons matching the Wolt Design System */
+/* Global utility buttons */
 .wolt-btn-primary {
   background-color: var(--color-wolt-blue);
   color: #ffffff;
@@ -43,7 +42,7 @@
   transform: scale(0.98);
 }
 
-/* Custom Scrollbar matching your dark navy theme cleanly */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -59,4 +58,39 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-secondary);
+}
+
+/* --- Admin Dashboard Scoped Styles --- */
+.admin-dashboard {
+  padding: 24px;
+}
+
+.admin-dashboard .product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+  margin-bottom: 32px;
+}
+
+.admin-dashboard .product-form input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.admin-dashboard .product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.admin-dashboard .product-card {
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background-color: var(--bg-secondary);
 }

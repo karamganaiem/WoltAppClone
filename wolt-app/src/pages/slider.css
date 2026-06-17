@@ -1,0 +1,61 @@
+.slider-container {
+    margin-bottom: 2.5rem;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 1rem;
+    box-sizing: border-box;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.slider-header h2 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    margin: 0;
+    font-weight: bold;
+}
+
+.nav-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.nav-controls button {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    opacity: 0.8;
+}
+
+.nav-controls button:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+}
+
+.slider-track {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1rem; /* 16px gap */
+    width: 100%;
+}
+
+.slider-item {
+    /* (100% width - (5 gaps * 1rem)) / 6 items */
+    flex: 0 0 calc((100% - 5rem) / 6);
+    min-width: 0; /* Critical: prevents flex items from overflowing their container */
+    box-sizing: border-box;
+}
