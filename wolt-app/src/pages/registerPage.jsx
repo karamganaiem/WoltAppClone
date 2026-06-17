@@ -10,6 +10,7 @@ function Register() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [profileImage, setProfileImage] = useState(null);
+    const [role, setRole] = useState('user');
     const [errors, setErrors] = useState([]);
     const validateForm = () => {
         const newErrors = [];
@@ -91,7 +92,8 @@ function Register() {
                     password,
                     email,
                     phonenumber,
-                    profileImage: profileImage ? profileImage.name : null
+                    profileImage: profileImage ? profileImage.name : null,
+                    role
             })
         });
         const data = await response.json();
@@ -159,6 +161,29 @@ function Register() {
     />
     
 )}
+    <div className="role-selection">
+    <label>
+        <input
+            type="radio"
+            name="role"
+            value="user"
+            checked={role === 'user'}
+            onChange={(e) => setRole(e.target.value)}
+        />
+        Regular User
+    </label>
+
+    <label>
+        <input
+            type="radio"
+            name="role"
+            value="restaurantOwner"
+            checked={role === 'restaurantOwner'}
+            onChange={(e) => setRole(e.target.value)}
+        />
+        Restaurant Owner
+    </label>
+</div>
     <button
       type="button"
       onClick={handleRegister}

@@ -2,7 +2,6 @@ const express = require('express');
 const cors = require('cors'); // Required to fix the CORS policy error
 const app = express();
 const PORT = 3000;
-const cors = require('cors');
 
 // 1. Import the TCP service bridge
 const tcpService = require('./utils/tcpClient');

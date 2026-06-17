@@ -115,7 +115,8 @@ const create = (id, userData) => {
         password: userData.password, // Keep intact without forcing a premature trim 
         email: userData.email ? userData.email.trim() : null,
         phonenumber: userData.phonenumber ? userData.phonenumber.trim() : null,
-        profileImage: userData.profileImage ? userData.profileImage.trim() : null
+        profileImage: userData.profileImage ? userData.profileImage.trim() : null,
+        role: userData.role || 'user'
     };
 
     // Save to volatile in-memory list
