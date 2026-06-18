@@ -1,27 +1,39 @@
-import React from 'react';
-import './RestaurantCard.css';
+import React, { useState } from 'react';
+import './ProductCard.css';
 
-function RestaurantCard({ data, onClick, onAddToCart }) {
+function ProductCard({ data, onClick, onAddToCart }) {
+    // Initialize image state with the prop URL, or a direct fallback if missing
+    const [imgSrc, setImgSrc] = useState(data.imageUrl || 'https://placehold.co/400x400?text=No+Image');
+
+    // Triggered automatically by the browser if the image URL returns a 404/403
+    const handleImageError = () => {
+        setImgSrc('https://placehold.co/400x400?text=Image+Unavailable');
+    };
+
     return (
-        <div className="restaurant-card">
-            <div onClick={onClick}>
+        <div className="product-card">
+            <div onClick={onClick} className="product-clickable-area">
                 <img
-                    src={data.imageUrl}
+                    src={imgSrc}
                     alt={data.name}
-                    className="restaurant-image"
+                    className="product-image"
+                    onError={handleImageError}
                 />
 
-                <div className="restaurant-info">
-                    <h3>{data.name}</h3>
+                <div className="product-info">
+                    <h4>{data.name}</h4>
+                    <p className="category-tag">{data.category}</p>
                     <p className="description">{data.description}</p>
+                    {/* Add currency symbol if your database stores raw numbers */}
+                    <p className="price">₪{data.price}</p> 
                 </div>
             </div>
 
             <button
                 className="add-to-cart-btn"
                 onClick={(e) => {
-                    e.stopPropagation(); // Prevent card click when adding to cart
-                    onAddToCart(data); // Add selected product to cart
+                    e.stopPropagation(); 
+                    if (onAddToCart) onAddToCart(data); 
                 }}
             >
                 Add to Cart
@@ -30,4 +42,4 @@ function RestaurantCard({ data, onClick, onAddToCart }) {
     );
 }
 
-export default RestaurantCard;
+export default ProductCard;

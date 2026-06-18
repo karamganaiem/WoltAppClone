@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './slider.css';
 
-function Slider({ title, items, renderItem, itemsPerPage = 6 }) {
+function Slider({ title, items, renderItem, itemsPerPage = 5 }) {
     const [startIndex, setStartIndex] = useState(0);
 
     const next = () => {

@@ -1,12 +1,13 @@
 /* src/components/ProductCard.css */
+
 .product-card {
-    background-color: var(--bg-surface);
+    background-color: var(--bg-surface, #1e1e1e);
     border-radius: 12px;
-    padding: 1rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-color, #333);
     display: flex;
     flex-direction: column;
     height: 100%; /* Ensures uniform card height in slider */
+    overflow: hidden; /* Clips the top corners of the square image */
     transition: transform 0.2s ease;
 }
 
@@ -14,62 +15,76 @@
     transform: translateY(-4px);
 }
 
+.product-clickable-area {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    cursor: pointer;
+}
+
 .product-image {
     width: 100%;
-    height: 150px;
+    aspect-ratio: 1 / 1; /* CRITICAL: Forces a perfect square */
     object-fit: cover;
-    border-radius: 8px;
-    background-color: var(--bg-primary);
+    background-color: #2a2a2a; /* Fills empty space before image loads */
+    display: block;
 }
 
 .product-info {
+    display: flex;
+    flex-direction: column;
     flex-grow: 1;
-    margin: 1rem 0;
+    padding: 1rem;
 }
 
 .product-info h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.15rem;
+    color: var(--text-primary, #ffffff);
+}
+
+.category-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #009de0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
     margin: 0 0 0.5rem 0;
-    font-size: 1.1rem;
-    color: var(--text-primary);
 }
 
 .description {
     font-size: 0.85rem;
-    color: var(--text-secondary);
-    margin: 0 0 0.5rem 0;
+    color: var(--text-secondary, #a0a0a0);
+    margin: 0 0 1rem 0;
+    
+    /* Truncates text after 2 lines so long descriptions don't break card heights */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .price {
-    font-weight: bold;
-    color: var(--text-primary);
-    margin: 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-primary, #ffffff);
+    margin: auto 0 0 0; /* Pushes the price to the bottom of the info block */
 }
 
-.card-actions {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--border-color);
-}
 .add-to-cart-btn {
-    width: calc(100% - 24px);
-    margin: 0 12px 12px;
-
-    background: #00c2e8;
-    color: white;
-
+    width: calc(100% - 2rem);
+    margin: 0 1rem 1rem 1rem;
+    background: rgba(0, 157, 224, 0.1); /* Transparent Wolt Blue */
+    color: #009de0;
     border: none;
-    border-radius: 12px;
-
-    padding: 10px;
-
+    border-radius: 8px;
+    padding: 12px;
     font-weight: 600;
     cursor: pointer;
-
-    transition: 0.2s;
+    transition: all 0.2s ease;
 }
 
 .add-to-cart-btn:hover {
-    background: #00abd0;
+    background: #009de0; /* Solid Wolt Blue on hover */
+    color: white;
 }

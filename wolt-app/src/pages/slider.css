@@ -49,13 +49,13 @@
 .slider-track {
     display: flex;
     flex-wrap: nowrap;
-    gap: 1rem; /* 16px gap */
+    gap: 1rem; /* 4 gaps of 1rem = 4rem total */
     width: 100%;
 }
 
 .slider-item {
-    /* (100% width - (5 gaps * 1rem)) / 6 items */
-    flex: 0 0 calc((100% - 5rem) / 6);
-    min-width: 0; /* Critical: prevents flex items from overflowing their container */
+    /* 100% minus 4 gaps of 1rem each, divided by 5 items */
+    flex: 0 0 calc((100% - 4rem) / 5);
+    min-width: 0;
     box-sizing: border-box;
 }
