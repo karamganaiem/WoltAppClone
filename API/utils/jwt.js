@@ -2,6 +2,7 @@ const crypto = require('crypto');
 
 const SECRET = 'woltapp-dev-secret';
 
+// Encodes an object using Base64URL format
 const base64url = (input) => {
     return Buffer.from(JSON.stringify(input))
         .toString('base64')
@@ -10,6 +11,7 @@ const base64url = (input) => {
         .replace(/\//g, '_');
 };
 
+// Creates an HMAC-SHA256 signature
 const sign = (data) => {
     return crypto
         .createHmac('sha256', SECRET)
@@ -20,6 +22,7 @@ const sign = (data) => {
         .replace(/\//g, '_');
 };
 
+// Generates a JWT token from the provided payload
 const createToken = (payload) => {
     const header = {
         alg: 'HS256',
@@ -33,6 +36,7 @@ const createToken = (payload) => {
     return `${encodedHeader}.${encodedPayload}.${signature}`;
 };
 
+// Extracts and decodes the JWT payload
 const decodeToken = (token) => {
     const parts = token.split('.');
 
@@ -46,6 +50,7 @@ const decodeToken = (token) => {
 
     return JSON.parse(Buffer.from(payload, 'base64').toString('utf8'));
 };
+
 module.exports = {
     createToken,
     decodeToken

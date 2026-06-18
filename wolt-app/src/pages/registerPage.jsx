@@ -10,10 +10,12 @@ function Register() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [profileImage, setProfileImage] = useState(null);
-    const [role, setRole] = useState('user');
+    const [role, setRole] = useState('user'); // Selected account type
     const [errors, setErrors] = useState([]);
-    const [latitude, setLatitude] = useState('');
+    const [latitude, setLatitude] = useState(''); // User location coordinates
     const [longitude, setLongitude] = useState('');
+
+    // Validates all registration fields before submission
     const validateForm = () => {
         const newErrors = [];
 
@@ -77,13 +79,15 @@ function Register() {
         return newErrors.length === 0;
     };
 
+    // Creates a new user account and redirects to login on success
     const handleRegister = async () => {
         const isValid = validateForm();
 
             if (!isValid) {
                 return;
             }
-
+            
+            // Send registration request to the backend
             const response = await fetch('http://localhost:3000/api/users', {
                 method: 'POST',
                 headers: {
@@ -191,7 +195,7 @@ function Register() {
                     accept="image/*"
                     onChange={(e) => setProfileImage(e.target.files[0])}
                 />
-
+                {/* Display selected profile image preview */}
                 {profileImage && (
                     <img
                         className="image-preview"

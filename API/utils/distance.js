@@ -1,10 +1,11 @@
+// Calculates the distance between two coordinates using the Haversine formula
 const calculateDistance = (
     userLatitude,
     userLongitude,
     restaurantLatitude,
     restaurantLongitude
 ) => {
-    const R = 6371; // Earth radius in km
+    const R = 6371; // Earth radius in kilometers
 
     const dLat =
         (restaurantLatitude - userLatitude) * Math.PI / 180;
