@@ -1,10 +1,53 @@
 const Restaurant = require('../models/restaurants');
 const Product = require('../models/products');
 const crypto = require('crypto');
+const User = require('../models/user');
+const { decodeToken } = require('../utils/jwt');
+const { calculateDistance } = require('../utils/distance');
 
-// Return all restaurants stored in memory
+
+// Return all restaurants stored in memory sorted by distance from user's location
 const getAllRestaurants = (req, res) => {
-    res.status(200).json(Restaurant.getAll());
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader) {
+        return res.status(200).json(Restaurant.getAll());
+    }
+
+    const token = authHeader.replace('Bearer ', '');
+    const payload = decodeToken(token);
+
+    if (!payload) {
+        return res.status(200).json(Restaurant.getAll());
+    }
+
+    const user = User.findById(payload.id);
+
+    if (!user || user.latitude === null || user.longitude === null) {
+        return res.status(200).json(Restaurant.getAll());
+    }
+
+    const restaurants = [...Restaurant.getAll()];
+
+    restaurants.sort((a, b) => {
+        const distanceA = calculateDistance(
+            user.latitude,
+            user.longitude,
+            a.latitude,
+            a.longitude
+        );
+
+        const distanceB = calculateDistance(
+            user.latitude,
+            user.longitude,
+            b.latitude,
+            b.longitude
+        );
+
+        return distanceA - distanceB;
+    });
+
+    res.status(200).json(restaurants);
 };
 
 // Get restaurant by id
@@ -51,7 +94,7 @@ const updateRestaurant = (req, res) => {
 // Create a new restaurant (POST)
 const createRestaurant = (req, res) => {
     // EXTRACT BOTH FIELDS
-    const { name, description } = req.body;
+    const { name, description, latitude, longitude } = req.body;
     
     // Validate restaurant name
     if (!name || name.trim() === '') {
@@ -64,7 +107,9 @@ const createRestaurant = (req, res) => {
     const restaurant = {
         id: crypto.randomUUID(),
         name: name,
-        description: description 
+        description: description,
+        latitude: latitude ? Number(latitude) : null,
+        longitude: longitude ? Number(longitude) : null 
     };
 
     Restaurant.create(restaurant);

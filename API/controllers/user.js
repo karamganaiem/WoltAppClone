@@ -1,9 +1,10 @@
 const User = require('../models/user');
 const crypto = require('crypto');
+const { createToken } = require('../utils/jwt');
 
 // 1. Method to create a new user
 const createUser = (req, res) => {
-    let { username, password, email, phonenumber, profileImage } = req.body;
+    let { username, password, email, phonenumber, profileImage, role, latitude, longitude } = req.body;
 
     // Safe trimming for layout mapping
     username = username ? username.trim() : null;
@@ -33,7 +34,7 @@ const createUser = (req, res) => {
         const id = crypto.randomUUID(); 
 
         // Save to in-memory store
-        const newUser = User.create(id, { username, password, email, phonenumber, profileImage });
+        const newUser = User.create(id, { username, password, email, phonenumber, profileImage, role, latitude, longitude });
 
         // Set Headers and respond according to Exercise guidelines
         res.setHeader('Location', `/api/users/${newUser.id}`);
@@ -90,8 +91,15 @@ const loginUser = (req, res) => {
             return res.status(400).json({ "error": "Username or Password not correct" });
         }
 
-        // Return only the user's generated unique identifier as JSON as mandated
-        return res.status(200).json({ id: user.id });
+        const token = createToken({
+            id: user.id,
+            username: user.username,
+            role:user.role
+        });
+
+        return res.status(200).json({
+            token
+        });
     } catch (err) {
         console.error("Error logging in user:", err.message);
         return res.status(500).json({ "error": "Internal Server Error" });
