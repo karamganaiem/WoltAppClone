@@ -52,3 +52,24 @@
     padding-top: 0.5rem;
     border-top: 1px solid var(--border-color);
 }
+.add-to-cart-btn {
+    width: calc(100% - 24px);
+    margin: 0 12px 12px;
+
+    background: #00c2e8;
+    color: white;
+
+    border: none;
+    border-radius: 12px;
+
+    padding: 10px;
+
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.add-to-cart-btn:hover {
+    background: #00abd0;
+}

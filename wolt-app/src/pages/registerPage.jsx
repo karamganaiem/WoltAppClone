@@ -10,10 +10,12 @@ function Register() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [profileImage, setProfileImage] = useState(null);
-    const [role, setRole] = useState('user');
+    const [role, setRole] = useState('user'); // Selected account type
     const [errors, setErrors] = useState([]);
-    const [latitude, setLatitude] = useState('');
+    const [latitude, setLatitude] = useState(''); // User location coordinates
     const [longitude, setLongitude] = useState('');
+
+    // Validates all registration fields before submission
     const validateForm = () => {
         const newErrors = [];
 
@@ -77,13 +79,15 @@ function Register() {
         return newErrors.length === 0;
     };
 
+    // Creates a new user account and redirects to login on success
     const handleRegister = async () => {
         const isValid = validateForm();
 
             if (!isValid) {
                 return;
             }
-
+            
+            // Send registration request to the backend
             const response = await fetch('http://localhost:3000/api/users', {
                 method: 'POST',
                 headers: {
@@ -111,106 +115,132 @@ function Register() {
         }
     };
 
-    return (
-  <div className="register-container">
-    <h1>Register</h1>
+  return (
+    <div className="register-page">
+        <div className="register-card">
 
-    {errors.map((error, index) => (
-     <p key={index}>
-       {error}
-     </p>
-))}
+            <div className="register-logo">
+                KEMOLT
+            </div>
 
-    <form className="register-form">
-    <input
-      type="text"
-      placeholder="Username"
-      value={username}
-      onChange={(e) => setUsername(e.target.value)}
-    />
-    <input
-     type="email"
-     placeholder="Email"
-     value={email}
-     onChange={(e) => setEmail(e.target.value)}
-    />
-    <input
-     type="text"
-     placeholder="Phone Number"
-     value={phonenumber}
-     onChange={(e) => setPhonenumber(e.target.value)}
-    />
-    <input
-     type="number"
-     step="any"
-     placeholder="Latitude"
-     value={latitude}
-     onChange={(e) => setLatitude(e.target.value)}
-    />
-    <input
-     type="number"
-     step="any"
-     placeholder="Longitude"
-     value={longitude}
-     onChange={(e) => setLongitude(e.target.value)}
-    />
-    <input
-     type="password"
-     placeholder="Password"
-     value={password}
-     onChange={(e) => setPassword(e.target.value)}
-    />
-    <input
-     type="password"
-     placeholder="Confirm Password"
-     value={confirmPassword}
-     onChange={(e) => setConfirmPassword(e.target.value)}
-    />
-    <input
-     type="file"
-     accept="image/*"
-     onChange={(e) => setProfileImage(e.target.files[0])}
-    />
-    {profileImage && (
-    <img
-    className="profile-preview"
-    src={URL.createObjectURL(profileImage)}
-    alt="Preview"
-    />
-    
-)}
-    <div className="role-selection">
-    <label>
-        <input
-            type="radio"
-            name="role"
-            value="user"
-            checked={role === 'user'}
-            onChange={(e) => setRole(e.target.value)}
-        />
-        Regular User
-    </label>
+            <h1 className="register-title">
+                Create your account
+            </h1>
 
-    <label>
-        <input
-            type="radio"
-            name="role"
-            value="restaurantOwner"
-            checked={role === 'restaurantOwner'}
-            onChange={(e) => setRole(e.target.value)}
-        />
-        Restaurant Owner
-    </label>
-</div>
-    <button
-      type="button"
-      onClick={handleRegister}
-   >
-      Register
-    </button>
-  </form>
-  </div>
-);
-}
+            {errors.length > 0 && (
+                <div className="register-errors">
+                    {errors.map((error, index) => (
+                        <div key={index}>{error}</div>
+                    ))}
+                </div>
+            )}
 
+            <form className="register-form">
+
+                <input
+                    type="text"
+                    placeholder="Username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                />
+
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                />
+
+                <input
+                    type="text"
+                    placeholder="Phone Number"
+                    value={phonenumber}
+                    onChange={(e) => setPhonenumber(e.target.value)}
+                />
+
+                <div className="form-row">
+                    <input
+                        type="number"
+                        step="any"
+                        placeholder="Latitude"
+                        value={latitude}
+                        onChange={(e) => setLatitude(e.target.value)}
+                    />
+
+                    <input
+                        type="number"
+                        step="any"
+                        placeholder="Longitude"
+                        value={longitude}
+                        onChange={(e) => setLongitude(e.target.value)}
+                    />
+                </div>
+
+                <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                />
+
+                <input
+                    type="password"
+                    placeholder="Confirm Password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+
+                <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setProfileImage(e.target.files[0])}
+                />
+                {/* Display selected profile image preview */}
+                {profileImage && (
+                    <img
+                        className="image-preview"
+                        src={URL.createObjectURL(profileImage)}
+                        alt="Preview"
+                    />
+                )}
+
+                <div className="role-selection">
+
+                    <label className="role-option">
+                        <input
+                            type="radio"
+                            name="role"
+                            value="user"
+                            checked={role === 'user'}
+                            onChange={(e) => setRole(e.target.value)}
+                        />
+                        Regular User
+                    </label>
+
+                    <label className="role-option">
+                        <input
+                            type="radio"
+                            name="role"
+                            value="restaurantOwner"
+                            checked={role === 'restaurantOwner'}
+                            onChange={(e) => setRole(e.target.value)}
+                        />
+                        Restaurant Owner
+                    </label>
+
+                </div>
+
+                <button
+                    type="button"
+                    className="register-button"
+                    onClick={handleRegister}
+                >
+                    Create Account
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+);}
 export default Register;
