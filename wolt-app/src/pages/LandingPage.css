@@ -196,6 +196,13 @@
   gap: 24px;
 }
 
+.restaurant-grid-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+    padding: 0 1rem;
+}
+
 .promo-display-card {
   position: relative;
   height: 380px;
