@@ -1,0 +1,271 @@
+/* src/pages/LandingPage.css */
+
+.wolt-landing-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #0c1117; /* High-fidelity deep slate matching image_d26244.jpg background */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  direction: ltr;
+}
+
+/* TOP SIGNATURE HIGH-POPPING BLUE BACKGROUND LAYER BLOCK */
+.landing-blue-hero {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background-color: #00c2e8; /* Signature high-visibility bright Wolt cyan */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 60px;
+}
+
+.hero-inner-frame {
+  max-width: 800px;
+  width: 100%;
+  text-align: center;
+  z-index: 5;
+  padding: 0 20px;
+}
+
+.sustainability-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+
+.sustainability-icon {
+  font-size: 12px;
+  display: inline-flex;
+}
+
+.alternating-hero-title {
+  color: #ffffff;
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin: 0 0 32px 0;
+}
+
+/* Text Alternator CSS Keyframe Animations */
+.dynamic-swap-word {
+  display: inline-block;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fade-in {
+  opacity: 1;
+  transform: translateY(0px);
+}
+
+.fade-out {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* PILL LOOKUP FORMS CONTAINER */
+.landing-search-form {
+  max-width: 540px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.address-input-pill-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 28px;
+  padding: 6px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.pill-geo-icon {
+  font-size: 18px;
+  color: #7d8794;
+  margin-right: 10px;
+  display: inline-flex;
+}
+
+.address-pill-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2733;
+  padding: 10px 0;
+}
+
+.address-pill-input::placeholder {
+  color: #8fa0b5;
+}
+
+/* כפתור הכוונת */
+.pill-target-locate-btn {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+  color: #00c2e8;
+  transition: transform 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pill-target-locate-btn:hover {
+  transform: scale(1.1);
+}
+
+/* HORIZONTAL LOGO BRANDING STRIP (Matches base profile layout of image_d262c2.jpg) */
+.brand-logo-carousel-track {
+  position: absolute;
+  bottom: -24px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 20px;
+  z-index: 10;
+  overflow-x: auto;
+}
+
+.mock-brand-icon {
+  flex: 0 0 110px;
+  height: 64px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  text-transform: uppercase;
+}
+
+/* Assigning high-fidelity matching overlay background identities based on screenshot */
+.b-ice-cream { background-color: #f7ebd3; color: #786348; }
+.b-coffee-shop { background-color: #ffffff; color: #000000; font-family: sans-serif; font-size: 15px; }
+.b-super-market { background-color: #e30613; color: #ffffff; }
+.b-drive { background-color: #23a0df; color: #ffffff; }
+.b-shoes { background-color: #fff9f0; color: #c4a473; border: 1px solid #eadecb; }
+.b-pharmacy { background-color: #e50046; color: #ffffff; font-size: 10px; }
+.b-mini-market { background-color: #ffffff; color: #e67e22; }
+.b-drinks { background-color: #000000; color: #ffffff; border: 2px solid #ffffff; }
+
+/* LOWER FOLD MAIN LAYOUT CONTENT SCROLL GRIDS */
+.landing-scroll-body {
+  padding: 90px 24px 60px 24px;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.scroll-headline-title {
+  color: #ffffff;
+  font-size: 2.6rem;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.scroll-subtitle-text {
+  color: #9aa8ba;
+  font-size: 1.15rem;
+  text-align: center;
+  margin-bottom: 48px;
+  font-weight: 500;
+}
+
+.promo-cards-grid-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.promo-display-card {
+  position: relative;
+  height: 380px;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.promo-bg-image {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* Light background layout override variant for the human care assistance card */
+.promo-bg-image-light {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 50%;
+  object-fit: cover;
+  z-index: 1;
+}
+.card-support {
+  background-color: #e4f8fd; /* Soft bright matching ice-blue tint frame */
+  align-items: flex-end;
+}
+.card-support .promo-card-content {
+  background: #e4f8fd;
+  z-index: 3;
+  padding: 24px;
+  color: #1a222e;
+}
+.card-support h3 { color: #000000 !important; }
+.card-support p { color: #405066 !important; }
+
+.promo-card-overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 60%, transparent 100%);
+  z-index: 2;
+}
+
+.promo-card-content {
+  position: relative;
+  z-index: 3;
+  padding: 32px;
+  text-align: left;
+}
+
+.promo-card-content h3 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 12px;
+  letter-spacing: -0.3px;
+}
+
+.promo-card-content p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Responsiveness scalability parameters */
+@media(max-width: 768px) {
+  .alternating-hero-title { font-size: 2.6rem; }
+  .scroll-headline-title { font-size: 1.9rem; }
+  .landing-blue-hero { height: 440px; }
+}

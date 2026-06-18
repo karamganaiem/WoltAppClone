@@ -1,0 +1,124 @@
+.kemolt-hero-rectangle {
+  position: relative;
+  width: 100%;
+  max-width: 1250px;
+  height: 440px; /* Increased height for a larger, bolder presence */
+  margin: 20px auto 40px auto;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  direction: ltr;
+}
+
+.hero-background-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.hero-dark-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, rgba(10, 14, 18, 0.95) 0%, rgba(10, 14, 18, 0.65) 60%, rgba(10, 14, 18, 0.2) 100%);
+  z-index: 2;
+}
+
+.hero-content-frame {
+  position: relative;
+  z-index: 3;
+  max-width: 650px; /* Expanded content width to accommodate larger font sizes */
+  padding: 0 64px; /* Increased internal padding */
+  text-align: left;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px; /* רווח נקי בין הברק לטקסט */
+  background-color: #00c2e8;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  padding: 8px 16px;
+  border-radius: 30px;
+  margin-bottom: 20px;
+}
+
+/* עיצוב אייקון הברק של Bootstrap */
+.hero-badge-icon {
+  font-size: 14px; 
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-main-title {
+  color: #ffffff;
+  font-size: 2.8rem; /* Increased from 2.2rem for a powerful visual impact */
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  letter-spacing: -0.8px;
+}
+
+.hero-sub-description {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.15rem; /* Increased from 1rem for clearer readability */
+  font-weight: 500;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.hero-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #4cd964;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0% { opacity: 0.5; }
+  50% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+
+/* Responsiveness adjustments for smaller devices */
+@media (max-width: 768px) {
+  .kemolt-hero-rectangle {
+    height: 320px; /* Proportionally larger height scaling on tablet/mobile screens */
+    border-radius: 16px;
+    margin: 12px;
+    width: calc(100% - 24px);
+  }
+  .hero-content-frame {
+    padding: 0 32px;
+  }
+  .hero-main-title {
+    font-size: 2rem;
+  }
+  .hero-sub-description {
+    font-size: 1rem;
+  }
+}
