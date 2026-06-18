@@ -4,10 +4,25 @@ const tcpClient = require('../utils/tcpClient');
 const crypto = require('crypto');
 const idMapper = require('../utils/idMapping');
 
+// HARDCODED CATEGORIES (Exactly 12)
+const ALLOWED_CATEGORIES = [
+    "Starters", "Mains", "Sides", "Salads", 
+    "Soups", "Desserts", "Beverages", "Bakery", 
+    "Kids Menu", "Vegan Options", "Specials", "Extras"
+];
+
 // Return all products that belong to a specific restaurant
 const getRestaurantProducts = (req, res) => {
     const restaurantId = req.params.id;
-    const products = Product.findByRestaurantId(restaurantId);
+    const categoryQuery = req.query.category; // EXTRACT QUERY PARAMETER
+    
+    let products = Product.findByRestaurantId(restaurantId);
+    
+    // Apply category filter if provided in query
+    if (categoryQuery) {
+        products = products.filter(p => p.category === categoryQuery);
+    }
+    
     res.json(products);
 };
 
@@ -15,8 +30,8 @@ const getRestaurantProducts = (req, res) => {
 const createRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
     
-    // EXTRACT EXPANDED FIELDS (Image added, Category removed)
-    const { name, description, price, imageUrl } = req.body;
+    // EXTRACT EXPANDED FIELDS (Image added, Category added)
+    const { name, description, price, imageUrl, category } = req.body;
 
     // Verify restaurant exists
     const restaurant = Restaurant.findById(restaurantId);
@@ -41,6 +56,13 @@ const createRestaurantProduct = (req, res) => {
         });
     }
 
+    // STRICT ENUM VALIDATION
+    if (!category || !ALLOWED_CATEGORIES.includes(category)) {
+        return res.status(400).json({ 
+            error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}` 
+        });
+    }
+
     // INCLUDE ALL FIELDS IN SAVED OBJECT
     const product = {
         id: crypto.randomUUID(),
@@ -48,7 +70,8 @@ const createRestaurantProduct = (req, res) => {
         name: name,
         description: description,
         price: priceNum,
-        imageUrl: imageUrl || ''
+        imageUrl: imageUrl || '',
+        category: category
     };
 
     Product.create(product);
@@ -105,7 +128,7 @@ const updateRestaurantProduct = (req, res) => {
     const productId = req.params.pid;
     
     // EXTRACT EXPANDED FIELDS
-    const { name, description, price, imageUrl } = req.body;
+    const { name, description, price, imageUrl, category } = req.body;
 
     const product = Product.findById(productId);
 
@@ -136,6 +159,16 @@ const updateRestaurantProduct = (req, res) => {
 
     // MAP URL TO OBJECT IF PROVIDED
     if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
+
+    // STRICT ENUM VALIDATION FOR UPDATE
+    if (category !== undefined) {
+        if (!ALLOWED_CATEGORIES.includes(category)) {
+            return res.status(400).json({ 
+                error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}` 
+            });
+        }
+        updateData.category = category;
+    }
 
     Product.update(productId, updateData);
 

@@ -5,26 +5,38 @@ const User = require('../models/user');
 const { decodeToken } = require('../utils/jwt');
 const { calculateDistance } = require('../utils/distance');
 
+// HARDCODED CATEGORIES
+const ALLOWED_CATEGORIES = ["Burgers", "Sushi", "Pizza", "Asian", "Mexican", "Desserts", "Healthy", "Vegan", "Italian", "Street Food", "Breakfast", "Indian"];
 
 // Return all restaurants stored in memory sorted by distance from user's location
 const getAllRestaurants = (req, res) => {
     const authHeader = req.headers.authorization;
+    const categoryQuery = req.query.category; // EXTRACT QUERY PARAMETER
+
+    // Helper function to apply category filter before returning
+    const applyFilterAndRespond = (restaurantList) => {
+        if (categoryQuery) {
+            const filtered = restaurantList.filter(r => r.category === categoryQuery);
+            return res.status(200).json(filtered);
+        }
+        return res.status(200).json(restaurantList);
+    };
 
     if (!authHeader) {
-        return res.status(200).json(Restaurant.getAll());
+        return applyFilterAndRespond(Restaurant.getAll());
     }
 
     const token = authHeader.replace('Bearer ', '');
     const payload = decodeToken(token);
 
     if (!payload) {
-        return res.status(200).json(Restaurant.getAll());
+        return applyFilterAndRespond(Restaurant.getAll());
     }
 
     const user = User.findById(payload.id);
 
     if (!user || user.latitude === null || user.longitude === null) {
-        return res.status(200).json(Restaurant.getAll());
+        return applyFilterAndRespond(Restaurant.getAll());
     }
 
     const restaurants = [...Restaurant.getAll()];
@@ -47,7 +59,7 @@ const getAllRestaurants = (req, res) => {
         return distanceA - distanceB;
     });
 
-    res.status(200).json(restaurants);
+    applyFilterAndRespond(restaurants);
 };
 
 // Get restaurant by id
@@ -68,13 +80,24 @@ const getRestaurantById = (req, res) => {
 const updateRestaurant = (req, res) => {
     const restaurantId = req.params.id;
     
-    // EXTRACT BOTH FIELDS
-    const { name, description } = req.body;
+    // EXTRACT BOTH FIELDS + NEW FIELDS
+    const { name, description, imageUrl, category } = req.body;
 
     // Build update object dynamically (only update what was sent)
     const updateData = {};
     if (name !== undefined) updateData.name = name;
     if (description !== undefined) updateData.description = description;
+    if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
+    
+    // STRICT ENUM VALIDATION
+    if (category !== undefined) {
+        if (!ALLOWED_CATEGORIES.includes(category)) {
+            return res.status(400).json({
+                error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}`
+            });
+        }
+        updateData.category = category;
+    }
 
     const restaurant = Restaurant.update(
         restaurantId,
@@ -93,13 +116,20 @@ const updateRestaurant = (req, res) => {
 
 // Create a new restaurant (POST)
 const createRestaurant = (req, res) => {
-    // EXTRACT BOTH FIELDS
-    const { name, description, latitude, longitude } = req.body;
+    // EXTRACT BOTH FIELDS + NEW FIELDS
+    const { name, description, latitude, longitude, imageUrl, category } = req.body;
     
     // Validate restaurant name
     if (!name || name.trim() === '') {
         return res.status(400).json({
             error: 'Name is required'
+        });
+    }
+
+    // STRICT ENUM VALIDATION
+    if (!category || !ALLOWED_CATEGORIES.includes(category)) {
+        return res.status(400).json({
+            error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}`
         });
     }
 
@@ -109,7 +139,9 @@ const createRestaurant = (req, res) => {
         name: name,
         description: description,
         latitude: latitude ? Number(latitude) : null,
-        longitude: longitude ? Number(longitude) : null 
+        longitude: longitude ? Number(longitude) : null,
+        imageUrl: imageUrl || '',
+        category: category
     };
 
     Restaurant.create(restaurant);
