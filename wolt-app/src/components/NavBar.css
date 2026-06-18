@@ -4,7 +4,7 @@
   z-index: 1000;
   background-color: var(--bg-primary);
   border-bottom: 1px solid var(--border-color);
-  padding: 14px 24px;
+  padding: 12px 24px;
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -12,57 +12,81 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1200px;
+  max-width: 1300px;
   margin: 0 auto;
-  direction: rtl; /* Aligned with the Hebrew interface design in the screenshot */
+  direction: ltr !important; /* Hard-force Left-To-Right alignment layout */
 }
 
-/* Right-aligned brand structures */
-.navbar-right {
+/* LEFT SIDE IDENTITY BRANDING */
+.navbar-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 }
 
-.wolt-logo {
-  font-size: 26px;
-  font-weight: 900;
-  color: var(--text-primary); /* Wolt's header text logo matches the master text theme */
-  text-decoration: none;
-  letter-spacing: -0.5px;
+.wolt-logo img {
+  height: 28px;
+  object-fit: contain;
 }
 
 .location-picker {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   cursor: pointer;
-  color: var(--color-wolt-blue); /* Highlighting the dynamic location context in signature blue */
   font-weight: 600;
 }
 
-.location-text {
-  color: var(--text-primary);
-  font-size: 14px;
+.location-icon-container {
+  background-color: rgba(0, 194, 232, 0.1);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Center Search Container */
+/* עיצוב אייקון מיקום של Bootstrap */
+.location-icon {
+  color: #00c2e8;
+  font-size: 16px;
+  display: inline-flex;
+}
+
+.location-text {
+  color: #00c2e8;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* עיצוב אייקון החץ למטה של המיקום */
+.location-dropdown-arrow {
+  font-size: 12px;
+  color: #00c2e8;
+  margin-left: 2px;
+  display: inline-flex;
+}
+
+/* CENTER SEARCH STRUCTURE */
 .navbar-center {
-  flex: 0 1 420px;
+  flex: 0 1 480px;
 }
 
 .search-bar-wrapper {
   display: flex;
   align-items: center;
   background-color: var(--bg-surface);
-  border-radius: 12px; /* Smoother corner radius matching the real UI input box */
-  padding: 8px 16px;
+  border-radius: 20px;
+  padding: 10px 18px;
 }
 
+/* עיצוב אייקון החיפוש */
 .search-icon {
   color: var(--text-secondary);
   font-size: 14px;
-  margin-left: 8px;
+  margin-right: 10px;
+  display: inline-flex;
 }
 
 .search-input {
@@ -74,25 +98,168 @@
   font-size: 14px;
 }
 
-.search-input::placeholder {
-  color: var(--text-secondary);
-}
-
-/* Left controls and utility layout elements */
-.navbar-left {
+/* RIGHT USER ACTION GRID */
+.navbar-right {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
+.authenticated-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Shopping Cart Widget Badge */
+.cart-badge-wrapper {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  background-color: var(--bg-surface);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* עיצוב אייקון עגלת קניות */
+.cart-icon {
+  font-size: 18px;
+  color: var(--text-primary);
+  display: inline-flex;
+}
+
+.cart-badge-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-primary);
+}
+
+/* Avatar Dropdown Wrapper elements */
+.user-profile-dropdown-wrapper {
+  position: relative;
+}
+
+.avatar-toggle-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--bg-surface);
+  border: none;
+  padding: 4px 4px 4px 12px;
+  border-radius: 24px;
+  cursor: pointer;
+}
+
+/* עיצוב החץ ליד האוואטר */
+.dropdown-arrow-icon {
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: inline-flex;
+}
+
+.user-initials-circle {
+  width: 32px;
+  height: 32px;
+  background-color: #f6ffed;
+  border: 1px solid #b7eb8f;
+  color: #389e0d;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Floating Dropdown Frame Content block */
+.dropdown-menu-box {
+  position: absolute;
+  top: 120%;
+  right: 0;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border-radius: 12px;
+  width: 220px;
+  padding: 8px 0;
+  z-index: 1050;
+  text-align: left;
+}
+
+.dropdown-header-info {
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-role-badge {
+  font-size: 11px;
+  color: #00c2e8;
+  font-weight: bold;
+}
+
+.dropdown-divider {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.dropdown-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px; 
+}
+
+.dropdown-item-icon {
+  font-size: 16px;
+  display: inline-flex;
+  color: var(--text-secondary);
+}
+
+.dropdown-item:hover {
+  background-color: var(--bg-surface);
+}
+
 .auth-buttons {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+}
+
+.btn-login {
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
 }
 
 .btn-register {
-  background-color: rgba(0, 194, 232, 0.15); /* Sleek translucent tint overlay */
+  background-color: rgba(0, 194, 232, 0.15);
   color: var(--color-wolt-blue);
   border: none;
   padding: 10px 18px;
@@ -106,26 +273,34 @@
   background-color: rgba(0, 194, 232, 0.25);
 }
 
-.btn-login {
-  background: transparent;
-  color: var(--text-primary);
-  border: none;
-  font-weight: 700;
-  cursor: pointer;
-  font-size: 14px;
-}
-
 .theme-toggle-btn {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* עיצוב אייקון השמש/ירח */
+.theme-icon {
+  font-size: 16px;
+  display: inline-flex;
 }
 
 .theme-toggle-btn:hover {
   background-color: var(--border-color);
+}
+
+.text-danger {
+  color: #ff4d4f !important;
+}
+
+.text-danger .dropdown-item-icon {
+  color: #ff4d4f !important;
 }

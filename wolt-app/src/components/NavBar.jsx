@@ -1,44 +1,163 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import './NavBar.css';
 
-function Navbar({ theme, toggleTheme }) {
+// קבלת user ו-setUser מתוך ה-Props שנשלחים מ-App.jsx
+function Navbar({ theme, toggleTheme, user, setUser }) {
   const navigate = useNavigate();
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [currentLocation, setCurrentLocation] = useState('Select Location Address...');
+
+  useEffect(() => {
+    // משאירים כאן רק את בדיקת המיקום מה-Landing Page
+    const savedLocation = localStorage.getItem('user_geolocation');
+    if (savedLocation) {
+      setCurrentLocation(savedLocation);
+    }
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('user_session');
+    localStorage.removeItem('token');
+    
+    if (setUser) {
+      setUser(null);
+    }
+    
+    setShowDropdown(false);
+    navigate('/login');
+  };
+
+  const getInitials = (name) => {
+    if (!name) return 'U';
+    const parts = name.trim().split(' ');
+    if (parts.length > 1) {
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return parts[0].substring(0, 2).toUpperCase();
+  };
+
+  const userImage = user?.profilePic || user?.image || user?.imgUrl;
 
   return (
     <header className="wolt-navbar">
       <div className="navbar-container">
         
-        {/* Left Side: Auth Actions & Theme Toggle */}
+        {/* LEFT SIDE: Brand Logo & Dynamic Location */}
         <div className="navbar-left">
-          <div className="auth-buttons">
-            <button onClick={() => navigate('/register')} className="btn-register">Sign up</button>
-            <button onClick={() => navigate('/login')} className="btn-login">Sign in</button>
+          <Link to="/" className="wolt-logo">
+            <img src="/logo.svg" alt="Wolt" style={{ height: '32px', display: 'block' }} />
+          </Link>
+
+          <div className="location-picker" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+            <div className="location-icon-container">
+              {/* Bootstrap Icon: geo-alt-fill */}
+              <i className="bi bi-geo-alt-fill location-icon"></i>
+            </div>
+            <span className="location-text">{currentLocation}</span>
+            {/* Bootstrap Icon: caret-down-fill */}
+            <i className="bi bi-caret-down-fill location-dropdown-arrow"></i>
           </div>
-          
-          {/* Theme Toggle Switch */}
-          <button onClick={toggleTheme} className="theme-toggle-btn" aria-label="Toggle Theme">
-            {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
-          </button>
         </div>
 
-        {/* Center: Search Bar Placeholder */}
+        {/* CENTER SIDE: Search Bar Placeholder */}
         <div className="navbar-center">
           <div className="search-bar-wrapper">
-            <span className="search-icon">🔍</span>
-            <input type="text" placeholder="Search ..." className="search-input" disabled />
+            {/* Bootstrap Icon: search */}
+            <i className="bi bi-search search-icon"></i>
+            <input type="text" placeholder="Search in kemolt..." className="search-input" disabled />
           </div>
         </div>
 
-        {/* Right Side: Brand Logo & Location */}
+        {/* RIGHT SIDE: Auth Actions, Cart, Profile, & Theme Toggle */}
         <div className="navbar-right">
-          <div className="location-picker">
-            <span className="location-icon">📍</span>
-            <span className="location-text">Karmiel </span>
-          </div>
-            <Link to="/" className="wolt-logo">
-              <img src="/logo.svg" alt="KEMOLT" style={{ height: '32px', display: 'block' }} />
-            </Link>     
+          {user ? (
+            <div className="authenticated-actions">
+              {/* Shopping Cart Icon Container */}
+              <div className="cart-badge-wrapper">
+                {/* Bootstrap Icon: bag */}
+                <i className="bi bi-bag cart-icon"></i>
+              </div>
+
+              {/* User Dropdown Profile Menu */}
+              <div className="user-profile-dropdown-wrapper">
+                <button 
+                  className="avatar-toggle-pill" 
+                  onClick={() => setShowDropdown(!showDropdown)}
+                  aria-expanded={showDropdown}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  {userImage ? (
+                    <img 
+                      src={userImage} 
+                      alt={user.name || user.username} 
+                      className="user-avatar-image"
+                      style={{
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                        display: 'block'
+                      }}
+                    />
+                  ) : (
+                    <div className="user-initials-circle">
+                      {getInitials(user.name || user.username)}
+                    </div>
+                  )}
+                  
+                  {/* Bootstrap Icon: caret-down-fill */}
+                  <i className="bi bi-caret-down-fill dropdown-arrow-icon"></i>
+                </button>
+
+                {showDropdown && (
+                  <div className="dropdown-menu-box">
+                    <div className="dropdown-header-info" 
+                    onClick={() => { navigate('/profile'); setShowDropdown(false); }}
+                    style={{ cursor: 'pointer' }}>
+                      <strong>{user.name || 'User'}</strong>
+                      <span className="user-role-badge">
+                        {user.ownedRestaurantId ? 'Restaurant Admin' : 'Customer'}
+                      </span>
+                    </div>
+                    <hr className="dropdown-divider" />
+  
+                    {user.isAdmin && (
+                      <button onClick={() => { navigate('/admin'); setShowDropdown(false); }} className="dropdown-item">
+                        {/* Bootstrap Icon: gear */}
+                        <i className="bi bi-gear dropdown-item-icon"></i> Management Workspace
+                      </button>
+                    )}
+  
+                    <button onClick={() => { navigate('/home'); setShowDropdown(false); }} className="dropdown-item">
+                      {/* Bootstrap Icon: house */}
+                      <i className="bi bi-house dropdown-item-icon"></i> Home Feed
+                    </button>
+                    <button onClick={handleLogout} className="dropdown-item text-danger">
+                      {/* Bootstrap Icon: box-arrow-right */}
+                      <i className="bi bi-box-arrow-right dropdown-item-icon"></i> Sign Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="auth-buttons">
+              <button onClick={() => navigate('/login')} className="btn-login">Sign in</button>
+              <button onClick={() => navigate('/register')} className="btn-register">Sign up</button>
+            </div>
+          )}
+          
+          {/* Theme Toggle Button */}
+          <button onClick={toggleTheme} className="theme-toggle-btn" aria-label="Toggle Theme" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+            {theme === 'light' ? (
+              /* Bootstrap Icon: moon-stars-fill */
+              <i className="bi bi-moon-stars-fill theme-icon"></i>
+            ) : (
+              /* Bootstrap Icon: sun-fill */
+              <i className="bi bi-sun-fill theme-icon"></i>
+            )}
+          </button>
         </div>
 
       </div>

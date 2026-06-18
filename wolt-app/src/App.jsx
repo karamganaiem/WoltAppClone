@@ -9,12 +9,22 @@ import Login from './pages/loginPage';
 import Register from './pages/registerPage';
 import AdminDashboard from './pages/adminDashboard';
 import RestaurantPage from './pages/RestaurantPage';
-//import ProfilePage from './pages/ProfilePage'; 
+import ProfilePage from './pages/ProfilePage';
 import LandingPage from './pages/LandingPage';
 import './App.css';
 
 function App() {
+    // 1. הגדרת הסטייט המשותף עבור ה-user
+    const [user, setUser] = useState(null);
     const [theme, setTheme] = useState('dark');
+
+    // 2. טעינת הסשן הקיים (אם ישנו) בזמן שהאפליקציה עולה לראשונה
+    useEffect(() => {
+        const sessionData = localStorage.getItem('user_session');
+        if (sessionData) {
+            setUser(JSON.parse(sessionData));
+        }
+    }, []);
 
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
@@ -27,14 +37,17 @@ function App() {
     return (
         <Router>
             <div className="app-layout">
-                <Navbar theme={theme} toggleTheme={toggleTheme} />
+                {/* העברת הסטייט והפונקציה ל-Navbar */}
+                <Navbar theme={theme} toggleTheme={toggleTheme} user={user} setUser={setUser} />
+                
                 <main className="main-content">
                     <Routes>
-                        {/*<Route path="/profile" element={<ProfilePage />} />*/}
+                        <Route path="/profile" element={<ProfilePage />} />
+                        
                         <Route path="/" element={<LandingPage />} />
-\
                         <Route path="/home" element={<Home />} />
-                        <Route path="/login" element={<Login />} />
+                        
+                        <Route path="/login" element={<Login setUser={setUser} />} />
                         <Route path="/register" element={<Register />} />
 
                         <Route
