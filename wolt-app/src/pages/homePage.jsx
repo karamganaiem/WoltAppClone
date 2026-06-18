@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import RestaurantCard from '../components/RestaurantCard';
 import Slider from './slider'; // Import your Slider component
+import HomeHero from '../components/HomeHero';
 import './homePage.css';
 
 function Home() { 
@@ -17,6 +18,7 @@ function Home() {
 
     return (
         <div className="home-container">
+            <HomeHero/>
             <h2>Restaurants</h2>
             
             {/* Replace the grid div with Slider */}

@@ -9,7 +9,8 @@ import Login from './pages/loginPage';
 import Register from './pages/registerPage';
 import AdminDashboard from './pages/adminDashboard';
 import RestaurantPage from './pages/RestaurantPage';
-
+//import ProfilePage from './pages/ProfilePage'; 
+import LandingPage from './pages/LandingPage';
 import './App.css';
 
 function App() {
@@ -27,10 +28,12 @@ function App() {
         <Router>
             <div className="app-layout">
                 <Navbar theme={theme} toggleTheme={toggleTheme} />
-
                 <main className="main-content">
                     <Routes>
-                        <Route path="/" element={<Home />} />
+                        {/*<Route path="/profile" element={<ProfilePage />} />*/}
+                        <Route path="/" element={<LandingPage />} />
+\
+                        <Route path="/home" element={<Home />} />
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />
 
