@@ -3,13 +3,30 @@ const cors = require('cors'); // Required to fix the CORS policy error
 const app = express();
 const PORT = 3000;
 
+// --- DATABASE SEEDING CONFIGURATION ---
+const seedData = require('./seedData');
+const RestaurantModel = require('./models/restaurants'); 
+const ProductModel = require('./models/products');
+const UserModel = require('./models/user'); 
+
+const initialData = seedData();
+
+initialData.restaurants.forEach(r => RestaurantModel.restaurants.push(r));
+initialData.products.forEach(p => ProductModel.products.push(p));
+
+if (UserModel.users) {
+    initialData.users.forEach(u => UserModel.users.push(u));
+}
+
+console.log("[SYSTEM] Database seeded: 12 Restaurants, 144 Products, 1 Admin User.");
+// --------------------------------------
+
 // 1. Import the TCP service bridge
 const tcpService = require('./utils/tcpClient');
 
 // 2. Middleware
 app.use(cors()); // Fixes the browser "Access-Control-Allow-Origin" error
 app.use(express.json());
-app.use(cors());
 
 // 3. Import API routes
 const userRoutes = require('./routes/user');

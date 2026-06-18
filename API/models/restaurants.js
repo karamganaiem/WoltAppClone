@@ -47,6 +47,7 @@ const remove = (id) => {
 };
 
 module.exports = {
+    restaurants, // CRITICAL: Exported so app.js can inject the seed data
     getAll,
     findById,
     create,
