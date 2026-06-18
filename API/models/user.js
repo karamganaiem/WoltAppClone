@@ -116,7 +116,9 @@ const create = (id, userData) => {
         email: userData.email ? userData.email.trim() : null,
         phonenumber: userData.phonenumber ? userData.phonenumber.trim() : null,
         profileImage: userData.profileImage ? userData.profileImage.trim() : null,
-        role: userData.role || 'user'
+        role: userData.role || 'user',
+        latitude: userData.latitude ? Number(userData.latitude) : null,
+        longitude: userData.longitude ? Number(userData.longitude) : null
     };
 
     // Save to volatile in-memory list

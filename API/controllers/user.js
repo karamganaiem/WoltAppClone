@@ -4,7 +4,7 @@ const { createToken } = require('../utils/jwt');
 
 // 1. Method to create a new user
 const createUser = (req, res) => {
-    let { username, password, email, phonenumber, profileImage, role } = req.body;
+    let { username, password, email, phonenumber, profileImage, role, latitude, longitude } = req.body;
 
     // Safe trimming for layout mapping
     username = username ? username.trim() : null;
@@ -34,8 +34,7 @@ const createUser = (req, res) => {
         const id = crypto.randomUUID(); 
 
         // Save to in-memory store
-        const newUser = User.create(id, { username, password, email, phonenumber, profileImage, role });
-        console.log('Created user:', newUser);
+        const newUser = User.create(id, { username, password, email, phonenumber, profileImage, role, latitude, longitude });
 
         // Set Headers and respond according to Exercise guidelines
         res.setHeader('Location', `/api/users/${newUser.id}`);

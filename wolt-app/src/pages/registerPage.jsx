@@ -12,6 +12,8 @@ function Register() {
     const [profileImage, setProfileImage] = useState(null);
     const [role, setRole] = useState('user');
     const [errors, setErrors] = useState([]);
+    const [latitude, setLatitude] = useState('');
+    const [longitude, setLongitude] = useState('');
     const validateForm = () => {
         const newErrors = [];
 
@@ -93,7 +95,9 @@ function Register() {
                     email,
                     phonenumber,
                     profileImage: profileImage ? profileImage.name : null,
-                    role
+                    role,
+                    latitude,
+                    longitude
             })
         });
         const data = await response.json();
@@ -136,7 +140,21 @@ function Register() {
      value={phonenumber}
      onChange={(e) => setPhonenumber(e.target.value)}
     />
-     <input
+    <input
+     type="number"
+     step="any"
+     placeholder="Latitude"
+     value={latitude}
+     onChange={(e) => setLatitude(e.target.value)}
+    />
+    <input
+     type="number"
+     step="any"
+     placeholder="Longitude"
+     value={longitude}
+     onChange={(e) => setLongitude(e.target.value)}
+    />
+    <input
      type="password"
      placeholder="Password"
      value={password}

@@ -33,6 +33,20 @@ const createToken = (payload) => {
     return `${encodedHeader}.${encodedPayload}.${signature}`;
 };
 
+const decodeToken = (token) => {
+    const parts = token.split('.');
+
+    if (parts.length !== 3) {
+        return null;
+    }
+
+    const payload = parts[1]
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+
+    return JSON.parse(Buffer.from(payload, 'base64').toString('utf8'));
+};
 module.exports = {
-    createToken
+    createToken,
+    decodeToken
 };
