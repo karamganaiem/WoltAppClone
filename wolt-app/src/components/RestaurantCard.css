@@ -37,22 +37,20 @@
 
 /* FIX: Enable description and style it */
 .restaurant-info p {
-    display: block; /* Show the description */
+    display: -webkit-box; /* Show the description */
+    -webkit-line-clamp: 2; /* Truncate long descriptions with "..." at 2 lines */
+    -webkit-box-orient: vertical;
     margin: 0.25rem 0 0 0;
     font-size: 0.85rem;
     color: var(--text-secondary);
-    
-    /* Truncate long descriptions with "..." */
-    white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 /* ... existing styles ... */
 
-.distance {
+.distance-label {
     display: block;
-    font-size: 0.75rem !important; /* Smaller than description */
+    font-size: 0.65rem !important; /* Smaller than description */
     font-weight: 600;
     color: #009de0; /* Matches brand blue */
     margin-top: 4px !important;

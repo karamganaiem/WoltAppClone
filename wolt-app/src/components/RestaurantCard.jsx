@@ -15,8 +15,10 @@ function RestaurantCard({ restaurant, onClick, distance }) {
                 <h3>{restaurant?.name}</h3>
                 <p className="description">{restaurant?.description}</p>
                 {/* Render distance if provided */}
-                {distance !== undefined && (
-                    <p className="distance">📍 {distance.toFixed(1)} km</p>
+                {distance !== null && distance !== undefined && (
+                    <span className="distance-label">
+                        • {distance.toFixed(1)} km away
+                    </span>
                 )}
             </div>
         </div>
