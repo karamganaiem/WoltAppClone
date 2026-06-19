@@ -23,43 +23,45 @@ function ProfilePage() {
 
       const parsedSession = JSON.parse(sessionData);
 
+      if (!parsedSession.id) {
+        setError('Please sign in again to view your profile settings.');
+        setLoading(false);
+        return;
+      }
+
       try {
-        // 1. Fetch live profile details from the server API using the username
-        const profileResponse = await fetch(`http://localhost:3000/api/users/${parsedSession.username}`, {
+        const profileResponse = await fetch(`http://localhost:3000/api/users/${parsedSession.id}`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
+            'Content-Type': 'application/json',
+          },
         });
 
         if (profileResponse.status === 200) {
           const profileData = await profileResponse.json();
-          setUser(profileData);
+          const { password, ...safeProfile } = profileData;
+          setUser(safeProfile);
         } else {
-          // Fallback to local session parameters if API request fails
           setUser(parsedSession);
         }
 
-        // 2. Fetch past order history from the server API
         const ordersResponse = await fetch('http://localhost:3000/api/orders', {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
+            'Content-Type': 'application/json',
+          },
         });
 
         if (ordersResponse.status === 200) {
           const ordersData = await ordersResponse.json();
           setOrders(ordersData);
         }
-
       } catch (err) {
         console.error('Error fetching data from server:', err);
         setUser(parsedSession);
       } finally {
-        // Fixed: Changed from "chunks" to "finally" to clean up loading states correctly
         setLoading(false);
       }
     };

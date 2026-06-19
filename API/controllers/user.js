@@ -1,7 +1,7 @@
 const User = require('../models/user');
 const crypto = require('crypto');
-const { createToken } = require('../utils/jwt');
-
+//const { createToken } = require('../utils/jwt');
+const { generateToken } = require('../utils/auth'); 
 // 1. Method to create a new user
 const createUser = (req, res) => {
     let { username, password, email, phonenumber, profileImage, role, latitude, longitude } = req.body;
@@ -91,12 +91,12 @@ const loginUser = (req, res) => {
             return res.status(400).json({ "error": "Username or Password not correct" });
         }
 
-        const token = createToken({
-            id: user.id,
-            username: user.username,
-            role:user.role
-        });
-
+        // const token = createToken({
+        //     id: user.id,
+        //     username: user.username,
+        //     role:user.role
+        // });
+        const token = generateToken(user);
         return res.status(200).json({
             token
         });
