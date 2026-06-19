@@ -1,19 +1,30 @@
 const crypto = require('crypto');
 
 const seedData = () => {
-    const restaurants = [
-        { id: crypto.randomUUID(), name: "Agadir Burger", description: "Premium burgers and American diner classics.", latitude: 32.0853, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/47/Hamburger_%28black_bg%29.jpg", category: "Burgers" },
-        { id: crypto.randomUUID(), name: "Japanika", description: "Fresh sushi and Asian fusion cuisine.", latitude: 32.0736, longitude: 34.7732, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/60/Sushi_platter.jpg", category: "Sushi" },
-        { id: crypto.randomUUID(), name: "Pizza Hut", description: "Pan pizzas, pastas, and breadsticks.", latitude: 32.0622, longitude: 34.7791, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg", category: "Pizza" },
-        { id: crypto.randomUUID(), name: "Mexicana", description: "Authentic Mexican tacos and burritos.", latitude: 32.0811, longitude: 34.7733, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/73/Tacos_de_carnitas_y_asada.jpg", category: "Mexican" },
-        { id: crypto.randomUUID(), name: "Night Cookie", description: "Warm, freshly baked cookies delivered late.", latitude: 32.0712, longitude: 34.7765, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f1/2ChocolateChipCookies.jpg", category: "Desserts" },
-        { id: crypto.randomUUID(), name: "Cafe Landwer", description: "Coffee, breakfasts, and Italian-style meals.", latitude: 32.0688, longitude: 34.7811, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/15/A_Full_English_breakfast.jpg", category: "Breakfast" },
-        { id: crypto.randomUUID(), name: "Anastasia", description: "100% Vegan cafe and healthy dining.", latitude: 32.0789, longitude: 34.7745, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/52/Quinoa_salad.jpg", category: "Vegan" },
-        { id: crypto.randomUUID(), name: "Rustico", description: "Traditional Italian pasta and wine.", latitude: 32.0655, longitude: 34.7766, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Pasta_pomodoro.jpg", category: "Italian" },
-        { id: crypto.randomUUID(), name: "Shawarma Bino", description: "Traditional Israeli street food and meats.", latitude: 32.0555, longitude: 34.7566, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/3/32/Shawarma.jpg", category: "Street Food" },
-        { id: crypto.randomUUID(), name: "Munnar", description: "Authentic Indian curries and naan.", latitude: 32.0612, longitude: 34.7788, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/13/Chicken_Tikka_Masala.jpg", category: "Indian" },
-        { id: crypto.randomUUID(), name: "Giraffe", description: "Modern noodle bar and Asian dishes.", latitude: 32.0754, longitude: 34.7844, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/40/Pad_thai.jpg", category: "Asian" },
-        { id: crypto.randomUUID(), name: "Green Life", description: "Organic bowls and protein shakes.", latitude: 32.0810, longitude: 34.7710, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Acai_bowl.jpg", category: "Healthy" }
+const restaurants = [
+        // 0 - 5 km range
+        { id: crypto.randomUUID(), name: "Agadir Burger", description: "Premium burgers and American diner classics.", latitude: 32.0953, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/47/Hamburger_%28black_bg%29.jpg", category: "Burgers" },
+        { id: crypto.randomUUID(), name: "Japanika", description: "Fresh sushi and Asian fusion cuisine.", latitude: 32.0853, longitude: 34.8168, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/60/Sushi_platter.jpg", category: "Sushi" },
+        
+        // 5 - 10 km range
+        { id: crypto.randomUUID(), name: "Pizza Hut", description: "Pan pizzas, pastas, and breadsticks.", latitude: 32.1453, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg", category: "Pizza" },
+        { id: crypto.randomUUID(), name: "Mexicana", description: "Authentic Mexican tacos and burritos.", latitude: 32.0093, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/73/Tacos_de_carnitas_y_asada.jpg", category: "Mexican" },
+        
+        // 10 - 15 km range
+        { id: crypto.randomUUID(), name: "Night Cookie", description: "Warm, freshly baked cookies delivered late.", latitude: 32.0853, longitude: 34.9118, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f1/2ChocolateChipCookies.jpg", category: "Desserts" },
+        { id: crypto.randomUUID(), name: "Cafe Landwer", description: "Coffee, breakfasts, and Italian-style meals.", latitude: 32.2153, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/15/A_Full_English_breakfast.jpg", category: "Breakfast" },
+        
+        // 15 - 20 km range
+        { id: crypto.randomUUID(), name: "Anastasia", description: "100% Vegan cafe and healthy dining.", latitude: 31.9353, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/52/Quinoa_salad.jpg", category: "Vegan" },
+        { id: crypto.randomUUID(), name: "Rustico", description: "Traditional Italian pasta and wine.", latitude: 32.0853, longitude: 34.9818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Pasta_pomodoro.jpg", category: "Italian" },
+        
+        // 20 - 25 km range
+        { id: crypto.randomUUID(), name: "Shawarma Bino", description: "Traditional Israeli street food and meats.", latitude: 32.2853, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/3/32/Shawarma.jpg", category: "Street Food" },
+        { id: crypto.randomUUID(), name: "Munnar", description: "Authentic Indian curries and naan.", latitude: 31.8653, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/13/Chicken_Tikka_Masala.jpg", category: "Indian" },
+        
+        // 25 - 30 km range
+        { id: crypto.randomUUID(), name: "Giraffe", description: "Modern noodle bar and Asian dishes.", latitude: 32.0853, longitude: 35.0768, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/40/Pad_thai.jpg", category: "Asian" },
+        { id: crypto.randomUUID(), name: "Green Life", description: "Organic bowls and protein shakes.", latitude: 32.3553, longitude: 34.7818, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Acai_bowl.jpg", category: "Healthy" }
     ];
 
     const menuProfiles = {

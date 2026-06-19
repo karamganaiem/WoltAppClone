@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import RestaurantCard from '../components/RestaurantCard';
 import Slider from './slider'; 
 import HomeHero from '../components/HomeHero';
-import { calculateDistance } from '../utils/geoUtils'; // Import utility
+import { calculateDistance } from '../utils/geoUtils'; 
 import './homePage.css';
 
 function Home() { 
@@ -44,9 +44,10 @@ function Home() {
         : restaurants;
 
     const nearbyRestaurants = [...restaurants].sort((a, b) => {
-        if (!userLocation || !a.lat || !b.lat) return 0;
-        const distA = calculateDistance(userLocation.lat, userLocation.lng, a.lat, a.lng);
-        const distB = calculateDistance(userLocation.lat, userLocation.lng, b.lat, b.lng);
+        if (!userLocation || !a.latitude || !a.longitude || !b.latitude || !b.longitude) return 0;
+        
+        const distA = calculateDistance(userLocation.lat, userLocation.lng, a.latitude, a.longitude);
+        const distB = calculateDistance(userLocation.lat, userLocation.lng, b.latitude, b.longitude);
         return distA - distB;
     });
 
@@ -73,23 +74,7 @@ function Home() {
                 )} 
             />
 
-            {userLocation && (
-                <>
-                    <h2 className="section-title">Restaurants Near You</h2>
-                    <Slider 
-                        items={nearbyRestaurants.slice(0, 5)} 
-                        itemsPerPage={Math.min(nearbyRestaurants.length, 5)}
-                        renderItem={(rest) => (
-                            <RestaurantCard 
-                                key={rest.id} 
-                                restaurant={rest} 
-                                onClick={() => navigate(`/restaurant/${rest.id}`)} 
-                            />
-                        )} 
-                    />
-                </>
-            )}
-
+            {/* MOVED: Category Restaurants / All Restaurants */}
             <h2 className="section-title">
                 {selectedCategory ? `${selectedCategory} Restaurants` : "All Restaurants"}
             </h2>
@@ -98,16 +83,46 @@ function Home() {
                 <Slider 
                     items={filteredRestaurants} 
                     itemsPerPage={Math.min(filteredRestaurants.length, 5)} 
-                    renderItem={(rest) => (
-                        <RestaurantCard 
-                            key={rest.id} 
-                            restaurant={rest} 
-                            onClick={() => navigate(`/restaurant/${rest.id}`)} 
-                        />
-                    )} 
+                    renderItem={(rest) => {
+                        const dist = (userLocation && rest.latitude && rest.longitude) 
+                            ? calculateDistance(userLocation.lat, userLocation.lng, rest.latitude, rest.longitude) 
+                            : null;
+                        return (
+                            <RestaurantCard 
+                                key={rest.id} 
+                                restaurant={rest} 
+                                distance={dist}
+                                onClick={() => navigate(`/restaurant/${rest.id}`)} 
+                            />
+                        );
+                    }} 
                 />
             ) : (
                 <p className="no-results-msg">No restaurants found in this category.</p>
+            )}
+
+            {/* MOVED: Restaurants Near You */}
+            {userLocation && (
+                <>
+                    <h2 className="section-title">Restaurants Near You</h2>
+                    <Slider 
+                        items={nearbyRestaurants} 
+                        itemsPerPage={5}
+                        renderItem={(rest) => {
+                            const dist = (rest.latitude && rest.longitude) 
+                                ? calculateDistance(userLocation.lat, userLocation.lng, rest.latitude, rest.longitude) 
+                                : null;
+                            return (
+                                <RestaurantCard 
+                                    key={rest.id} 
+                                    restaurant={rest} 
+                                    distance={dist}
+                                    onClick={() => navigate(`/restaurant/${rest.id}`)} 
+                                />
+                            );
+                        }} 
+                    />
+                </>
             )}
         </div>
     );
