@@ -1,0 +1,105 @@
+/* RestaurantPage.css */
+
+.restaurant-page-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-bottom: 4rem;
+}
+
+/* --- WIDE BANNER CONFIGURATION --- */
+.restaurant-banner-wrapper {
+    position: relative;
+    width: 100%;
+    height: 350px; /* Forces wide rectangular shape */
+    background-color: var(--bg-surface, #1e1e1e);
+    border-radius: 0 0 16px 16px; /* Smooth bottom corners */
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+}
+
+.restaurant-banner-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Prevents stretching */
+    display: block;
+}
+
+/* --- BOTTOM LEFT OVERLAY --- */
+.restaurant-banner-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 4rem 2rem 2rem 2rem;
+    /* Dark gradient so white text is always readable over the photo */
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0) 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.banner-title {
+    margin: 0;
+    font-size: 3.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+}
+
+.banner-category {
+    background-color: #009de0; /* Wolt Blue */
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.banner-description {
+    margin: 0;
+    font-size: 1.1rem;
+    opacity: 0.9;
+    max-width: 600px;
+    line-height: 1.4;
+}
+
+.restaurant-menu-section {
+    padding: 0 2rem;
+    max-width: 1200px; /* Limits how far the slider can expand */
+    margin: 0 auto;    /* Centers the slider on the screen */
+}
+
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle divider */
+}
+
+.menu-header h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-primary, #ffffff);
+}
+
+.cart-counter {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-secondary, #a0a0a0);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+}
+
+.no-products-msg {
+    color: var(--text-secondary, #a0a0a0);
+    font-size: 1.1rem;
+}

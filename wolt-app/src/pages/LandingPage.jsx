@@ -8,6 +8,16 @@ function LandingPage() {
   const [wordIndex, setWordIndex] = useState(0);
   const [fadeClass, setFadeClass] = useState('fade-in');
 
+  // --- NEW: AUTHENTICATION INTERCEPTOR ---
+  // If a user is already signed in (has a token), bounce them to the home feed immediately.
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      navigate('/home', { replace: true });
+    }
+  }, [navigate]);
+  // ---------------------------------------
+
   const alternatingWords = ["EVERYTHING.", "PIZZA.", "BURGERS.", "SUSHI.", "DESSERTS."];
 
   // Auto-swapping typographic text alternator interval loop

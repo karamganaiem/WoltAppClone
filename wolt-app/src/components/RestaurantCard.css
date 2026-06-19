@@ -15,10 +15,10 @@
 
 .restaurant-image {
     width: 100%;
-    aspect-ratio: 1 / 1; /* Forces a perfect square like Wolt */
+    aspect-ratio: 1 / 1; 
     object-fit: cover;
     border-radius: 12px;
-    background-color: var(--bg-surface); /* Placeholder background */
+    background-color: var(--bg-surface);
 }
 
 .restaurant-info {
@@ -32,9 +32,28 @@
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis; /* Truncates long names with "..." */
+    text-overflow: ellipsis;
 }
 
+/* FIX: Enable description and style it */
 .restaurant-info p {
-    display: none; /* Wolt brand cards do not show descriptions */
+    display: block; /* Show the description */
+    margin: 0.25rem 0 0 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    
+    /* Truncate long descriptions with "..." */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ... existing styles ... */
+
+.distance {
+    display: block;
+    font-size: 0.75rem !important; /* Smaller than description */
+    font-weight: 600;
+    color: #009de0; /* Matches brand blue */
+    margin-top: 4px !important;
 }
