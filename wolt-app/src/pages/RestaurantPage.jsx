@@ -2,16 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import Slider from './slider';
 import ProductCard from '../components/ProductCard';
-import './homePage.css';
+import './RestaurantPage.css';
 
 function RestaurantPage() {
     const { id } = useParams();
-
     const [products, setProducts] = useState([]);
     const [restaurant, setRestaurant] = useState(null);
-    const [cart, setCart] = useState([]); // Local shopping cart
+    const [cart, setCart] = useState([]);
 
-    // Load restaurant details and products
     useEffect(() => {
         fetch(`http://localhost:3000/api/restaurants/${id}`)
             .then(res => res.json())
@@ -24,39 +22,53 @@ function RestaurantPage() {
             .catch(err => console.error("Products fetch error:", err));
     }, [id]);
 
-    // Add selected product to cart
     const handleAddToCart = (product) => {
         setCart(prevCart => [...prevCart, product]);
-        console.log('Cart:', [...cart, product]);
     };
 
+    if (!restaurant) {
+        return <div style={{ padding: '2rem', color: 'white' }}>Loading menu...</div>;
+    }
+
     return (
-        <div className="home-container">
-            <h1 style={{ padding: '0 1rem', color: 'var(--text-primary)' }}>
-                {restaurant ? restaurant.name : 'Loading...'} Menu
-            </h1>
-
-            <p style={{ padding: '0 1rem', color: 'var(--text-secondary)' }}>
-                Cart items: {cart.length}
-            </p>
-
-            {products.length > 0 ? (
-                <Slider
-                    title="Popular Items"
-                    items={products}
-                    renderItem={(product) => (
-                        <ProductCard
-                            data={product}
-                            isAdmin={false}
-                            onAddToCart={handleAddToCart}
-                        />
-                    )}
+        <div className="restaurant-page-container">
+            {/* WIDE BANNER HEADER */}
+            <div className="restaurant-banner-wrapper">
+                <img 
+                    src={restaurant.imageUrl || 'https://placehold.co/1200x400?text=No+Image'} 
+                    alt={restaurant.name} 
+                    className="restaurant-banner-image"
                 />
-            ) : (
-                <p style={{ padding: '0 1rem', color: 'var(--text-secondary)' }}>
-                    No products found for this restaurant yet.
-                </p>
-            )}
+                <div className="restaurant-banner-content">
+                    <h1 className="banner-title">{restaurant.name}</h1>
+                    <span className="banner-category">{restaurant.category}</span>
+                    <p className="banner-description">{restaurant.description}</p>
+                </div>
+            </div>
+
+            {/* MENU SECTION */}
+            <div className="restaurant-menu-section">
+                <div className="menu-header">
+                    <h2>Popular Items</h2>
+                    <span className="cart-counter">Cart items: {cart.length}</span>
+                </div>
+
+                {products.length > 0 ? (
+                    <Slider
+                        items={products}
+                        itemsPerPage={5} /* Force 5 items to match slider.css */
+                        renderItem={(product) => (
+                            <ProductCard
+                                key={product.id}
+                                data={product}
+                                onAddToCart={() => handleAddToCart(product)}
+                            />
+                        )}
+                    />
+                ) : (
+                    <p className="no-products-msg">No products found for this restaurant.</p>
+                )}
+            </div>
         </div>
     );
 }
