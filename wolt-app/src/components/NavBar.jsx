@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import './NavBar.css';
 
-// קבלת user ו-setUser מתוך ה-Props שנשלחים מ-App.jsx
+// Receives user and setUser state handlers from App.jsx properties
 function Navbar({ theme, toggleTheme, user, setUser }) {
   const navigate = useNavigate();
+  const location = useLocation(); // Hook to inspect the current active URL path
   const [showDropdown, setShowDropdown] = useState(false);
   const [currentLocation, setCurrentLocation] = useState('Select Location Address...');
 
   useEffect(() => {
-    // משאירים כאן רק את בדיקת המיקום מה-Landing Page
+    // Reads user geolocation saved from the landing page view
     const savedLocation = localStorage.getItem('user_geolocation');
     if (savedLocation) {
       setCurrentLocation(savedLocation);
@@ -28,16 +29,26 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
     navigate('/login');
   };
 
-  const getInitials = (name) => {
-    if (!name) return 'U';
-    const parts = name.trim().split(' ');
-    if (parts.length > 1) {
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-    return parts[0].substring(0, 2).toUpperCase();
+  const getInitials = (username) => {
+    if (!username) return 'U';
+    return username.substring(0, 2).toUpperCase();
   };
 
-  const userImage = user?.profilePic || user?.image || user?.imgUrl;
+  // Maps custom system user schema image field
+  const userImage = user?.profileImage;
+
+  // Handles custom programmatic navigation logic when user clicks the Wolt Logo icon
+// Handles custom programmatic navigation logic when user clicks the Wolt Logo icon
+const handleLogoClick = (e) => {
+  e.preventDefault(); 
+  
+  if (location.pathname === '/home') {
+    // Pass state data indicating an intentional navigation action from inside the app
+    navigate('/', { state: { fromLogoClick: true } });
+  } else {
+    navigate('/home');
+  }
+};
 
   return (
     <header className="wolt-navbar">
@@ -45,7 +56,8 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
         
         {/* LEFT SIDE: Brand Logo & Dynamic Location */}
         <div className="navbar-left">
-          <Link to="/" className="wolt-logo">
+          {/* Custom logo action link wrapping */}
+          <Link to="#" onClick={handleLogoClick} className="wolt-logo">
             <img src="/logo.svg" alt="Wolt" style={{ height: '32px', display: 'block' }} />
           </Link>
 
@@ -90,7 +102,7 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
                   {userImage ? (
                     <img 
                       src={userImage} 
-                      alt={user.name || user.username} 
+                      alt={user.username} 
                       className="user-avatar-image"
                       style={{
                         width: '28px',
@@ -102,7 +114,7 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
                     />
                   ) : (
                     <div className="user-initials-circle">
-                      {getInitials(user.name || user.username)}
+                      {getInitials(user.username)}
                     </div>
                   )}
                   
@@ -115,9 +127,9 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
                     <div className="dropdown-header-info" 
                     onClick={() => { navigate('/profile'); setShowDropdown(false); }}
                     style={{ cursor: 'pointer' }}>
-                      <strong>{user.name || 'User'}</strong>
+                      <strong>{user.username || 'User'}</strong>
                       <span className="user-role-badge">
-                        {user.ownedRestaurantId ? 'Restaurant Admin' : 'Customer'}
+                        {user.role === 'admin' || user.role === 'restaurantadmin' || user.ownedRestaurantId ? 'Restaurant Admin' : 'Regular User'}
                       </span>
                     </div>
                     <hr className="dropdown-divider" />

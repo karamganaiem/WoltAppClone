@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './loginPage.css';
 
-// תיקון: הוספת setUser לפרופס של הקומפוננטה
-function Login({ setUser }) {
+function Login() {
     const navigate = useNavigate();
 
     const [username, setUsername] = useState('');
@@ -48,28 +47,12 @@ function Login({ setUser }) {
 
             if (response.status === 200) {
                 localStorage.setItem('token', data.token);
-                
-                const sessionUser = {
-                    username: username,
-                    name: data.name || username, 
-                    isAdmin: data.isAdmin || false,
-                    ownedRestaurantId: data.ownedRestaurantId || null
-                };
-
-                localStorage.setItem('user_session', JSON.stringify(sessionUser));
-                
-                // בדיקה בטוחה ש-setUser קיים לפני הפעלתו
-                if (setUser) {
-                    setUser(sessionUser);
-                }
-                
-                navigate('/home');
+                navigate('/');
                 return;
             }
 
             setErrors([data.error || 'Login failed']);
         } catch (error) {
-            console.error('Login request network error:', error);
             setErrors(['Server is not available. Please try again later.']);
         }
     };
