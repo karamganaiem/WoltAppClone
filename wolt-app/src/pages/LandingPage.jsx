@@ -1,21 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom'; // Added useLocation
 import './LandingPage.css';
 
 function LandingPage() {
   const navigate = useNavigate();
+  const location = useLocation(); // Allows us to read state passed via navigate()
   const [address, setAddress] = useState('');
   const [wordIndex, setWordIndex] = useState(0);
   const [fadeClass, setFadeClass] = useState('fade-in');
 
-  // --- NEW: AUTHENTICATION INTERCEPTOR ---
-  // If a user is already signed in (has a token), bounce them to the home feed immediately.
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (token) {
+    
+    // Check if the user reached here by clicking the internal Navbar logo
+    const arrivedFromLogo = location.state?.fromLogoClick;
+
+    // Only auto-redirect to /home if the user has a token AND did NOT intentionally click the navbar logo
+    if (token && !arrivedFromLogo) {
       navigate('/home', { replace: true });
     }
-  }, [navigate]);
+  }, [navigate, location]);
+
   // ---------------------------------------
 
   const alternatingWords = ["EVERYTHING.", "PIZZA.", "BURGERS.", "SUSHI.", "DESSERTS."];

@@ -1,0 +1,131 @@
+/* src/pages/ProfilePage.css */
+
+.profile-container {
+  direction: ltr !important;
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+.profile-main-title {
+  font-size: 3.5rem;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+}
+
+.profile-tabs-nav {
+  gap: 32px;
+  border-bottom: 2px solid var(--border-color) !important;
+}
+
+.tab-nav-btn {
+  background: none;
+  border: none;
+  padding: 12px 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  position: relative;
+  transition: color 0.2s ease;
+  cursor: pointer;
+}
+
+.tab-nav-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-nav-btn.active {
+  color: var(--text-primary);
+}
+
+.tab-nav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background-color: #00c2e8;
+  border-radius: 2px;
+}
+
+.profile-avatar-wrapper {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #f7f7f7;
+  border: 1px solid var(--border-color);
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fbfcdf;
+  color: #4a4a4a;
+  font-weight: 700;
+  font-size: 2.2rem;
+  letter-spacing: -1px;
+}
+
+.btn-link-action {
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.btn-link-action:hover {
+  opacity: 0.8;
+}
+
+.profile-info-label {
+  display: block;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.profile-info-value {
+  font-size: 16px;
+  color: var(--text-primary);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.wolt-order-row {
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.wolt-order-row:last-child {
+  border-bottom: none !important;
+}
+
+.max-width-orders {
+  max-width: 750px;
+}
+
+.profile-order-price {
+  color: var(--text-primary);
+}
+
+.empty-orders-box {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.empty-orders-icon {
+  font-size: 40px;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 12px;
+}
