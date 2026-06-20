@@ -8,52 +8,57 @@ function CartSidebar({ isOpen, onClose }) {
         clearCart
     } = useCart();
 
+    // Calculate the total price of all items currently in the cart
     const totalPrice = cartItems.reduce(
         (sum, item) => sum + item.price * item.quantity,
         0
     );
 
+    // Do not render the sidebar when it is closed
     if (!isOpen) {
         return null;
     }
 
+    // Create a new order and clear the cart upon successful checkout
     const handleCheckout = async () => {
-    try {
-        const user = JSON.parse(
-            localStorage.getItem('user_session')
-        );
+        try {
+            const user = JSON.parse(
+                localStorage.getItem('user_session')
+            );
 
-        const response = await fetch(
-            'http://localhost:3000/api/orders',
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'user-id': user.id
-                },
-                body: JSON.stringify({
-                    items: cartItems
-                })
+            const response = await fetch(
+                'http://localhost:3000/api/orders',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'user-id': user.id
+                    },
+                    body: JSON.stringify({
+                        items: cartItems
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Failed to create order');
             }
-        );
 
-        if (!response.ok) {
-            throw new Error('Failed to create order');
+            // Reset cart state after successful order creation
+            clearCart();
+            onClose();
+
+            alert('Order placed successfully!');
         }
-
-        clearCart();
-        onClose();
-
-        alert('Order placed successfully!');
-    }
-    catch (error) {
-        console.error(error);
-        alert('Checkout failed');
-    }
-};
+        catch (error) {
+            console.error(error);
+            alert('Checkout failed');
+        }
+    };
 
     return (
         <>
+            {/* Overlay closes the sidebar when clicked */}
             <div
                 className="cart-overlay"
                 onClick={onClose}
@@ -72,6 +77,7 @@ function CartSidebar({ isOpen, onClose }) {
                 </div>
 
                 <div className="cart-items">
+                    {/* Display empty cart message when no items exist */}
                     {cartItems.length === 0 ? (
                         <p>Your cart is empty.</p>
                     ) : (
@@ -87,6 +93,7 @@ function CartSidebar({ isOpen, onClose }) {
                                     </p>
                                 </div>
 
+                                {/* Remove a specific item from the cart */}
                                 <button
                                     onClick={() =>
                                         removeFromCart(item.id)
@@ -100,10 +107,12 @@ function CartSidebar({ isOpen, onClose }) {
                 </div>
 
                 <div className="cart-footer">
-                    <h3>    
+                    {/* Display current cart total */}
+                    <h3>
                         Total: ₪{totalPrice}
                     </h3>
 
+                    {/* Remove all items from the cart */}
                     <button
                         className="clear-cart-btn"
                         onClick={clearCart}
@@ -111,6 +120,7 @@ function CartSidebar({ isOpen, onClose }) {
                         Clear Cart
                     </button>
 
+                    {/* Submit the current cart as an order */}
                     <button
                         className="checkout-btn"
                         onClick={handleCheckout}

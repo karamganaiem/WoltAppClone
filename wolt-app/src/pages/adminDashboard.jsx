@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import RestaurantDetailsCard from '../components/RestaurantDetailsCard';
 import ProductManagementSection from '../components/ProductManagementSection';
-import './AdminDashboard.css';
+import './adminDashboard.css';
 
 const ALLOWED_CATEGORIES = ["Burgers", "Sushi", "Pizza", "Asian", "Mexican", "Desserts", "Healthy", "Vegan", "Italian", "Street Food", "Breakfast", "Indian"];
 const API_BASE = 'http://localhost:3000/api';
