@@ -4,6 +4,9 @@ import { useCart } from '../context/CartContext';
 import CartSidebar from './CartSidebar';
 import './NavBar.css';
 
+// Absolute backend base URL to target the Express static asset path
+const BACKEND_URL = 'http://localhost:3000';
+
 function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -35,9 +38,7 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
 
     if (currentUserData && (currentUserData.latitude || currentUserData.longitude)) {
       setCurrentLocation(`Lat: ${currentUserData.latitude || 'N/A'}, Lon: ${currentUserData.longitude || 'N/A'}`);
-    }
-    // 4. Default Fallback
-    else {
+    } else {
       setCurrentLocation('Select Location Address...');
     }
   }, [user, location.pathname]);
@@ -58,21 +59,20 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
     return username.substring(0, 2).toUpperCase();
   };
 
-  const userImage = user?.profileImage;
+  // --- PARSE USER IMAGE WITH THE BACKEND DOMAIN ADDRESS PREFIX ---
+  const userImage = user?.profileImage
+    ? (user.profileImage.startsWith('http') ? user.profileImage : `${BACKEND_URL}/${user.profileImage}`)
+    : null;
 
-  // Handles custom programmatic navigation logic when user clicks the Wolt Logo icon
   const handleLogoClick = (e) => {
     e.preventDefault(); 
-    
     if (location.pathname === '/home') {
-      // Pass state data indicating an intentional navigation action from inside the app
       navigate('/', { state: { fromLogoClick: true } });
     } else {
       navigate('/home');
     }
   };
 
-  // Handles search form submission
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchTerm.trim()) {
@@ -103,7 +103,6 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
         {/* CENTER SIDE: Search Bar */}
         <div className="navbar-center">
           <form className="search-bar-wrapper" onSubmit={handleSearch}>
-            {/* Bootstrap Icon: search */}
             <i className="bi bi-search search-icon"></i>
             <input 
               type="text" 
@@ -150,9 +149,21 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
                         objectFit: 'cover',
                         display: 'block'
                       }}
+                      onError={(e) => {
+                        // Safe image fallback loop prevention 
+                        e.target.style.display = 'none';
+                        const fallbackContainer = e.target.parentElement.querySelector('.user-initials-circle');
+                        if (fallbackContainer) fallbackContainer.style.display = 'flex';
+                      }}
                     />
                   ) : (
                     <div className="user-initials-circle">
+                      {getInitials(user.username)}
+                    </div>
+                  )}
+                  {/* Dynamic absolute-fallback hidden block setup for broken assets */}
+                  {userImage && (
+                    <div className="user-initials-circle" style={{ display: 'none' }}>
                       {getInitials(user.username)}
                     </div>
                   )}

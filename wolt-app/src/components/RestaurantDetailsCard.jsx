@@ -1,19 +1,41 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+
+const BACKEND_URL = 'http://localhost:3000'; // Base backend URL to prefix local image paths
 
 function RestaurantDetailsCard({ restaurant, isEditing, setIsEditing, onUpdate, onDelete, categories }) {
-    const [editData, setEditData] = useState(restaurant);
-    const [fileToUpload, setFileToUpload] = useState(null); // Local state container tracking the raw laptop file payload
+    const [editData, setEditData] = useState(restaurant || {});
+    const [fileToUpload, setFileToUpload] = useState(null); 
+
+    useEffect(() => {
+        if (restaurant) {
+            setEditData(restaurant);
+        }
+    }, [restaurant]);
 
     const handleSaveClick = () => {
-        // Passes back the text modifications bundle and the binary file to AdminDashboard's handleUpdateRestaurant
-        onUpdate(editData, fileToUpload);
-        setFileToUpload(null); // Reset the local file tracker state slot
+        const formData = new FormData();
+        formData.append('name', editData.name !== undefined ? editData.name : (restaurant?.name || ''));
+        formData.append('description', editData.description !== undefined ? editData.description : (restaurant?.description || ''));
+        formData.append('category', editData.category !== undefined ? editData.category : (restaurant?.category || ''));
+        
+        if (fileToUpload) {
+            formData.append('imageFile', fileToUpload);
+        }
+
+        onUpdate(formData);
+        setFileToUpload(null); 
     };
 
     const handleCancelClick = () => {
         setIsEditing(false);
-        setFileToUpload(null); // Clear selected file state if editing is canceled
+        setEditData(restaurant || {});
+        setFileToUpload(null); 
     };
+
+    // --- MAP THE BANNER PATH SECURELY WITH BACKEND DOMAIN ORIGIN ---
+    const restBannerUrl = restaurant?.imageUrl
+        ? (restaurant.imageUrl.startsWith('http') ? restaurant.imageUrl : `${BACKEND_URL}/${restaurant.imageUrl}`)
+        : 'https://placehold.co/700x180';
 
     return (
         <div className="restaurant-info-card">
@@ -26,7 +48,6 @@ function RestaurantDetailsCard({ restaurant, isEditing, setIsEditing, onUpdate, 
                         {categories.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                     
-                    {/* ENFORCED LAPTOP FILE PICKER FOR UPDATES */}
                     <input 
                         type="file" 
                         accept="image/*" 
@@ -40,10 +61,15 @@ function RestaurantDetailsCard({ restaurant, isEditing, setIsEditing, onUpdate, 
                 </div>
             ) : (
                 <>
-                    <img src={restaurant.imageUrl} alt={restaurant.name} className="restaurant-banner" onError={(e) => e.target.src = 'https://placehold.co/700x180'} />
+                    <img 
+                        src={restBannerUrl} 
+                        alt={restaurant?.name} 
+                        className="restaurant-banner" 
+                        onError={(e) => e.target.src = 'https://placehold.co/700x180'} 
+                    />
                     <div className="restaurant-details">
-                        <h3>{restaurant.name}</h3>
-                        <p>{restaurant.description} — <strong>{restaurant.category}</strong></p>
+                        <h3>{restaurant?.name}</h3>
+                        <p>{restaurant?.description} — <strong>{restaurant?.category}</strong></p>
                     </div>
                     <div className="restaurant-card-actions">
                         <button className="btn-secondary" onClick={() => { setEditData(restaurant); setIsEditing(true); }}>Edit</button>

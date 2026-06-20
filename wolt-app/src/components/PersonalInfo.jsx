@@ -1,18 +1,39 @@
 import React from 'react';
 
 function PersonalInfo({ user, getInitials }) {
-  // Read profileImage from the server data
-  const userImage = user.profileImage;
+  const BACKEND_URL = 'http://localhost:3000';
+
+  // Parse image path: If it exists and isn't an external URL, prefix with backend domain
+  const userImage = user?.profileImage 
+    ? (user.profileImage.startsWith('http') ? user.profileImage : `${BACKEND_URL}/${user.profileImage}`)
+    : null;
 
   return (
     <div className="row g-5 align-items-start text-start">
-      {/* Profile Image View Area without Action Buttons */}
+      {/* Profile Image View Area */}
       <div className="col-12 col-sm-auto text-center">
         <div className="profile-avatar-wrapper position-relative mx-auto mb-2">
           {userImage ? (
-            <img src={userImage} alt={user.username} className="profile-avatar-img" />
-          ) : (
+            <img 
+              src={userImage} 
+              alt={user.username} 
+              className="profile-avatar-img" 
+              onError={(e) => {
+                // In case the file doesn't exist on disk, fallback elegantly
+                e.target.style.display = 'none';
+                const fallbackElement = e.target.nextSibling;
+                if (fallbackElement) fallbackElement.style.display = 'flex';
+              }}
+            />
+          ) : null}
+
+          {/* Conditional or dynamic fallback container */}
+          {(!userImage) ? (
             <div className="profile-avatar-fallback">
+              {getInitials(user.username)}
+            </div>
+          ) : (
+            <div className="profile-avatar-fallback" style={{ display: 'none' }}>
               {getInitials(user.username)}
             </div>
           )}

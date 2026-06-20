@@ -1,9 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './ProductCard.css';
 
+const BACKEND_URL = 'http://localhost:3000'; // Base backend URL to prefix local static images
+
 function ProductCard({ data, onAddToCart, restaurantName, onRestaurantClick }) {
-    const [imgSrc, setImgSrc] = useState(data.imageUrl || 'https://placehold.co/400x400?text=No+Image');
+    // Helper function to safely format the static uploaded path strings
+    const getAbsoluteImgUrl = (path) => {
+        if (!path) return 'https://placehold.co/400x400?text=No+Image';
+        return path.startsWith('http') ? path : `${BACKEND_URL}/${path}`;
+    };
+
+    const [imgSrc, setImgSrc] = useState(() => getAbsoluteImgUrl(data?.imageUrl));
     const [isModalOpen, setIsModalOpen] = useState(false);
+
+    // Sync image source smoothly if product data updates dynamically
+    useEffect(() => {
+        setImgSrc(getAbsoluteImgUrl(data?.imageUrl));
+    }, [data?.imageUrl]);
 
     const handleImageError = () => {
         setImgSrc('https://placehold.co/400x400?text=Image+Unavailable');
@@ -63,6 +76,7 @@ function ProductCard({ data, onAddToCart, restaurantName, onRestaurantClick }) {
                             src={imgSrc} 
                             alt={data.name} 
                             className="product-modal-image"
+                            onError={handleImageError}
                         />
                         
                         <div className="product-modal-info">

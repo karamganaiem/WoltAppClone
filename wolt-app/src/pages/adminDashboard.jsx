@@ -8,7 +8,7 @@ const API_BASE = 'http://localhost:3000/api';
 
 function AdminDashboard() {
     const [user] = useState(() => JSON.parse(localStorage.getItem('user_session')) || {});
-    const isOwner = user.role === 'restaurantOwner';
+    const isOwner = user.role === 'restaurantOwner' || user.role === 'restaurantadmin' || !!user.ownedRestaurantId;
     const [activeTab, setActiveTab] = useState('restaurant');
     const [restaurant, setRestaurant] = useState(null);
     const [products, setProducts] = useState([]);
@@ -27,48 +27,71 @@ function AdminDashboard() {
         setTimeout(() => setMessage(null), 3500);
     };
 
+    const handleAuthFailure = useCallback(() => {
+        showMsg('Session expired. Please log in again.', 'error');
+        localStorage.removeItem('user_token');
+        localStorage.removeItem('user_session');
+    }, []);
+
     const fetchRestaurant = useCallback(async () => {
         if (!isOwner || !ownedId) return setRestaurant(null);
         try {
-            const res = await fetch(`${API_BASE}/restaurants/${ownedId}`);
+            const token = localStorage.getItem('user_token');
+            const res = await fetch(`${API_BASE}/restaurants/${ownedId}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
             if (res.ok) return setRestaurant(await res.json());
+            if (res.status === 401) return handleAuthFailure();
             
             if (user.username) localStorage.removeItem(`owned_restaurant_id_${user.username}`);
             localStorage.removeItem('owned_restaurant_id');
             setOwnedId(null);
         } catch (err) { console.error(err); }
-    }, [ownedId, isOwner, user.username]);
+    }, [ownedId, isOwner, user.username, handleAuthFailure]);
 
     const fetchCatalog = useCallback(async () => {
         if (!prodApi || (isOwner && activeTab !== 'products')) return;
         try {
-            const res = await fetch(prodApi);
+            const token = localStorage.getItem('user_token');
+            const res = await fetch(prodApi, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
             if (res.ok) setProducts(await res.json());
+            if (res.status === 401) handleAuthFailure();
         } catch (err) { console.error(err); }
-    }, [prodApi, isOwner, activeTab]);
+    }, [prodApi, isOwner, activeTab, handleAuthFailure]);
 
     useEffect(() => { fetchRestaurant(); }, [fetchRestaurant]);
     useEffect(() => { fetchCatalog(); }, [fetchCatalog]);
 
     const handleCreateRestaurant = async (e) => {
         e.preventDefault();
-        const data = Object.fromEntries(new FormData(e.target));
-        const payload = { ...data, latitude: data.latitude ? parseFloat(data.latitude) : null, longitude: data.longitude ? parseFloat(data.longitude) : null };
+        const formData = new FormData(e.target);
 
         try {
+            const token = localStorage.getItem('user_token');
             const res = await fetch(`${API_BASE}/restaurants`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                headers: { 
+                    'Authorization': `Bearer ${token}` 
+                },
+                body: formData
             });
 
             if (res.status === 201) {
                 const loc = res.headers.get('Location') || res.headers.get('location');
                 let newId = loc ? loc.split('/').pop() : null;
 
-                if (!newId) { // CORS matching fallback logic
+                if (!newId) { 
                     const all = await (await fetch(`${API_BASE}/restaurants`)).json();
-                    newId = all.find(r => r.name === payload.name && r.category === payload.category)?.id;
+                    const name = formData.get('name');
+                    const category = formData.get('category');
+                    newId = all.find(r => r.name === name && r.category === category)?.id;
                 }
 
                 if (newId) {
@@ -77,24 +100,34 @@ function AdminDashboard() {
                     setOwnedId(newId);
                 }
                 showMsg('Restaurant created successfully!');
-                e.target.reset();
+                fetchRestaurant();
+            } else if (res.status === 401) {
+                handleAuthFailure();
             } else {
                 showMsg('Failed to create restaurant.', 'error');
             }
         } catch (err) { showMsg('Network error.', 'error'); }
     };
 
-    const handleUpdateRestaurant = async (editPayload) => {
+    const handleUpdateRestaurant = async (editFormData) => {
         try {
+            const token = localStorage.getItem('user_token');
             const res = await fetch(`${API_BASE}/restaurants/${ownedId}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(editPayload)
+                headers: { 
+                    // REMOVED 'Content-Type': 'application/json' because it's FormData now!
+                    'Authorization': `Bearer ${token}`
+                },
+                body: editFormData
             });
-            if (res.status === 204) {
+            if (res.status === 204 || res.ok) {
                 setIsEditingRest(false);
                 showMsg('Restaurant updated!');
                 fetchRestaurant();
+            } else if (res.status === 401) {
+                handleAuthFailure();
+            } else {
+                showMsg('Update failed.', 'error');
             }
         } catch (err) { showMsg('Update error.', 'error'); }
     };
@@ -102,13 +135,21 @@ function AdminDashboard() {
     const handleDeleteRestaurant = async () => {
         if (!window.confirm('Delete restaurant? All products will be removed.')) return;
         try {
-            const res = await fetch(`${API_BASE}/restaurants/${ownedId}`, { method: 'DELETE' });
+            const token = localStorage.getItem('user_token');
+            const res = await fetch(`${API_BASE}/restaurants/${ownedId}`, { 
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
             if (res.status === 204) {
                 if (user.username) localStorage.removeItem(`owned_restaurant_id_${user.username}`);
                 localStorage.removeItem('owned_restaurant_id');
                 setOwnedId(null); setRestaurant(null); setProducts([]);
                 setActiveTab('restaurant');
                 showMsg('Restaurant deleted.');
+            } else if (res.status === 401) {
+                handleAuthFailure();
             }
         } catch (err) { showMsg('Deletion failed.', 'error'); }
     };
@@ -131,7 +172,7 @@ function AdminDashboard() {
 
             {isOwner && !restaurant ? (
                 <main className="dashboard-main">
-                    <form className="product-form" onSubmit={handleCreateRestaurant}>
+                    <form className="product-form" onSubmit={handleCreateRestaurant} encType="multipart/form-data">
                         <h3>Add New Restaurant</h3>
                         <input name="name" required placeholder="Restaurant Name" />
                         <input name="description" required placeholder="Description" />
@@ -141,7 +182,12 @@ function AdminDashboard() {
                         </select>
                         <input name="latitude" type="number" step="any" placeholder="Latitude (Optional)" />
                         <input name="longitude" type="number" step="any" placeholder="Longitude (Optional)" />
-                        <input name="imageUrl" required placeholder="Image URL" />
+                        
+                        <div style={{ textAlign: 'left', width: '100%', margin: '10px 0' }}>
+                            <label style={{ display: 'block', marginBottom: '5px', fontSize: '0.9rem', color: '#555' }}>Restaurant Banner Image:</label>
+                            <input name="imageFile" type="file" accept="image/*" required />
+                        </div>
+
                         <button type="submit" className="btn-primary">Create Restaurant</button>
                     </form>
                 </main>

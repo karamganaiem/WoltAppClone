@@ -6,8 +6,10 @@ import './RestaurantPage.css';
 import { useNavigate } from 'react-router-dom'; // 1. Import this
 import { useCart } from '../context/CartContext';
 
+const BACKEND_URL = 'http://localhost:3000'; // Base backend URL to prefix local static images
+
 function RestaurantPage() {
-    const navigate = useNavigate(); // 2. Add this line inside the function
+    const navigate = useNavigate();
     const { id } = useParams();
     const [products, setProducts] = useState([]);
     const [restaurant, setRestaurant] = useState(null);
@@ -33,14 +35,20 @@ function RestaurantPage() {
         return <div style={{ padding: '2rem', color: 'white' }}>Loading menu...</div>;
     }
 
+    // --- MAP THE BANNER PATH SECURELY WITH BACKEND DOMAIN ORIGIN ---
+    const restaurantBannerUrl = restaurant.imageUrl
+        ? (restaurant.imageUrl.startsWith('http') ? restaurant.imageUrl : `${BACKEND_URL}/${restaurant.imageUrl}`)
+        : 'https://placehold.co/1200x400?text=No+Image';
+
     return (
         <div className="restaurant-page-container">
             {/* WIDE BANNER HEADER */}
             <div className="restaurant-banner-wrapper">
                 <img 
-                    src={restaurant.imageUrl || 'https://placehold.co/1200x400?text=No+Image'} 
+                    src={restaurantBannerUrl} 
                     alt={restaurant.name} 
                     className="restaurant-banner-image"
+                    onError={(e) => { e.target.src = 'https://placehold.co/1200x400?text=No+Image'; }}
                 />
                 <div className="restaurant-banner-content">
                     <h1 className="banner-title">{restaurant.name}</h1>

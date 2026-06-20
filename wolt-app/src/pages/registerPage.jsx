@@ -16,66 +16,69 @@ function Register() {
     const [latitude, setLatitude] = useState(''); 
     const [longitude, setLongitude] = useState('');
 
-    // Creates a new user account and redirects to login on success
-    const handleRegister = async () => {
-        // Run validation using the imported utility function
-        const validationErrors = validateRegisterForm({
-            username,
-            email,
-            phonenumber,
-            password,
-            confirmPassword
+// Replace your existing handleRegister function with this:
+const handleRegister = async () => {
+    // Run validation using the imported utility function
+    const validationErrors = validateRegisterForm({
+        username,
+        email,
+        phonenumber,
+        password,
+        confirmPassword
+    });
+
+    if (validationErrors.length > 0) {
+        setErrors(validationErrors);
+        return;
+    }
+    
+    setErrors([]); // Clear errors if valid
+
+    // --- USE FORMDATA INSTEAD OF JSON TO ALLOW BINARY FILE UPLOADS ---
+    const formData = new FormData();
+    formData.append('username', username);
+    formData.append('email', email);
+    formData.append('phonenumber', phonenumber);
+    formData.append('password', password);
+    formData.append('role', role);
+    formData.append('latitude', latitude ? parseFloat(latitude) : '');
+    formData.append('longitude', longitude ? parseFloat(longitude) : '');
+
+    // Append the actual physical binary file object matching backend field intercept name ('image')
+    if (profileImage) {
+        formData.append('image', profileImage); 
+    }
+
+    try {
+        // NOTE: DO NOT explicitly set a 'Content-Type' header here! 
+        // The browser automatically sets it to multipart/form-data with the correct boundary token.
+        const response = await fetch('http://localhost:3000/api/users', {
+            method: 'POST',
+            body: formData 
         });
 
-        if (validationErrors.length > 0) {
-            setErrors(validationErrors);
-            return;
-        }
-        
-        setErrors([]); // Clear errors if valid
+        const data = await response.json();
+        console.log("Registration Response:", data);
 
-        // Send registration request to the backend
-        try {
-            const response = await fetch('http://localhost:3000/api/users', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    username,
-                    password,
-                    email,
-                    phonenumber,
-                    profileImage: profileImage ? profileImage.name : null,
-                    role,
-                    latitude: latitude ? parseFloat(latitude) : null,
-                    longitude: longitude ? parseFloat(longitude) : null
-                })
-            });
-
-            const data = await response.json();
-            console.log("Registration Response:", data);
-
-            if (response.status === 201) {
-                console.log("Navigating to login...");
-                navigate('/login');
-            } else if (response.status === 400 || data.error) {
-                if (Array.isArray(data.error)) {
-                    setErrors(data.error);
-                } else if (typeof data.error === 'string') {
-                    setErrors([data.error]);
-                } else {
-                    setErrors(["Registration failed. Username or contact info may already be in use."]);
-                }
+        if (response.status === 201) {
+            console.log("Navigating to login...");
+            navigate('/login');
+        } else if (response.status === 400 || data.error) {
+            if (Array.isArray(data.error)) {
+                setErrors(data.error);
+            } else if (typeof data.error === 'string') {
+                setErrors([data.error]);
             } else {
-                setErrors(["An unexpected server error occurred."]);
+                setErrors(["Registration failed. Username or contact info may already be in use."]);
             }
-        } catch (err) {
-            console.error("Network error during registration:", err);
-            setErrors(["Failed to connect to server. Please try again later."]);
+        } else {
+            setErrors(["An unexpected server error occurred."]);
         }
-    };
-
+    } catch (err) {
+        console.error("Network error during registration:", err);
+        setErrors(["Failed to connect to server. Please try again later."]);
+    }
+};
     return (
         <div className="register-page">
             <div className="register-card">
