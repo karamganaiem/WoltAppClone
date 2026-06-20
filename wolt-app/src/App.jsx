@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 
 import Navbar from './components/NavBar';
 import ProtectedRoute from './components/ProtectedRoute';
-
+import SearchResults from './pages/SearchResults';
 import Home from './pages/homePage';
 import Login from './pages/loginPage';
 import Register from './pages/registerPage';
@@ -79,6 +79,8 @@ function App() {
                                 </ProtectedRoute>
                             }
                         />
+
+                        <Route path="/search" element={<SearchResults />} />
 
                         <Route
                             path="/restaurant/:id"

@@ -3,6 +3,12 @@ const router = express.Router();
 
 const productsController = require('../controllers/products');
 
+// Get ALL products (Required for search functionality)
+router.get(
+    '/products',
+    productsController.getAllProducts
+);
+
 // Get all products of a restaurant
 router.get(
     '/restaurants/:id/products',

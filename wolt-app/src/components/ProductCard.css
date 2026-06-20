@@ -1,4 +1,4 @@
-/* src/components/ProductCard.css */
+/* --- GLOBAL PRODUCT CARD STYLES --- */
 
 .product-card {
     background-color: var(--bg-surface, #1e1e1e);
@@ -6,8 +6,8 @@
     border: 1px solid var(--border-color, #333);
     display: flex;
     flex-direction: column;
-    height: 100%; /* Ensures uniform card height in slider */
-    overflow: hidden; /* Clips the top corners of the square image */
+    height: 100%; 
+    overflow: hidden; 
     transition: transform 0.2s ease;
 }
 
@@ -24,9 +24,9 @@
 
 .product-image {
     width: 100%;
-    aspect-ratio: 1 / 1; /* CRITICAL: Forces a perfect square */
+    aspect-ratio: 1 / 1; 
     object-fit: cover;
-    background-color: #2a2a2a; /* Fills empty space before image loads */
+    background-color: #2a2a2a; 
     display: block;
 }
 
@@ -40,7 +40,13 @@
 .product-info h4 {
     margin: 0 0 0.25rem 0;
     font-size: 1.15rem;
+    line-height: 1.3;
     color: var(--text-primary, #ffffff);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.8rem; 
 }
 
 .category-tag {
@@ -52,12 +58,28 @@
     margin: 0 0 0.5rem 0;
 }
 
+.restaurant-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    color: #009de0;
+    background-color: rgba(0, 157, 224, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.restaurant-badge:hover {
+    background-color: rgba(0, 157, 224, 0.2);
+    text-decoration: underline;
+}
+
 .description {
     font-size: 0.85rem;
     color: var(--text-secondary, #a0a0a0);
     margin: 0 0 1rem 0;
-    
-    /* Truncates text after 2 lines so long descriptions don't break card heights */
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -68,13 +90,13 @@
     font-weight: 700;
     font-size: 1.1rem;
     color: var(--text-primary, #ffffff);
-    margin: auto 0 0 0; /* Pushes the price to the bottom of the info block */
+    margin: auto 0 0 0; 
 }
 
 .add-to-cart-btn {
     width: calc(100% - 2rem);
     margin: 0 1rem 1rem 1rem;
-    background: rgba(0, 157, 224, 0.1); /* Transparent Wolt Blue */
+    background: rgba(0, 157, 224, 0.1); 
     color: #009de0;
     border: none;
     border-radius: 8px;
@@ -85,6 +107,120 @@
 }
 
 .add-to-cart-btn:hover {
-    background: #009de0; /* Solid Wolt Blue on hover */
+    background: #009de0; 
     color: white;
+}
+
+/* --- GLOBAL PRODUCT MODAL STYLES (SIDE-BY-SIDE LAYOUT) --- */
+
+.product-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.product-modal-content {
+    background-color: #0f1115;
+    width: 70vw;
+    height: 70vh;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: row; 
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.product-modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(0, 0, 0, 0.4);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.2s;
+    z-index: 10;
+}
+
+.product-modal-close:hover {
+    background: rgba(0, 0, 0, 0.9);
+}
+
+.product-modal-image {
+    width: 50%;
+    height: 100%;
+    object-fit: cover;
+    display: block; /* CRITICAL FIX: Eliminates the dark descender gap at the bottom of the image */
+}
+
+.product-modal-info {
+    width: 50%;
+    padding: 2.5rem; 
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow-y: hidden; /* CRITICAL FIX: Absolutely forces the scrollbar off */
+}
+
+.product-modal-info h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.8rem; 
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.product-modal-info .category-tag {
+    color: #009de0;
+    font-size: 0.85rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 1rem; 
+}
+
+.product-modal-info .description {
+    font-size: 1rem; 
+    color: #b0b0b0;
+    line-height: 1.5;
+    margin: 0;
+    /* Flex-grow removed to prevent layout stretching */
+}
+
+.product-modal-info .price {
+    font-size: 1.5rem; 
+    font-weight: bold;
+    color: white;
+    margin: auto 0 1rem 0; /* CRITICAL FIX: Pushes price and button to the absolute bottom naturally */
+}
+
+.modal-cart-btn {
+    width: calc(100% - 2rem);
+    padding: 1rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+    background: #009de0;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0; /* Prevents the button from being compressed */
+}
+
+.modal-cart-btn:hover {
+    background: #007eb5;
 }

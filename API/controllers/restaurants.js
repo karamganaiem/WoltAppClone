@@ -12,6 +12,8 @@ const ALLOWED_CATEGORIES = ["Burgers", "Sushi", "Pizza", "Asian", "Mexican", "De
 const getAllRestaurants = (req, res) => {
     const authHeader = req.headers.authorization;
     const categoryQuery = req.query.category; // EXTRACT QUERY PARAMETER
+    const userLat = req.query.userLat; // EXTRACT FRONTEND COORDINATES
+    const userLon = req.query.userLon; 
 
     // Helper function to apply category filter before returning
     const applyFilterAndRespond = (restaurantList) => {
@@ -22,42 +24,44 @@ const getAllRestaurants = (req, res) => {
         return res.status(200).json(restaurantList);
     };
 
-    if (!authHeader) {
-        return applyFilterAndRespond(Restaurant.getAll());
+    let restaurants = [...Restaurant.getAll()];
+    let targetLat = null;
+    let targetLon = null;
+
+    // Determine location source: Frontend Geolocation takes priority over Database
+    if (userLat && userLon) {
+        targetLat = parseFloat(userLat);
+        targetLon = parseFloat(userLon);
+    } else if (authHeader) {
+        const token = authHeader.replace('Bearer ', '');
+        const payload = decodeToken(token);
+        if (payload) {
+            const user = User.findById(payload.id);
+            if (user && user.latitude !== null && user.longitude !== null) {
+                targetLat = user.latitude;
+                targetLon = user.longitude;
+            }
+        }
     }
 
-    const token = authHeader.replace('Bearer ', '');
-    const payload = decodeToken(token);
+    // Process array if valid coordinates exist
+    if (targetLat !== null && targetLon !== null) {
+        restaurants = restaurants.map(rest => {
+            if (rest.latitude !== null && rest.longitude !== null) {
+                const distance = calculateDistance(targetLat, targetLon, rest.latitude, rest.longitude);
+                // Append distance directly to object payload
+                return { ...rest, distance: distance };
+            }
+            return rest;
+        });
 
-    if (!payload) {
-        return applyFilterAndRespond(Restaurant.getAll());
+        // Execute primary sort operation on backend
+        restaurants.sort((a, b) => {
+            if (a.distance === undefined) return 1;
+            if (b.distance === undefined) return -1;
+            return a.distance - b.distance;
+        });
     }
-
-    const user = User.findById(payload.id);
-
-    if (!user || user.latitude === null || user.longitude === null) {
-        return applyFilterAndRespond(Restaurant.getAll());
-    }
-
-    const restaurants = [...Restaurant.getAll()];
-
-    restaurants.sort((a, b) => {
-        const distanceA = calculateDistance(
-            user.latitude,
-            user.longitude,
-            a.latitude,
-            a.longitude
-        );
-
-        const distanceB = calculateDistance(
-            user.latitude,
-            user.longitude,
-            b.latitude,
-            b.longitude
-        );
-
-        return distanceA - distanceB;
-    });
 
     applyFilterAndRespond(restaurants);
 };
