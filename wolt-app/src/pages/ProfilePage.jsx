@@ -49,7 +49,7 @@ function ProfilePage() {
         const ordersResponse = await fetch('http://localhost:3000/api/orders', {
           method: 'GET',
           headers: {
-            'Authorization': `Bearer ${token}`,
+            'user-id': parsedSession.id,
             'Content-Type': 'application/json',
           },
         });
