@@ -40,67 +40,50 @@ To handle complex system operations, the Node.js server communicates directly wi
 
 * **REST Standards**: Strictly communicates via **JSON payloads** (no HTML) and maps responses to exact HTTP status codes (e.g., `200`, `201`, `204`, `400`, `404`).
 
-## 1. Clone the Repository
+## Clone the Repository
 
-Clone the project from GitHub:
+Before running the application, clone the project repository from GitHub:
 
 ```bash
-git clone <https://github.com/mariam589/WoltApp.git>
+git clone https://github.com/mariam589/WoltApp.git
 ```
+
+Navigate to the project directory:
+
+```bash
+cd WoltApp
+```
+
+Switch to the Exercise 4 branch:
+
+```bash
+git checkout Exercise4
+```
+
+Make sure Docker Desktop is installed and running before continuing to the next steps.
+
+---
 
 ## Docker Compose Workflows
 
-### 1. Build and Launch the Dual-Server Environment
-This single command starts both the C++ Recommendation Server and the Python TCP client using Docker Compose on an internal virtual network.
+### Build and Launch the Full Application
+
+The entire application environment is launched using Docker Compose. This command builds and starts all required services for the project, including the backend services and the web application environment.
+
+From the project root directory, run:
 
 ```bash
-docker-compose up --build -d
+docker compose up --build
 ```
 
-2. Verify the Microservice Connection
-Check the web server logs to ensure the Node.js app successfully established its TCP bridge to the C++ backend:
+After the build process finishes successfully, open the browser and navigate to:
 
-Bash
-docker-compose logs web_server
-Expected Output:
-You should see explicit confirmation that both servers are communicating:
+```text
+http://localhost:5173
+```
 
-[WEB SERVER] Successfully listening on port 3000
-[TCP BRIDGE] Connected to C++ Recommendation Server at cpp_server:12345
+At this point, the WoltApp application should be available and ready to use.
 
-Port Configuration
-Because this application uses a microservice architecture, it utilizes two distinct ports to separate web traffic from internal backend processing:
-
-Port 3000 (HTTP Web Server): This is the public-facing Node.js Express server. All frontend interactions and curl HTTP commands should be directed to this port (e.g., http://localhost:3000/api/...).
-
-Port 12345 (TCP Bridge): This is the private internal port for the C++ Recommendation Engine. The Express server uses this strictly as a backstage pass to send raw background commands. You do not need to send commands directly to this port.
-
-Important: The web server binds to 0.0.0.0 on port 3000 to ensure Docker properly routes external traffic into the container.
-
-How to Change the Ports
-If you need to run the application on different ports, you can modify them entirely through the docker-compose.yml file.
-
-Changing the Web Server Port (Default: 3000)
-To change the public port you use for curl commands (e.g., changing it to 8080), update the port mapping for the web_server service:
-
-YAML
-# Inside docker-compose.yml under web_server:
-ports:
-  - "8080:3000" # Maps local port 8080 to container port 3000
-Changing the Internal TCP Bridge Port (Default: 12345)
-If you need to change the internal C++ communication port, update the environment variables so Node.js knows where to find the new C++ port:
-
-YAML
-# Inside docker-compose.yml
-services:
-  cpp_server:
-    ports:
-      - "9000:9000" # Change C++ container port to 9000
-      
-  web_server:
-    environment:
-      - CPP_SERVER_PORT=9000 # Tell Node.js to connect to 9000
-Important: After making any changes to the ports or docker-compose.yml file, you must rebuild the containers using docker-compose up --build -d.
 
 
 ## Running Examples
