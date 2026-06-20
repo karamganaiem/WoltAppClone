@@ -4,45 +4,46 @@ import './NavBar.css';
 
 function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
   const navigate = useNavigate();
-  const location = useLocation(); 
+  const location = useLocation();
   const [showDropdown, setShowDropdown] = useState(false);
   const [currentLocation, setCurrentLocation] = useState('Select Location Address...');
 
-useEffect(() => {
-  const savedLocation = localStorage.getItem('user_geolocation');
-  
-  if (savedLocation) {
-    setCurrentLocation(savedLocation);
-    return; 
-  } 
+  useEffect(() => {
+    const savedLocation = localStorage.getItem('user_geolocation');
 
-  let currentUserData = user;
-  if (!currentUserData) {
-    try {
-      const storedSession = localStorage.getItem('user_session');
-      if (storedSession) {
-        currentUserData = JSON.parse(storedSession);
-      }
-    } catch (e) {
-      console.error("Error parsing stored user session:", e);
+    if (savedLocation) {
+      setCurrentLocation(savedLocation);
+      return;
     }
-  }
 
-  if (currentUserData && (currentUserData.latitude || currentUserData.longitude)) {
-    setCurrentLocation(`Lat: ${currentUserData.latitude || 'N/A'}, Lon: ${currentUserData.longitude || 'N/A'}`);
-  } 
-  // 4. Default Fallback
-  else {
-    setCurrentLocation('Select Location Address...');
-  }
-}, [user, location.pathname]);
+    let currentUserData = user;
+    if (!currentUserData) {
+      try {
+        const storedSession = localStorage.getItem('user_session');
+        if (storedSession) {
+          currentUserData = JSON.parse(storedSession);
+        }
+      } catch (e) {
+        console.error("Error parsing stored user session:", e);
+      }
+    }
+
+    if (currentUserData && (currentUserData.latitude || currentUserData.longitude)) {
+      setCurrentLocation(`Lat: ${currentUserData.latitude || 'N/A'}, Lon: ${currentUserData.longitude || 'N/A'}`);
+    }
+    // 4. Default Fallback
+    else {
+      setCurrentLocation('Select Location Address...');
+    }
+  }, [user, location.pathname]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user_session');
-    localStorage.removeItem('user_geolocation'); 
+    localStorage.removeItem('user_geolocation');
+    localStorage.removeItem('owned_restaurant_id');
     setUser(null);
-    if (setIsAuthenticated) setIsAuthenticated(false); 
+    if (setIsAuthenticated) setIsAuthenticated(false);
     navigate('/');
   };
 
@@ -54,7 +55,7 @@ useEffect(() => {
   const userImage = user?.profileImage;
 
   const handleLogoClick = (e) => {
-    e.preventDefault(); 
+    e.preventDefault();
     if (location.pathname === '/home') {
       navigate('/', { state: { fromLogoClick: true } });
     } else {
@@ -65,7 +66,7 @@ useEffect(() => {
   return (
     <header className="wolt-navbar">
       <div className="navbar-container">
-        
+
         {/* LEFT SIDE: Brand Logo & Dynamic Location */}
         <div className="navbar-left">
           <Link to="#" onClick={handleLogoClick} className="wolt-logo">
@@ -98,16 +99,16 @@ useEffect(() => {
               </div>
 
               <div className="user-profile-dropdown-wrapper">
-                <button 
-                  className="avatar-toggle-pill" 
+                <button
+                  className="avatar-toggle-pill"
                   onClick={() => setShowDropdown(!showDropdown)}
                   aria-expanded={showDropdown}
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   {userImage ? (
-                    <img 
-                      src={userImage} 
-                      alt={user.username} 
+                    <img
+                      src={userImage}
+                      alt={user.username}
                       className="user-avatar-image"
                       style={{
                         width: '28px',
@@ -127,22 +128,22 @@ useEffect(() => {
 
                 {showDropdown && (
                   <div className="dropdown-menu-box">
-                    <div className="dropdown-header-info" 
-                    onClick={() => { navigate('/profile'); setShowDropdown(false); }}
-                    style={{ cursor: 'pointer' }}>
+                    <div className="dropdown-header-info"
+                      onClick={() => { navigate('/profile'); setShowDropdown(false); }}
+                      style={{ cursor: 'pointer' }}>
                       <strong>{user.username || 'User'}</strong>
                       <span className="user-role-badge">
                         {user.role === 'admin' || user.role === 'restaurantadmin' || user.ownedRestaurantId ? 'Restaurant Admin' : 'Regular User'}
                       </span>
                     </div>
                     <hr className="dropdown-divider" />
-  
+
                     {user.isAdmin && (
                       <button onClick={() => { navigate('/admin'); setShowDropdown(false); }} className="dropdown-item">
                         <i className="bi bi-gear dropdown-item-icon"></i> Management Workspace
                       </button>
                     )}
-  
+
                     <button onClick={() => { navigate('/home'); setShowDropdown(false); }} className="dropdown-item">
                       <i className="bi bi-house dropdown-item-icon"></i> Home Feed
                     </button>
@@ -159,7 +160,7 @@ useEffect(() => {
               <button onClick={() => navigate('/register')} className="btn-register">Sign up</button>
             </div>
           )}
-          
+
           <button onClick={toggleTheme} className="theme-toggle-btn" aria-label="Toggle Theme" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
             {theme === 'light' ? (
               <i className="bi bi-moon-stars-fill theme-icon"></i>
