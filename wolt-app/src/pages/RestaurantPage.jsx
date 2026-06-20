@@ -4,13 +4,14 @@ import Slider from './slider';
 import ProductCard from '../components/ProductCard';
 import './RestaurantPage.css';
 import { useNavigate } from 'react-router-dom'; // 1. Import this
+import { useCart } from '../context/CartContext';
 
 function RestaurantPage() {
     const navigate = useNavigate(); // 2. Add this line inside the function
     const { id } = useParams();
     const [products, setProducts] = useState([]);
     const [restaurant, setRestaurant] = useState(null);
-    const [cart, setCart] = useState([]);
+    const { addToCart, totalItems } = useCart();
 
     useEffect(() => {
         fetch(`http://localhost:3000/api/restaurants/${id}`)
@@ -24,8 +25,8 @@ function RestaurantPage() {
             .catch(err => console.error("Products fetch error:", err));
     }, [id]);
 
-    const handleAddToCart = (product) => {
-        setCart(prevCart => [...prevCart, product]);
+        const handleAddToCart = (product) => {
+        addToCart(product);
     };
 
     if (!restaurant) {
@@ -52,7 +53,7 @@ function RestaurantPage() {
             <div className="restaurant-menu-section">
                 <div className="menu-header">
                     <h2>Popular Items</h2>
-                    <span className="cart-counter">Cart items: {cart.length}</span>
+                    <span className="cart-counter">Cart items: {totalItems}</span>
                 </div>
 
                 {products.length > 0 ? (
