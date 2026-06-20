@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { CartProvider } from './context/CartContext';
 
 import Navbar from './components/NavBar';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -15,6 +16,7 @@ import CategoryPageRestaurants from './pages/CategoryPageRestaurants';
 import CategoryPageProducts from './pages/CategoryPageProducts';
 
 import './App.css';
+
 
 // 1. Core Component to evaluate root navigation vs intentional navbar logo clicks
 function RootRoute({ isAuthenticated, user }) {
@@ -63,6 +65,7 @@ function App() {
     };
 
     return (
+        <CartProvider>
         <Router>
             <div className="app-layout">
                 <Navbar 
@@ -124,6 +127,7 @@ function App() {
                 </main>
             </div>
         </Router>
+        </CartProvider>
     );
 }
 

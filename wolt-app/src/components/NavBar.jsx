@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import CartSidebar from './CartSidebar';
 import './NavBar.css';
 
 function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
@@ -8,6 +10,8 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
   const [showDropdown, setShowDropdown] = useState(false);
   const [currentLocation, setCurrentLocation] = useState('Select Location Address...');
   const [searchTerm, setSearchTerm] = useState(''); // New state for search input
+  const { totalItems, clearCart } = useCart();
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
     const savedLocation = localStorage.getItem('user_geolocation');
@@ -43,6 +47,7 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
     localStorage.removeItem('user_session');
     localStorage.removeItem('user_geolocation');
     localStorage.removeItem('owned_restaurant_id');
+    clearCart();
     setUser(null);
     if (setIsAuthenticated) setIsAuthenticated(false);
     navigate('/');
@@ -76,6 +81,7 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
   };
 
   return (
+    <>
     <header className="wolt-navbar">
       <div className="navbar-container">
 
@@ -113,8 +119,16 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
         <div className="navbar-right">
           {user ? (
             <div className="authenticated-actions">
-              <div className="cart-badge-wrapper">
-                <i className="bi bi-bag cart-icon"></i>
+              <div
+                className="cart-badge-wrapper"
+                onClick={() => setIsCartOpen(true)}
+              >
+                  <i className="bi bi-bag cart-icon"></i>
+                  {totalItems > 0 && (
+                  <span className="cart-count-badge">
+                  {totalItems}
+                  </span>
+                )}
               </div>
 
               <div className="user-profile-dropdown-wrapper">
@@ -191,6 +205,11 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
 
       </div>
     </header>
+    <CartSidebar
+    isOpen={isCartOpen}
+    onClose={() => setIsCartOpen(false)}
+/>
+</>
   );
 }
 
