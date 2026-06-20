@@ -1,44 +1,31 @@
-##  About the Application
+##  About the Application KEMOLT 
 
-This project implements the core backend for a food delivery application (Wolt-style). The web server is built with **Node.js** and **Express** using a strict **MVC (Model-View-Controller)** architecture , keeping the system modular, decoupled, and easily extendable. All data is managed **in-memory**.
+## System Architecture & Integration
 
-###  Directory Structure
+This full-stack application connects a dynamic client interface to a high-performance backend processing ecosystem:
 
-```text
-├── API/
-│   ├── controllers/      # Handles business logic & HTTP requests
-│   ├── models/           # Manages in-memory data structures
-│   ├── routes/           # Maps endpoints to HTTP methods
-│   ├── utils/            # Shared utilities (Networking & translation)
-│   └── app.js            # Main Express application entry point
-└── src/                  # C++ core server from Exercise 2
+* **Frontend Engine (`wolt-app/`):** An application built entirely with **React**. It manages the visual layout layers, client-side route guards, custom hooks, and dynamic style states. It communicates asynchronously with the API gateway using standard browser `fetch` operations.
+* **Backend REST Gateway (`API/`):** The **Node.js/Express** web server from Exercise 3. Built using a strict MVC (Model-View-Controller) architecture, it acts as our central REST API gateway. It exposes secure endpoints, manages individual route access using JSON Web Token (JWT) inspection, and handles data payload validations.
 
-```
+---
 
-###  C++ Backend Integration & ID Mapping
+## Technical Features Implemented
 
-To handle complex system operations, the Node.js server communicates directly with the C++ server using a low-level network layer:
+### 1. High-Fidelity UI & Theme Customization
+* **Wolt-Inspired Design:** Screen layouts, interface workflows, and user discovery menus are styled to closely replicate the actual Wolt delivery app experience.
+* **Dynamic Theme Context Matrix:** Integrated a dark/light mode toggle switch directly into the primary navigation bar header. It updates global application style tokens natively without triggering a page reload or state reset.
 
-* **`tcpClient.js`**: Operates as a persistent TCP client socket that connects directly to the C++ core server to exchange data.
+### 2. Live Data Operations (Zero Hard-Coding)
+* **Dynamic Content Syncing:** Restaurant feeds, categorization grids, full context search bars, and individual menus pull fresh server records asynchronously. 
+* **Bi-Directional Persistence:** Administrative updates and user mutations (like adding a new restaurant card or checking out a shopping cart order) are processed directly through the backend server layers rather than merely simulated on the screen.
 
+### 3. JWT Authentication Lifecycle
+* **Session Issuance:** Registering a profile (`POST /api/users`) or authenticating a user identity session (`POST /api/tokens`) dynamically returns a temporary JSON Web Token (JWT).
+* **Token Injection:** The client caches this token locally and securely embeds it as a Bearer string inside the HTTP `Authorization` headers for all authenticated network resource requests.
 
-* **`idMapping.js`**: Resolves an architectural mismatch between the layers. The Node.js API layer uses modern **UUID strings** to manage entities, while the C++ backend utilizes localized sequence string identifiers. This utility provides a transparent, bi-directional translation map between both ID formats during live data exchanges.
-
-###  Implemented API Features
-
-* **User & Token Management**: Handles secure user registration, profile retrieval, and credential verification (`/api/users`, `/api/tokens`).
+---
 
 
-* **Restaurant & Menu CRUD**: Full support for creating, reading, updating, and deleting restaurants and their corresponding dish products.
-
-
-* **Order Processing**: Allows authenticated users to create and fetch their order history (`/api/orders`).
-
-
-* **Global Search Engine**: Filters and matches queries against both restaurant names and product descriptions simultaneously (`/api/search/:query`).
-
-
-* **REST Standards**: Strictly communicates via **JSON payloads** (no HTML) and maps responses to exact HTTP status codes (e.g., `200`, `201`, `204`, `400`, `404`).
 
 ## Clone the Repository
 
