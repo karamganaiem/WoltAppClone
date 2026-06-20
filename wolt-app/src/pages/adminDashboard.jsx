@@ -1,142 +1,158 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import RestaurantDetailsCard from '../components/RestaurantDetailsCard';
+import ProductManagementSection from '../components/ProductManagementSection';
 import './AdminDashboard.css';
 
+const ALLOWED_CATEGORIES = ["Burgers", "Sushi", "Pizza", "Asian", "Mexican", "Desserts", "Healthy", "Vegan", "Italian", "Street Food", "Breakfast", "Indian"];
+const API_BASE = 'http://localhost:3000/api';
+
 function AdminDashboard() {
+    const [user] = useState(() => JSON.parse(localStorage.getItem('user_session')) || {});
+    const isOwner = user.role === 'restaurantOwner';
+    const [activeTab, setActiveTab] = useState('restaurant');
+    const [restaurant, setRestaurant] = useState(null);
     const [products, setProducts] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-    
-    // Creation State
-    const [name, setName] = useState('');
-    const [description, setDescription] = useState('');
-    const [price, setPrice] = useState('');
-    const [imageUrl, setImageUrl] = useState('');
+    const [isEditingRest, setIsEditingRest] = useState(false);
+    const [message, setMessage] = useState(null);
 
-    // Update State
-    const [editingId, setEditingId] = useState(null);
-    const [editData, setEditData] = useState({ name: '', description: '', price: '', imageUrl: '' });
+    const [ownedId, setOwnedId] = useState(() => {
+        return user.username ? (localStorage.getItem(`owned_restaurant_id_${user.username}`) || localStorage.getItem('owned_restaurant_id')) : localStorage.getItem('owned_restaurant_id');
+    });
 
-    const TARGET_RESTAURANT_ID = "5cc95f67-5e15-4168-9e57-e5b3e0c55010";
-    const API_BASE = `http://localhost:3000/api/restaurants/${TARGET_RESTAURANT_ID}/products`;
+    const targetId = isOwner ? ownedId : "5cc95f67-5e15-4168-9e57-e5b3e0c55010";
+    const prodApi = targetId ? `${API_BASE}/restaurants/${targetId}/products` : null;
+
+    const showMsg = (text, type = 'success') => {
+        setMessage({ text, type });
+        setTimeout(() => setMessage(null), 3500);
+    };
+
+    const fetchRestaurant = useCallback(async () => {
+        if (!isOwner || !ownedId) return setRestaurant(null);
+        try {
+            const res = await fetch(`${API_BASE}/restaurants/${ownedId}`);
+            if (res.ok) return setRestaurant(await res.json());
+            
+            if (user.username) localStorage.removeItem(`owned_restaurant_id_${user.username}`);
+            localStorage.removeItem('owned_restaurant_id');
+            setOwnedId(null);
+        } catch (err) { console.error(err); }
+    }, [ownedId, isOwner, user.username]);
 
     const fetchCatalog = useCallback(async () => {
+        if (!prodApi || (isOwner && activeTab !== 'products')) return;
         try {
-            const res = await fetch(API_BASE);
-            if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
-            const data = await res.json();
-            setProducts(data);
-        } catch (error) {
-            console.error("Catalog Fetch Error:", error);
-        } finally {
-            setIsLoading(false);
-        }
-    }, [API_BASE]);
+            const res = await fetch(prodApi);
+            if (res.ok) setProducts(await res.json());
+        } catch (err) { console.error(err); }
+    }, [prodApi, isOwner, activeTab]);
 
+    useEffect(() => { fetchRestaurant(); }, [fetchRestaurant]);
     useEffect(() => { fetchCatalog(); }, [fetchCatalog]);
 
-    const handleCreate = async (e) => {
+    const handleCreateRestaurant = async (e) => {
         e.preventDefault();
-        const payload = { name, description, price: parseFloat(price), imageUrl };
-        
+        const data = Object.fromEntries(new FormData(e.target));
+        const payload = { ...data, latitude: data.latitude ? parseFloat(data.latitude) : null, longitude: data.longitude ? parseFloat(data.longitude) : null };
+
         try {
-            const res = await fetch(API_BASE, {
+            const res = await fetch(`${API_BASE}/restaurants`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            if (res.ok) {
-                setName(''); setDescription(''); setPrice(''); setImageUrl('');
-                fetchCatalog();
+
+            if (res.status === 201) {
+                const loc = res.headers.get('Location') || res.headers.get('location');
+                let newId = loc ? loc.split('/').pop() : null;
+
+                if (!newId) { // CORS matching fallback logic
+                    const all = await (await fetch(`${API_BASE}/restaurants`)).json();
+                    newId = all.find(r => r.name === payload.name && r.category === payload.category)?.id;
+                }
+
+                if (newId) {
+                    if (user.username) localStorage.setItem(`owned_restaurant_id_${user.username}`, newId);
+                    localStorage.setItem('owned_restaurant_id', newId);
+                    setOwnedId(newId);
+                }
+                showMsg('Restaurant created successfully!');
+                e.target.reset();
+            } else {
+                showMsg('Failed to create restaurant.', 'error');
             }
-        } catch (err) { console.error("Create failed", err); }
+        } catch (err) { showMsg('Network error.', 'error'); }
     };
 
-    const handleDelete = async (pid) => {
+    const handleUpdateRestaurant = async (editPayload) => {
         try {
-            await fetch(`${API_BASE}/${pid}`, { method: 'DELETE' });
-            fetchCatalog();
-        } catch (err) { console.error("Delete failed", err); }
-    };
-
-    const handleUpdate = async (pid) => {
-        const payload = { ...editData, price: parseFloat(editData.price) };
-        try {
-            await fetch(`${API_BASE}/${pid}`, {
+            const res = await fetch(`${API_BASE}/restaurants/${ownedId}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(editPayload)
             });
-            setEditingId(null);
-            fetchCatalog();
-        } catch (err) { console.error("Update failed", err); }
+            if (res.status === 204) {
+                setIsEditingRest(false);
+                showMsg('Restaurant updated!');
+                fetchRestaurant();
+            }
+        } catch (err) { showMsg('Update error.', 'error'); }
     };
 
-    if (isLoading) return <div className="dashboard-container">Loading...</div>;
+    const handleDeleteRestaurant = async () => {
+        if (!window.confirm('Delete restaurant? All products will be removed.')) return;
+        try {
+            const res = await fetch(`${API_BASE}/restaurants/${ownedId}`, { method: 'DELETE' });
+            if (res.status === 204) {
+                if (user.username) localStorage.removeItem(`owned_restaurant_id_${user.username}`);
+                localStorage.removeItem('owned_restaurant_id');
+                setOwnedId(null); setRestaurant(null); setProducts([]);
+                setActiveTab('restaurant');
+                showMsg('Restaurant deleted.');
+            }
+        } catch (err) { showMsg('Deletion failed.', 'error'); }
+    };
 
     return (
         <div className="dashboard-container">
             <header className="dashboard-header">
                 <h2>Admin Dashboard</h2>
-                <p>Restaurant ID: {TARGET_RESTAURANT_ID}</p>
+                <p>{isOwner ? `Welcome, ${user.username || 'Owner'}` : `Restaurant ID: ${targetId}`}</p>
             </header>
 
-            <main className="dashboard-main">
-                <section className="form-section">
-                    <h3>Add New Product</h3>
-                    <form className="product-form" onSubmit={handleCreate}>
-                        <div className="form-group">
-                            <label>Product Name</label>
-                            <input value={name} onChange={e => setName(e.target.value)} required />
-                        </div>
-                        <div className="form-group">
-                            <label>Description</label>
-                            <input value={description} onChange={e => setDescription(e.target.value)} required />
-                        </div>
-                        <div className="form-group">
-                            <label>Price (ILS)</label>
-                            <input type="number" value={price} onChange={e => setPrice(e.target.value)} required />
-                        </div>
-                        <div className="form-group">
-                            <label>Image URL</label>
-                            <input value={imageUrl} onChange={e => setImageUrl(e.target.value)} required />
-                        </div>
-                        <button type="submit" className="btn-primary">Add Product</button>
-                    </form>
-                </section>
+            {message && <div className={`mgmt-message ${message.type}`}>{message.text}</div>}
 
-                <section className="catalog-section">
-                    <h3>Current Catalog</h3>
-                    <div className="product-grid">
-                        {products.map(p => (
-                            <div key={p.id} className="product-card">
-                                {editingId === p.id ? (
-                                    <div className="product-info product-form">
-                                        <input value={editData.name} onChange={e => setEditData({...editData, name: e.target.value})} />
-                                        <input value={editData.description} onChange={e => setEditData({...editData, description: e.target.value})} />
-                                        <input type="number" value={editData.price} onChange={e => setEditData({...editData, price: e.target.value})} />
-                                        <div className="card-actions">
-                                            <button onClick={() => setEditingId(null)} className="btn-secondary">Cancel</button>
-                                            <button onClick={() => handleUpdate(p.id)} className="btn-primary">Save</button>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <img src={p.imageUrl} className="product-image" onError={(e) => e.target.src='https://placehold.co/150x150?text=No+Image'} />
-                                        <div className="product-info">
-                                            <h4>{p.name}</h4>
-                                            <p className="description">{p.description}</p>
-                                            <p className="price">${p.price}</p>
-                                        </div>
-                                        <div className="card-actions">
-                                            <button onClick={() => { setEditingId(p.id); setEditData(p); }} className="btn-secondary">Edit</button>
-                                            <button onClick={() => handleDelete(p.id)} className="btn-danger">Remove</button>
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            </main>
+            {isOwner && restaurant && (
+                <div className="mgmt-tabs">
+                    <button className={`mgmt-tab ${activeTab === 'restaurant' ? 'active' : ''}`} onClick={() => setActiveTab('restaurant')}>My Restaurant</button>
+                    <button className={`mgmt-tab ${activeTab === 'products' ? 'active' : ''}`} onClick={() => setActiveTab('products')}>Products</button>
+                </div>
+            )}
+
+            {isOwner && !restaurant ? (
+                <main className="dashboard-main">
+                    <form className="product-form" onSubmit={handleCreateRestaurant}>
+                        <h3>Add New Restaurant</h3>
+                        <input name="name" required placeholder="Restaurant Name" />
+                        <input name="description" required placeholder="Description" />
+                        <select name="category" required>
+                            <option value="">Select Category...</option>
+                            {ALLOWED_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                        <input name="latitude" type="number" step="any" placeholder="Latitude (Optional)" />
+                        <input name="longitude" type="number" step="any" placeholder="Longitude (Optional)" />
+                        <input name="imageUrl" required placeholder="Image URL" />
+                        <button type="submit" className="btn-primary">Create Restaurant</button>
+                    </form>
+                </main>
+            ) : activeTab === 'restaurant' && isOwner ? (
+                <RestaurantDetailsCard 
+                    restaurant={restaurant} isEditing={isEditingRest} setIsEditing={setIsEditingRest}
+                    onUpdate={handleUpdateRestaurant} onDelete={handleDeleteRestaurant} categories={ALLOWED_CATEGORIES}
+                />
+            ) : (
+                <ProductManagementSection prodApi={prodApi} products={products} refreshCatalog={fetchCatalog} showMsg={showMsg} />
+            )}
         </div>
     );
 }

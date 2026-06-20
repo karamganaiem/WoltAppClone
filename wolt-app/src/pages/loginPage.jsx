@@ -17,7 +17,7 @@ function readProfileFromAuthToken(token) {
             phonenumber: payload.phonenumber || null,
             role,
             profileImage: payload.profileImage || null,
-            isAdmin: role === 'admin' || role === 'restaurant admin',
+            isAdmin: role === 'admin' || role === 'restaurant admin' || role === 'restaurantOwner',
             latitude: payload.latitude ?? null,
             longitude: payload.longitude ?? null,
         };
