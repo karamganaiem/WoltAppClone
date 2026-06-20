@@ -193,10 +193,40 @@ const deleteRestaurantProduct = (req, res) => {
     res.status(204).send();
 };
 
+const getAllProducts = (req, res) => {
+    // 1. Try the fast way: get the flat list from the Product model
+    let products = Product.getAll(); 
+
+    // 2. The Smart Fallback (Your idea): 
+    // If the flat list is empty, extract products from the restaurants
+    if (!products || products.length === 0) {
+        console.log("[DEBUG] Flat product array is empty. Extracting from restaurants...");
+        
+        const allRestaurants = Restaurant.restaurants || [];
+        
+        // Loop through all restaurants and merge their products into one array
+        products = allRestaurants.reduce((masterList, rest) => {
+            if (rest.products && Array.isArray(rest.products)) {
+                // Attach the restaurant ID to the product so the frontend card works
+                const productsWithRestId = rest.products.map(p => ({
+                    ...p,
+                    restaurantId: rest.id 
+                }));
+                return masterList.concat(productsWithRestId);
+            }
+            return masterList;
+        }, []);
+    }
+
+    // 3. Send the master list to the frontend
+    res.json(products);
+};
+
 module.exports = {
     getRestaurantProducts,
     createRestaurantProduct,
     getRestaurantProductById,
     updateRestaurantProduct,
-    deleteRestaurantProduct
+    deleteRestaurantProduct,
+    getAllProducts
 };

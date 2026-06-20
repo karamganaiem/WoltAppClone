@@ -1,0 +1,36 @@
+.wolt-search-page {
+    padding: 1.5rem 0 5rem 0; /* Reduced top padding */
+    max-width: 1400px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.wolt-search-header-container {
+    padding: 0 1rem;
+    margin-bottom: 1.5rem; /* Reduced from 3.5rem to shrink the vertical gap */
+}
+
+.wolt-huge-title {
+    font-size: 2.2rem; /* Reduced from 3.5rem for smaller text */
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin: 0;
+    line-height: 1.1;
+}
+
+.wolt-slider-section {
+    margin-bottom: 3rem; /* Spacing between the restaurants and products sliders */
+}
+
+.no-results-msg {
+    color: #888;
+    font-size: 1.1rem;
+    padding: 0 1rem;
+}
+
+/* Ensure the slider item container allows the ProductCard to expand fully */
+.slider-item {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}

@@ -3,8 +3,10 @@ import { useParams } from 'react-router-dom';
 import Slider from './slider';
 import ProductCard from '../components/ProductCard';
 import './RestaurantPage.css';
+import { useNavigate } from 'react-router-dom'; // 1. Import this
 
 function RestaurantPage() {
+    const navigate = useNavigate(); // 2. Add this line inside the function
     const { id } = useParams();
     const [products, setProducts] = useState([]);
     const [restaurant, setRestaurant] = useState(null);
@@ -62,6 +64,7 @@ function RestaurantPage() {
                                 key={product.id}
                                 data={product}
                                 onAddToCart={() => handleAddToCart(product)}
+                                onClick={() => navigate(`/product/${product.id}`)} // Navigate to product details
                             />
                         )}
                     />

@@ -7,6 +7,7 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
   const location = useLocation();
   const [showDropdown, setShowDropdown] = useState(false);
   const [currentLocation, setCurrentLocation] = useState('Select Location Address...');
+  const [searchTerm, setSearchTerm] = useState(''); // New state for search input
 
   useEffect(() => {
     const savedLocation = localStorage.getItem('user_geolocation');
@@ -54,12 +55,23 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
 
   const userImage = user?.profileImage;
 
+  // Handles custom programmatic navigation logic when user clicks the Wolt Logo icon
   const handleLogoClick = (e) => {
-    e.preventDefault();
+    e.preventDefault(); 
+    
     if (location.pathname === '/home') {
+      // Pass state data indicating an intentional navigation action from inside the app
       navigate('/', { state: { fromLogoClick: true } });
     } else {
       navigate('/home');
+    }
+  };
+
+  // Handles search form submission
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchTerm)}`);
     }
   };
 
@@ -82,12 +94,19 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
           </div>
         </div>
 
-        {/* CENTER SIDE: Search Bar Placeholder */}
+        {/* CENTER SIDE: Search Bar */}
         <div className="navbar-center">
-          <div className="search-bar-wrapper">
+          <form className="search-bar-wrapper" onSubmit={handleSearch}>
+            {/* Bootstrap Icon: search */}
             <i className="bi bi-search search-icon"></i>
-            <input type="text" placeholder="Search in kemolt..." className="search-input" disabled />
-          </div>
+            <input 
+              type="text" 
+              placeholder="Search restaurants or products..." 
+              className="search-input" 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </form>
         </div>
 
         {/* RIGHT SIDE: Auth Actions, Cart, Profile, & Theme Toggle */}

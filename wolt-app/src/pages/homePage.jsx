@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import RestaurantCard from '../components/RestaurantCard';
 import Slider from './slider'; 
 import HomeHero from '../components/HomeHero';
-import { calculateDistance } from '../utils/geoUtils'; 
 import './homePage.css';
 
 function Home() { 
@@ -28,14 +27,28 @@ function Home() {
     ];
 
     useEffect(() => {
-        fetch('http://localhost:3000/api/restaurants') 
-            .then(res => res.json())
-            .then(data => setRestaurants(data))
-            .catch(err => console.error("Error fetching restaurants:", err));
-
+        // Execute API request conditionally based on Geolocation resolution
         navigator.geolocation.getCurrentPosition(
-            (pos) => setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-            (err) => console.warn("Location access denied:", err)
+            (pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                setUserLocation({ lat, lng });
+                
+                // Transmit coordinates; backend calculates and appends .distance property
+                fetch(`http://localhost:3000/api/restaurants?userLat=${lat}&userLon=${lng}`)
+                    .then(res => res.json())
+                    .then(data => setRestaurants(data))
+                    .catch(err => console.error("Error fetching restaurants:", err));
+            },
+            (err) => {
+                console.warn("Location access denied:", err);
+                
+                // Execute standard fetch if location context is blocked
+                fetch('http://localhost:3000/api/restaurants') 
+                    .then(res => res.json())
+                    .then(data => setRestaurants(data))
+                    .catch(err => console.error("Error fetching restaurants:", err));
+            }
         );
     }, []);
 
@@ -43,13 +56,8 @@ function Home() {
         ? restaurants.filter(rest => rest.category?.toLowerCase() === selectedCategory.toLowerCase()) 
         : restaurants;
 
-    const nearbyRestaurants = [...restaurants].sort((a, b) => {
-        if (!userLocation || !a.latitude || !a.longitude || !b.latitude || !b.longitude) return 0;
-        
-        const distA = calculateDistance(userLocation.lat, userLocation.lng, a.latitude, a.longitude);
-        const distB = calculateDistance(userLocation.lat, userLocation.lng, b.latitude, b.longitude);
-        return distA - distB;
-    });
+    // Extract pre-calculated array subset directly from API payload
+    const nearbyRestaurants = restaurants.filter(rest => rest.distance !== undefined);
 
     return (
         <div className="home-container">
@@ -83,44 +91,34 @@ function Home() {
                 <Slider 
                     items={filteredRestaurants} 
                     itemsPerPage={Math.min(filteredRestaurants.length, 5)} 
-                    renderItem={(rest) => {
-                        const dist = (userLocation && rest.latitude && rest.longitude) 
-                            ? calculateDistance(userLocation.lat, userLocation.lng, rest.latitude, rest.longitude) 
-                            : null;
-                        return (
-                            <RestaurantCard 
-                                key={rest.id} 
-                                restaurant={rest} 
-                                distance={dist}
-                                onClick={() => navigate(`/restaurant/${rest.id}`)} 
-                            />
-                        );
-                    }} 
+                    renderItem={(rest) => (
+                        <RestaurantCard 
+                            key={rest.id} 
+                            restaurant={rest} 
+                            distance={rest.distance || null}
+                            onClick={() => navigate(`/restaurant/${rest.id}`)} 
+                        />
+                    )} 
                 />
             ) : (
                 <p className="no-results-msg">No restaurants found in this category.</p>
             )}
 
             {/* MOVED: Restaurants Near You */}
-            {userLocation && (
+            {userLocation && nearbyRestaurants.length > 0 && (
                 <>
                     <h2 className="section-title">Restaurants Near You</h2>
                     <Slider 
                         items={nearbyRestaurants} 
                         itemsPerPage={5}
-                        renderItem={(rest) => {
-                            const dist = (rest.latitude && rest.longitude) 
-                                ? calculateDistance(userLocation.lat, userLocation.lng, rest.latitude, rest.longitude) 
-                                : null;
-                            return (
-                                <RestaurantCard 
-                                    key={rest.id} 
-                                    restaurant={rest} 
-                                    distance={dist}
-                                    onClick={() => navigate(`/restaurant/${rest.id}`)} 
-                                />
-                            );
-                        }} 
+                        renderItem={(rest) => (
+                            <RestaurantCard 
+                                key={rest.id} 
+                                restaurant={rest} 
+                                distance={rest.distance}
+                                onClick={() => navigate(`/restaurant/${rest.id}`)} 
+                            />
+                        )} 
                     />
                 </>
             )}
