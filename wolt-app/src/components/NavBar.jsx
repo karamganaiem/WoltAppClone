@@ -2,32 +2,50 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import './NavBar.css';
 
-// Receives user and setUser state handlers from App.jsx properties
-function Navbar({ theme, toggleTheme, user, setUser }) {
+function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
   const navigate = useNavigate();
-  const location = useLocation(); // Hook to inspect the current active URL path
+  const location = useLocation();
   const [showDropdown, setShowDropdown] = useState(false);
   const [currentLocation, setCurrentLocation] = useState('Select Location Address...');
   const [searchTerm, setSearchTerm] = useState(''); // New state for search input
 
   useEffect(() => {
-    // Reads user geolocation saved from the landing page view
     const savedLocation = localStorage.getItem('user_geolocation');
+
     if (savedLocation) {
       setCurrentLocation(savedLocation);
+      return;
     }
-  }, []);
+
+    let currentUserData = user;
+    if (!currentUserData) {
+      try {
+        const storedSession = localStorage.getItem('user_session');
+        if (storedSession) {
+          currentUserData = JSON.parse(storedSession);
+        }
+      } catch (e) {
+        console.error("Error parsing stored user session:", e);
+      }
+    }
+
+    if (currentUserData && (currentUserData.latitude || currentUserData.longitude)) {
+      setCurrentLocation(`Lat: ${currentUserData.latitude || 'N/A'}, Lon: ${currentUserData.longitude || 'N/A'}`);
+    }
+    // 4. Default Fallback
+    else {
+      setCurrentLocation('Select Location Address...');
+    }
+  }, [user, location.pathname]);
 
   const handleLogout = () => {
-    localStorage.removeItem('user_session');
     localStorage.removeItem('token');
-    
-    if (setUser) {
-      setUser(null);
-    }
-    
-    setShowDropdown(false);
-    navigate('/login');
+    localStorage.removeItem('user_session');
+    localStorage.removeItem('user_geolocation');
+    localStorage.removeItem('owned_restaurant_id');
+    setUser(null);
+    if (setIsAuthenticated) setIsAuthenticated(false);
+    navigate('/');
   };
 
   const getInitials = (username) => {
@@ -35,7 +53,6 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
     return username.substring(0, 2).toUpperCase();
   };
 
-  // Maps custom system user schema image field
   const userImage = user?.profileImage;
 
   // Handles custom programmatic navigation logic when user clicks the Wolt Logo icon
@@ -61,21 +78,18 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
   return (
     <header className="wolt-navbar">
       <div className="navbar-container">
-        
+
         {/* LEFT SIDE: Brand Logo & Dynamic Location */}
         <div className="navbar-left">
-          {/* Custom logo action link wrapping */}
           <Link to="#" onClick={handleLogoClick} className="wolt-logo">
             <img src="/logo.svg" alt="Wolt" style={{ height: '32px', display: 'block' }} />
           </Link>
 
           <div className="location-picker" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
             <div className="location-icon-container">
-              {/* Bootstrap Icon: geo-alt-fill */}
               <i className="bi bi-geo-alt-fill location-icon"></i>
             </div>
             <span className="location-text">{currentLocation}</span>
-            {/* Bootstrap Icon: caret-down-fill */}
             <i className="bi bi-caret-down-fill location-dropdown-arrow"></i>
           </div>
         </div>
@@ -99,24 +113,21 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
         <div className="navbar-right">
           {user ? (
             <div className="authenticated-actions">
-              {/* Shopping Cart Icon Container */}
               <div className="cart-badge-wrapper">
-                {/* Bootstrap Icon: bag */}
                 <i className="bi bi-bag cart-icon"></i>
               </div>
 
-              {/* User Dropdown Profile Menu */}
               <div className="user-profile-dropdown-wrapper">
-                <button 
-                  className="avatar-toggle-pill" 
+                <button
+                  className="avatar-toggle-pill"
                   onClick={() => setShowDropdown(!showDropdown)}
                   aria-expanded={showDropdown}
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   {userImage ? (
-                    <img 
-                      src={userImage} 
-                      alt={user.username} 
+                    <img
+                      src={userImage}
+                      alt={user.username}
                       className="user-avatar-image"
                       style={{
                         width: '28px',
@@ -131,36 +142,31 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
                       {getInitials(user.username)}
                     </div>
                   )}
-                  
-                  {/* Bootstrap Icon: caret-down-fill */}
                   <i className="bi bi-caret-down-fill dropdown-arrow-icon"></i>
                 </button>
 
                 {showDropdown && (
                   <div className="dropdown-menu-box">
-                    <div className="dropdown-header-info" 
-                    onClick={() => { navigate('/profile'); setShowDropdown(false); }}
-                    style={{ cursor: 'pointer' }}>
+                    <div className="dropdown-header-info"
+                      onClick={() => { navigate('/profile'); setShowDropdown(false); }}
+                      style={{ cursor: 'pointer' }}>
                       <strong>{user.username || 'User'}</strong>
                       <span className="user-role-badge">
                         {user.role === 'admin' || user.role === 'restaurantadmin' || user.ownedRestaurantId ? 'Restaurant Admin' : 'Regular User'}
                       </span>
                     </div>
                     <hr className="dropdown-divider" />
-  
+
                     {user.isAdmin && (
                       <button onClick={() => { navigate('/admin'); setShowDropdown(false); }} className="dropdown-item">
-                        {/* Bootstrap Icon: gear */}
                         <i className="bi bi-gear dropdown-item-icon"></i> Management Workspace
                       </button>
                     )}
-  
+
                     <button onClick={() => { navigate('/home'); setShowDropdown(false); }} className="dropdown-item">
-                      {/* Bootstrap Icon: house */}
                       <i className="bi bi-house dropdown-item-icon"></i> Home Feed
                     </button>
                     <button onClick={handleLogout} className="dropdown-item text-danger">
-                      {/* Bootstrap Icon: box-arrow-right */}
                       <i className="bi bi-box-arrow-right dropdown-item-icon"></i> Sign Out
                     </button>
                   </div>
@@ -173,14 +179,11 @@ function Navbar({ theme, toggleTheme, user, setUser }) {
               <button onClick={() => navigate('/register')} className="btn-register">Sign up</button>
             </div>
           )}
-          
-          {/* Theme Toggle Button */}
+
           <button onClick={toggleTheme} className="theme-toggle-btn" aria-label="Toggle Theme" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
             {theme === 'light' ? (
-              /* Bootstrap Icon: moon-stars-fill */
               <i className="bi bi-moon-stars-fill theme-icon"></i>
             ) : (
-              /* Bootstrap Icon: sun-fill */
               <i className="bi bi-sun-fill theme-icon"></i>
             )}
           </button>
