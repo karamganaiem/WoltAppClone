@@ -1,7 +1,9 @@
-/* src/pages/ProfilePage.css */
+/* ==========================================================================
+   PROFILE VIEWS & BASE LAYOUT RULES
+   ========================================================================== */
 
 .profile-container {
-  direction: ltr !important;
+  direction: ltr !important; /* Forces left-to-right text layout explicitly */
   color: var(--text-primary);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
@@ -11,6 +13,10 @@
   letter-spacing: -1px;
   color: var(--text-primary);
 }
+
+/* ==========================================================================
+   TAB NAVIGATION STYLING
+   ========================================================================== */
 
 .profile-tabs-nav {
   gap: 32px;
@@ -29,14 +35,12 @@
   cursor: pointer;
 }
 
-.tab-nav-btn:hover {
-  color: var(--text-primary);
-}
-
+.tab-nav-btn:hover,
 .tab-nav-btn.active {
   color: var(--text-primary);
 }
 
+/* Bottom sliding border animation indicator on active tab */
 .tab-nav-btn.active::after {
   content: '';
   position: absolute;
@@ -44,9 +48,13 @@
   left: 0;
   width: 100%;
   height: 3px;
-  background-color: #00c2e8;
+  background-color: #00c2e8; /* Signature Wolt Cyan indicator */
   border-radius: 2px;
 }
+
+/* ==========================================================================
+   AVATAR LOOKUP GRAPHICS FRAME
+   ========================================================================== */
 
 .profile-avatar-wrapper {
   width: 130px;
@@ -63,6 +71,7 @@
   object-fit: cover;
 }
 
+/* Fallback letter initials placeholder avatar graphic */
 .profile-avatar-fallback {
   width: 100%;
   height: 100%;
@@ -76,16 +85,9 @@
   letter-spacing: -1px;
 }
 
-.btn-link-action {
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none;
-  transition: opacity 0.2s ease;
-}
-
-.btn-link-action:hover {
-  opacity: 0.8;
-}
+/* ==========================================================================
+   PERSONAL DETAIL FIELD CARDS
+   ========================================================================== */
 
 .profile-info-label {
   display: block;
@@ -99,33 +101,5 @@
   font-size: 16px;
   color: var(--text-primary);
   font-weight: 600;
-  word-break: break-all;
-}
-
-.wolt-order-row {
-  border-bottom: 1px solid var(--border-color) !important;
-}
-
-.wolt-order-row:last-child {
-  border-bottom: none !important;
-}
-
-.max-width-orders {
-  max-width: 750px;
-}
-
-.profile-order-price {
-  color: var(--text-primary);
-}
-
-.empty-orders-box {
-  background-color: var(--bg-surface) !important;
-  border: 1px solid var(--border-color) !important;
-}
-
-.empty-orders-icon {
-  font-size: 40px;
-  color: var(--text-secondary);
-  display: block;
-  margin-bottom: 12px;
+  word-break: break-all; /* Prevents overflow issues from extended email text fields */
 }

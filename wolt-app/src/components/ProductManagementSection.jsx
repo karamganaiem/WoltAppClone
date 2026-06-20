@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-const BACKEND_URL = 'http://localhost:3000'; // Base backend URL to prefix local product image paths
+const BACKEND_URL = 'http://localhost:3000';
 
 const PRODUCT_CATEGORIES = [
     "Starters", "Mains", "Sides", "Salads", 
@@ -13,12 +13,13 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
     const [editData, setEditData] = useState({});
     const [editFile, setEditFile] = useState(null);
 
+    // Retrieve JWT session token and format HTTP authorization payload
     const getAuthHeader = () => {
         const token = localStorage.getItem('user_token');
         return token ? { 'Authorization': `Bearer ${token}` } : {};
     };
 
-    // --- UPDATED FOR BINARY LAPTOP UPLOADS ON CREATION ---
+    // Form submit handler for sending new product structures with binary file uploads
     const handleCreate = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
@@ -27,10 +28,11 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
             const res = await fetch(prodApi, {
                 method: 'POST',
                 headers: { 
-                    ...getAuthHeader() // Handled dynamically, browser manages Content-Type boundary parameters
+                    ...getAuthHeader() // Explicitly omit Content-Type; browser sets multipart/form-data boundary parameters
                 },
                 body: formData 
             });
+
             if (res.ok) { 
                 showMsg('Product added successfully!'); 
                 e.target.reset(); 
@@ -41,10 +43,12 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
                 const errorData = await res.json().catch(() => ({}));
                 showMsg(errorData.error || 'Failed to add product onto server.', 'error');
             }
-        } catch (err) { console.error(err); }
+        } catch (err) {
+            console.error('Error creating product:', err);
+        }
     };
 
-    // --- UPDATED FOR BINARY LAPTOP UPLOADS ON UPDATES ---
+    // Patch request updates for an existing product catalog row entry
     const handleUpdate = async (id) => {
         try {
             const formData = new FormData();
@@ -53,6 +57,7 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
             formData.append('category', editData.category);
             formData.append('price', parseFloat(editData.price));
             
+            // Append binary assets conditionally only if altered by user
             if (editFile) {
                 formData.append('imageFile', editFile);
             }
@@ -64,6 +69,7 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
                 },
                 body: formData
             });
+
             if (res.ok) {
                 setEditingId(null); 
                 setEditFile(null);
@@ -75,9 +81,12 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
                 const errorData = await res.json().catch(() => ({}));
                 showMsg(errorData.error || 'Update failed', 'error');
             }
-        } catch (err) { console.error(err); }
+        } catch (err) {
+            console.error('Error updating product:', err);
+        }
     };
 
+    // Permanently drops a product row record via targeted API requests
     const handleDelete = async (id) => {
         if (!window.confirm('Are you sure you want to remove this product?')) return;
         try {
@@ -96,11 +105,14 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
             } else {
                 showMsg('Failed to remove product.', 'error');
             }
-        } catch (err) { console.error(err); }
+        } catch (err) {
+            console.error('Error removing product:', err);
+        }
     };
 
     return (
         <main className="dashboard-main">
+            {/* ADD PRODUCT MANIFEST UI COMPONENT SECTION */}
             <section className="form-section">
                 <h3>Add New Product</h3>
                 <form className="product-form" onSubmit={handleCreate} encType="multipart/form-data">
@@ -114,9 +126,11 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
 
                     <input name="price" type="number" step="any" required placeholder="Price (ILS)" />
                     
-                    {/* SWAPPED INPUT STRING FOR A LAPTOP IMAGE FILE PICKER */}
+                    {/* Binary Multi-part Attachment File Picker Field */}
                     <div style={{ textAlign: 'left', width: '100%', margin: '10px 0' }}>
-                        <label style={{ display: 'block', marginBottom: '5px', fontSize: '0.85rem', color: '#555' }}>Product Image File:</label>
+                        <label style={{ display: 'block', marginBottom: '5px', fontSize: '0.85rem', color: '#555' }}>
+                            Product Image File:
+                        </label>
                         <input name="imageFile" type="file" accept="image/*" required />
                     </div>
 
@@ -124,11 +138,12 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
                 </form>
             </section>
 
+            {/* LIVE INVENTORY/CATALOG MANAGEMENT LIST GRID */}
             <section className="catalog-section">
                 <h3>Current Catalog</h3>
                 <div className="product-grid">
                     {products.map(p => {
-                        // PRE-MAP IMAGE ASSETS EXACTLY LIKE PROFILE VIEW
+                        // Establish resource routes: Absolute URLs target the static Express asset directory
                         const productImgUrl = p.imageUrl
                             ? (p.imageUrl.startsWith('http') ? p.imageUrl : `${BACKEND_URL}/${p.imageUrl}`)
                             : 'https://placehold.co/150';
@@ -136,6 +151,7 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
                         return (
                             <div key={p.id} className="product-card">
                                 {editingId === p.id ? (
+                                    /* RENDERING IN-PLACE SUBMITFORM FOR EDIT EDITING MODE */
                                     <div className="product-info product-form">
                                         <input value={editData.name} onChange={e => setEditData({...editData, name: e.target.value})} />
                                         <input value={editData.description} onChange={e => setEditData({...editData, description: e.target.value})} />
@@ -146,15 +162,20 @@ function ProductManagementSection({ prodApi, products, refreshCatalog, showMsg }
 
                                         <input type="number" step="any" value={editData.price} onChange={e => setEditData({...editData, price: e.target.value})} />
                                         
-                                        {/* OPTIONAL LAPTOP IMAGE UPDATE FOR EDIT MODE */}
                                         <input type="file" accept="image/*" onChange={e => setEditFile(e.target.files[0])} />
 
                                         <button onClick={() => handleUpdate(p.id)} className="btn-primary">Save</button>
                                         <button onClick={() => { setEditingId(null); setEditFile(null); }} className="btn-secondary">Cancel</button>
                                     </div>
                                 ) : (
+                                    /* RENDERING REUSABLE STANDARD DISPLAY GRID LAYOUT CARD */
                                     <>
-                                        <img src={productImgUrl} className="product-image" alt={p.name} onError={e => e.target.src='https://placehold.co/150'} />
+                                        <img 
+                                            src={productImgUrl} 
+                                            className="product-image" 
+                                            alt={p.name} 
+                                            onError={e => { e.target.src = 'https://placehold.co/150'; }} 
+                                        />
                                         <div className="product-info">
                                             <h4>{p.name}</h4>
                                             <p style={{ fontSize: '0.85rem', color: '#666', margin: '2px 0' }}>{p.category}</p>

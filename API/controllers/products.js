@@ -85,7 +85,6 @@ const createRestaurantProduct = (req, res) => {
             });
         }
 
-        // STRICT ENUM VALIDATION
         if (!category || !ALLOWED_CATEGORIES.includes(category)) {
             if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
             return res.status(400).json({ 
@@ -102,7 +101,7 @@ const createRestaurantProduct = (req, res) => {
             name: name,
             description: description,
             price: priceNum,
-            imageUrl: imageUrl, // Storing disk reference string
+            imageUrl: imageUrl, 
             category: category
         };
 
@@ -170,7 +169,6 @@ const updateRestaurantProduct = (req, res) => {
             });
         }
 
-        // BUILD UPDATE OBJECT DYNAMICALLY
         const updateData = {};
         if (name !== undefined) {
             if (name.trim() === '') {
@@ -196,7 +194,6 @@ const updateRestaurantProduct = (req, res) => {
             updateData.imageUrl = req.file.path;
         }
 
-        // STRICT ENUM VALIDATION FOR UPDATE
         if (category !== undefined) {
             if (!ALLOWED_CATEGORIES.includes(category)) {
                 if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);

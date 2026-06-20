@@ -1,7 +1,4 @@
-/**
- * Validates registration form fields and returns an array of string messages 
- * completely compatible with Register.jsx's errors rendering framework.
- */
+
 export const validateRegisterForm = (data) => {
   const { username, password, email, phonenumber, confirmPassword, profileImage } = data;
   const errorsMap = {};
@@ -63,8 +60,6 @@ export const validateRegisterForm = (data) => {
   // Convert the object map values into a clean array of strings for your component template
   return Object.values(errorsMap);
 };
-
-// Add this at the bottom of your utility file
 
 /**
  * Validates login form fields and returns an array of string messages.

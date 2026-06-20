@@ -1,67 +1,78 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom'; // Added useLocation
+import { useNavigate, useLocation } from 'react-router-dom';
 import './LandingPage.css';
 
 function LandingPage() {
   const navigate = useNavigate();
-  const location = useLocation(); // Allows us to read state passed via navigate()
+  const location = useLocation(); // Extracts the router navigation state properties
+  
+  // Local states for address lookup field input and dynamic text banner animations
   const [address, setAddress] = useState('');
   const [wordIndex, setWordIndex] = useState(0);
   const [fadeClass, setFadeClass] = useState('fade-in');
 
+  const alternatingWords = ["EVERYTHING.", "PIZZA.", "BURGERS.", "SUSHI.", "DESSERTS."];
+
+  // 1. SESSION MANAGEMENT & RE-ROUTING EVALUATOR
   useEffect(() => {
     const token = localStorage.getItem('token');
     
-    // Check if the user reached here by clicking the internal Navbar logo
+    // Checks if the user explicitly clicked the logo link inside an internal navbar wrapper
     const arrivedFromLogo = location.state?.fromLogoClick;
 
-    // Only auto-redirect to /home if the user has a token AND did NOT intentionally click the navbar logo
+    // Direct existing valid user sessions straight back to main dashboard workspace, 
+    // unless they specifically wanted to preview this marketing landing view from a logo press.
     if (token && !arrivedFromLogo) {
       navigate('/home', { replace: true });
     }
   }, [navigate, location]);
 
-  // ---------------------------------------
-
-  const alternatingWords = ["EVERYTHING.", "PIZZA.", "BURGERS.", "SUSHI.", "DESSERTS."];
-
-  // Auto-swapping typographic text alternator interval loop
+  // 2. AUTO-SWAPPING TYPOGRAPHIC TEXT ALTERNATOR LOOP
   useEffect(() => {
     const intervalId = setInterval(() => {
+      // Trigger out-fade transition first
       setFadeClass('fade-out');
       
       setTimeout(() => {
+        // Increment array index loops safely using modulo
         setWordIndex((prevIndex) => (prevIndex + 1) % alternatingWords.length);
+        // Fade word back into focus
         setFadeClass('fade-in');
-      }, 400); // Wait for fade out animation to finish before updating string value
+      }, 400); // 400ms duration aligns with CSS transition values
 
-    }, 2800); // Swap every 2.8 seconds
+    }, 2800); // Swaps keywords every 2.8 seconds
 
+    // Clean up timer loop on component unmount to prevent resource memory leaks
     return () => clearInterval(intervalId);
-  }, []);
+  }, [alternatingWords.length]);
 
+  // 3. LOOKUP LOCATION SUBMIT TRANSACTION HANDLER
   const handleAddressSubmit = (e) => {
     e.preventDefault();
     if (!address.trim()) return;
 
-    // Inject geolocation address directly to update top Navbar lookup values globally
+    // Cache the verified delivery address input string to coordinate backend API feeds globally
     localStorage.setItem('user_geolocation', address.trim());
     
-    // Smoothly push layout context forward into home restaurant feed slider workspace
+    // Route user into home view feeds
     navigate('/home');
   };
 
   return (
     <div className="wolt-landing-wrapper">
       
-      {/* 1. TOP HERO SECTION BLOCKS (Matches image_d262c2.jpg) */}
+      {/* ==========================================
+         TOP HERO SECTION VIEWPORTS
+         ========================================== */}
       <section className="landing-blue-hero">
         <div className="hero-inner-frame">
-          {/* החלפת הלב באייקון לב מלא של Bootstrap */}
+          
+          {/* Sustainability Status Capsule */}
           <span className="sustainability-capsule">
             <i className="bi bi-heart-fill sustainability-icon"></i> Delivered sustainably ›
           </span>
           
+          {/* Animated Dynamic Focus Header Titles */}
           <h1 className="alternating-hero-title">
             <span className={`dynamic-swap-word ${fadeClass}`}>
               {alternatingWords[wordIndex]}
@@ -70,6 +81,7 @@ function LandingPage() {
             DELIVERED.
           </h1>
 
+          {/* Search Location Form Input Element */}
           <form onSubmit={handleAddressSubmit} className="landing-search-form">
             <div className="address-input-pill-wrapper">
               <i className="bi bi-geo-alt-fill pill-geo-icon"></i>
@@ -88,7 +100,7 @@ function LandingPage() {
           </form>
         </div>
 
-        {/* Brand Horizontal Logo Track Layer (Matches bottom overlay of image_d262c2.jpg) */}
+        {/* Brand Overlay Logo Track Carousel Layout */}
         <div className="brand-logo-carousel-track">
           <div className="mock-brand-icon b-ice-cream">Ice Cream</div>
           <div className="mock-brand-icon b-coffee-shop">Coffee</div>
@@ -101,7 +113,9 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* 2. LOWER SECTION SCROLL PANELS (Matches image_d26244.jpg & image_d261ed.jpg layout rules) */}
+      {/* ==========================================
+         LOWER fold MARKETING CONTENT MATRIX PANELS
+         ========================================== */}
       <section className="landing-scroll-body">
         <div className="scroll-content-max">
           
@@ -110,7 +124,7 @@ function LandingPage() {
 
           <div className="promo-cards-grid-row">
             
-            {/* CARD 1: Courier Logistics Info Block */}
+            {/* CARD 1: Logistics & Fleet Driver Sign-up Portal Card */}
             <div className="promo-display-card text-white card-courier">
               <div className="promo-card-overlay"></div>
               <img 
@@ -124,7 +138,7 @@ function LandingPage() {
               </div>
             </div>
 
-            {/* CARD 2: Merchant Sign up Marketplace Hub */}
+            {/* CARD 2: Restaurant Merchants Onboarding Channel Card */}
             <div className="promo-display-card text-white card-merchant">
               <div className="promo-card-overlay"></div>
               <img 
@@ -138,7 +152,7 @@ function LandingPage() {
               </div>
             </div>
 
-            {/* CARD 3: World-Class Direct Support Grid Panel */}
+            {/* CARD 3: Direct Customer Support Care Services Grid Item Card */}
             <div className="promo-display-card text-dark card-support">
               <img 
                 src="/laptop.jpg" 

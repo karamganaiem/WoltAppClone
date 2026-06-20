@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 
+// Core structural components
 import Navbar from './components/NavBar';
 import ProtectedRoute from './components/ProtectedRoute';
+
+// View workspace page routing paths
 import SearchResults from './pages/SearchResults';
 import Home from './pages/homePage';
 import Login from './pages/loginPage';
@@ -17,24 +20,33 @@ import CategoryPageProducts from './pages/CategoryPageProducts';
 
 import './App.css';
 
-
-// 1. Core Component to evaluate root navigation vs intentional navbar logo clicks
+/**
+ * 1. ROOT PATH DISPATCHER COMPONENT
+ * Conditionally serves either the Home feed dashboard or the marketing LandingPage view.
+ * Respects internal history location states passed when an authenticated user 
+ * explicitly requests to review the landing view by clicking the Navbar logo icon.
+ */
 function RootRoute({ isAuthenticated, user }) {
     const location = useLocation();
     
-    // Check if navigation passed a specialized history flag from Navbar logo clicks
+    // Check if the router state signals an intentional click on the header branding logo
     const forcedLanding = location.state?.fromLogoClick;
 
-    // Default authenticated users go directly to Home feed, unless they intentionally clicked the logo
+    // Route active user sessions directly to their main feed, unless they clicked the logo
     if (isAuthenticated && !forcedLanding) {
         return <Home user={user} />;
     }
     
-    // Guest users or logged-in users who clicked the logo see the LandingPage
+    // Fallback for guest users or users intentionally viewing marketing details
     return <LandingPage />;
 }
 
+/**
+ * 2. MAIN APPLICATION CORE MODULE
+ * Houses global application lifecycle tracks, themes, and global Context Providers.
+ */
 function App() {
+    // Initialize session state records directly from local cache layers
     const [user, setUser] = useState(() => {
         const sessionData = localStorage.getItem('user_session');
         return sessionData ? JSON.parse(sessionData) : null;
@@ -43,6 +55,7 @@ function App() {
     const [theme, setTheme] = useState('dark');
     const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'));
 
+    // Sync global state values whenever session tokens are written or purged
     useEffect(() => {
         const token = localStorage.getItem('token');
         const sessionData = localStorage.getItem('user_session');
@@ -56,6 +69,7 @@ function App() {
         setIsAuthenticated(!!token);
     }, [user, isAuthenticated]);    
 
+    // Synchronize global visual theme attributes with the root DOM element node
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
     }, [theme]);
@@ -68,6 +82,7 @@ function App() {
         <CartProvider>
         <Router>
             <div className="app-layout">
+                {/* Global Top Banner Navigation Wrapper */}
                 <Navbar 
                     theme={theme} 
                     toggleTheme={toggleTheme} 
@@ -76,9 +91,10 @@ function App() {
                     setIsAuthenticated={setIsAuthenticated} 
                 />
                 
+                {/* Main Content Workspace Router Layouts */}
                 <main className="main-content">
                     <Routes>
-                        {/* 2. Root path handles dynamic conditional mapping through our helper component */}
+                        {/* Root Path Conditional Routing Switch */}
                         <Route 
                             path="/" 
                             element={<RootRoute isAuthenticated={isAuthenticated} user={user} />} 
@@ -86,21 +102,21 @@ function App() {
                         
                         <Route path="/home" element={<Home user={user} />} />
 
+                        {/* Category and Catalog Filter Sliders */}
                         <Route path="/category/restaurants/:categoryName" element={<CategoryPageRestaurants />} />
                         <Route path="/category/products/:categoryName" element={<CategoryPageProducts />} />
                         
-                        {/* Authentication Routes */}
+                        {/* Guest Authentication Routing Paths */}
                         <Route 
                             path="/login" 
                             element={isAuthenticated ? <Navigate to="/home" replace /> : <Login setUser={setUser} setIsAuthenticated={setIsAuthenticated} />} 
                         />
-                        
                         <Route 
                             path="/register" 
                             element={isAuthenticated ? <Navigate to="/home" replace /> : <Register />} 
                         />
 
-                        {/* Protected views */}
+                        {/* Role-Gated Admin Management Panels */}
                         <Route
                             path="/admin"
                             element={
@@ -112,6 +128,7 @@ function App() {
 
                         <Route path="/search" element={<SearchResults />} />
 
+                        {/* Standard Authenticated Customer Settings Views */}
                         <Route
                             path="/profile"
                             element={
@@ -122,6 +139,8 @@ function App() {
                         />
                         
                         <Route path="/restaurant/:id" element={<RestaurantPage />} />
+
+                        {/* Wildcard Catch-All Fallback Redirect */}
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                 </main>
