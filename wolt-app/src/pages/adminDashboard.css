@@ -1,9 +1,10 @@
-/* Container & Layout */
+/* ==========================================================================
+   CONTAINER & CORE LAYOUT
+   ========================================================================== */
 .dashboard-container {
     direction: ltr !important;
     text-align: left !important;
     padding: 1.5rem;
-    /* Reduced outer padding */
     max-width: 1400px;
     margin: 0 auto;
     color: var(--text-primary);
@@ -11,21 +12,17 @@
 
 .dashboard-header {
     margin-bottom: 1.5rem;
-    /* Reduced margin */
     border-bottom: 1px solid var(--border-color);
     padding-bottom: 0.75rem;
-    /* Reduced padding */
 }
 
 .dashboard-header h2 {
     font-size: 1.5rem;
-    /* Smaller header */
     margin: 0 0 0.25rem 0;
 }
 
 .dashboard-header p {
     font-size: 0.85rem;
-    /* Smaller subtext */
     margin: 0;
     color: var(--text-secondary);
 }
@@ -34,27 +31,26 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.5rem;
-    /* Reduced gap between columns */
     align-items: start;
 }
 
+/* Responsive side-by-side grid split layout */
 @media (min-width: 992px) {
     .dashboard-main {
         grid-template-columns: 320px 1fr;
-        /* Slightly narrower form column */
     }
 }
 
-/* Form Styling */
+/* ==========================================================================
+   FORM COMPONENT STYLING
+   ========================================================================== */
 .form-section {
     background-color: var(--bg-surface);
     padding: 1.25rem;
-    /* Tighter internal padding */
     border-radius: 8px;
     border: 1px solid var(--border-color);
     position: sticky;
     top: 1.5rem;
-    /* Sticks closer to the top */
 }
 
 .form-section h3 {
@@ -67,40 +63,42 @@
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    /* Tighter gap between inputs */
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    /* Tighter gap between label and input */
 }
 
 .form-group label {
     font-size: 0.85rem;
-    /* Smaller label text */
     font-weight: 500;
     color: var(--text-secondary);
 }
 
-.product-form input {
+.product-form input,
+.product-form select,
+.form-section select {
     padding: 0.4rem 0.6rem;
-    /* Much tighter input padding */
     border-radius: 6px;
     border: 1px solid var(--border-color);
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-size: 0.9rem;
-    /* Smaller input text */
+    cursor: pointer;
 }
 
-.product-form input:focus {
+.product-form input:focus,
+.product-form select:focus,
+.form-section select:focus {
     outline: none;
     border-color: var(--color-wolt-blue);
 }
 
-/* Catalog Grid Styling */
+/* ==========================================================================
+   CATALOG GRID & CARDS
+   ========================================================================== */
 .catalog-section {
     width: 100%;
 }
@@ -114,7 +112,6 @@
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    /* Narrower cards to fit more per row */
     gap: 1rem;
 }
 
@@ -130,28 +127,24 @@
 .product-image {
     width: 100%;
     height: 120px;
-    /* Reduced image height */
     object-fit: cover;
     background-color: var(--bg-primary);
 }
 
 .product-info {
     padding: 0.75rem;
-    /* Tighter padding inside card */
     flex-grow: 1;
 }
 
 .product-info h4 {
     margin: 0 0 0.35rem 0;
     font-size: 1rem;
-    /* Smaller title */
     color: var(--text-primary);
 }
 
 .product-info .description {
     color: var(--text-secondary);
     font-size: 0.8rem;
-    /* Smaller description */
     margin: 0 0 0.5rem 0;
     line-height: 1.3;
 }
@@ -159,7 +152,6 @@
 .product-info .price {
     font-weight: bold;
     font-size: 1rem;
-    /* Smaller price */
     margin: 0;
     color: var(--text-primary);
 }
@@ -167,23 +159,20 @@
 .card-actions {
     display: flex;
     padding: 0.75rem;
-    /* Tighter padding */
     gap: 0.5rem;
     border-top: 1px solid var(--border-color);
-    background-color: transparent;
 }
 
-/* Button Styling */
+/* ==========================================================================
+   BUTTON ACTIONS
+   ========================================================================== */
 button {
     cursor: pointer;
     border: none;
     border-radius: 6px;
     font-weight: 600;
-    /* Slightly less bold */
     padding: 0.5rem 0.75rem;
-    /* Tighter button padding */
     font-size: 0.9rem;
-    /* Smaller button text */
     transition: filter 0.2s, background-color 0.2s;
 }
 
@@ -209,11 +198,9 @@ button:hover {
     flex: 1;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   RESTAURANT MANAGEMENT STYLES (for restaurantOwner view)
-   ═══════════════════════════════════════════════════════════════════════ */
-
-/* Tab Navigation */
+/* ==========================================================================
+   RESTAURANT PROFILE VIEW MANAGEMENT
+   ========================================================================== */
 .mgmt-tabs {
     display: flex;
     gap: 0;
@@ -247,11 +234,6 @@ button:hover {
     border-bottom-color: var(--color-wolt-blue);
 }
 
-.mgmt-tab i {
-    font-size: 1.1rem;
-}
-
-/* Restaurant Info Card */
 .restaurant-info-card {
     background-color: var(--bg-surface);
     border-radius: 12px;
@@ -278,37 +260,6 @@ button:hover {
     color: var(--text-primary);
 }
 
-.restaurant-info-card .restaurant-details .restaurant-desc {
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    margin: 0 0 0.5rem 0;
-    line-height: 1.5;
-}
-
-.restaurant-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 0.75rem;
-}
-
-.restaurant-meta .meta-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    background-color: var(--bg-primary);
-    padding: 0.3rem 0.7rem;
-    border-radius: 20px;
-    border: 1px solid var(--border-color);
-}
-
-.restaurant-meta .meta-tag i {
-    font-size: 0.85rem;
-    color: var(--color-wolt-blue);
-}
-
 .restaurant-card-actions {
     display: flex;
     padding: 1rem 1.25rem;
@@ -316,28 +267,12 @@ button:hover {
     border-top: 1px solid var(--border-color);
 }
 
-/* Edit Form inside restaurant card */
+/* Inline Edit Forms */
 .restaurant-edit-form {
     padding: 1.25rem;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-}
-
-.restaurant-edit-form input,
-.restaurant-edit-form select {
-    padding: 0.4rem 0.6rem;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-size: 0.9rem;
-}
-
-.restaurant-edit-form input:focus,
-.restaurant-edit-form select:focus {
-    outline: none;
-    border-color: var(--color-wolt-blue);
 }
 
 .restaurant-edit-actions {
@@ -346,56 +281,9 @@ button:hover {
     margin-top: 0.25rem;
 }
 
-/* Empty State — No Restaurant */
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem 1.5rem;
-    text-align: center;
-}
-
-.empty-state-icon {
-    font-size: 3.5rem;
-    color: var(--color-wolt-blue);
-    margin-bottom: 1rem;
-    opacity: 0.8;
-}
-
-.empty-state h3 {
-    font-size: 1.3rem;
-    margin: 0 0 0.5rem 0;
-    color: var(--text-primary);
-}
-
-.empty-state p {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    margin: 0 0 1.5rem 0;
-    max-width: 400px;
-}
-
-/* Category Select Dropdown */
-.product-form select,
-.form-section select {
-    padding: 0.4rem 0.6rem;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-size: 0.9rem;
-    cursor: pointer;
-    appearance: auto;
-}
-
-.product-form select:focus,
-.form-section select:focus {
-    outline: none;
-    border-color: var(--color-wolt-blue);
-}
-
-/* Success / Error Messages */
+/* ==========================================================================
+   FEEDBACK MESSAGES & STATE ANIMATIONS
+   ========================================================================== */
 .mgmt-message {
     padding: 0.6rem 1rem;
     border-radius: 8px;
@@ -422,25 +310,24 @@ button:hover {
         opacity: 0;
         transform: translateY(-4px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* Responsive adjustments */
+/* ==========================================================================
+   RESPONSIVE LAYOUT OVERRIDES
+   ========================================================================== */
 @media (max-width: 768px) {
     .mgmt-tabs {
         overflow-x: auto;
     }
-
     .mgmt-tab {
         padding: 0.6rem 1rem;
         font-size: 0.85rem;
         white-space: nowrap;
     }
-
     .restaurant-info-card .restaurant-banner {
         height: 140px;
     }

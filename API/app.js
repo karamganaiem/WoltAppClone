@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
-const app = express();  
+const app = express();
+const path = require('path');
 const PORT = 3000;
 
 // --- DATABASE SEEDING CONFIGURATION ---
@@ -26,6 +27,10 @@ const tcpService = require('./utils/tcpClient');
 app.use(cors());
 app.use(express.json());
 
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// ADD THIS LAYER TO EXPOSE USER PICTURES
+app.use('/userimg', express.static(path.join(__dirname, 'userimg')));
 // 3. Import API routes
 const userRoutes = require('./routes/user');
 const restaurantsRouter = require('./routes/restaurants');

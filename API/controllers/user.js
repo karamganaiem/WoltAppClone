@@ -1,49 +1,107 @@
 const User = require('../models/user');
 const crypto = require('crypto');
-//const { createToken } = require('../utils/jwt');
 const { generateToken } = require('../utils/auth'); 
+
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+// Configure multer to store files in the 'userimg' folder
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const uploadDir = './userimg';
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir); // Create the folder if it doesn't exist
+        }
+        cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + path.extname(file.originalname)); // Use timestamp for unique file names
+    }
+});
+
+const upload = multer({ storage: storage }).fields([
+    { name: 'image', maxCount: 1 }, // Handle image upload matching frontend form field name
+]);
+
 // 1. Method to create a new user
 const createUser = (req, res) => {
-    let { username, password, email, phonenumber, profileImage, role, latitude, longitude } = req.body;
-
-    // Safe trimming for layout mapping
-    username = username ? username.trim() : null;
-    email = email ? email.trim() : null;
-    phonenumber = phonenumber ? phonenumber.trim() : null;
-    profileImage = profileImage ? profileImage.trim() : null;
-
-    // Validation checks
-    const errors = User.validateUserInput({ username, password, email, phonenumber, profileImage });
-    if (errors.length > 0) {
-        return res.status(400).json({ "error": errors });
-    }
-
-    try {
-        // Business Logic Checks (Duplicates)
-        if (email && User.findByEmail(email)) {
-            return res.status(400).json({ "error": "User with the provided email already exists!" });
-        }
-        if (phonenumber && User.findByPhoneNumber(phonenumber)) {
-            return res.status(400).json({ "error": "User with the provided phone number already exists!" });
-        }
-        if (User.findByUsername(username)) {
-            return res.status(400).json({ "error": "User with the provided username already exists!" });
+    // RUN MULTER INTERCEPTOR FIRST
+    upload(req, res, async (err) => {
+        if (err) {
+            console.error("Multer file upload error:", err.message);
+            return res.status(400).json({ "error": "Failed to upload image file." });
         }
 
-        // --- GENERATE UUID NATIVELY USING CRYPTO ---
-        const id = crypto.randomUUID(); 
+        let { username, password, email, phonenumber, role, latitude, longitude } = req.body;
 
-        // Save to in-memory store
-        const newUser = User.create(id, { username, password, email, phonenumber, profileImage, role, latitude, longitude });
+        // Extract the filename from req.files if an image was provided
+        let profileImage = null;
+        if (req.files && req.files['image'] && req.files['image'][0]) {
+            // Saves the path pattern like: "userimg/1718915000000.jpg"
+            profileImage = req.files['image'][0].path; 
+        }
 
-        // Set Headers and respond according to Exercise guidelines
-        res.setHeader('Location', `/api/users/${newUser.id}`);
-        return res.status(201).json(newUser);
+        // Safe trimming for layout mapping
+        username = username ? username.trim() : null;
+        email = email ? email.trim() : null;
+        phonenumber = phonenumber ? phonenumber.trim() : null;
 
-    } catch (err) {
-        console.error("Error creating user:", err.message);
-        return res.status(500).json({ "error": "Internal Server Error" });
-    }
+        // Validation checks
+        const errors = User.validateUserInput({ username, password, email, phonenumber, profileImage });
+        if (errors.length > 0) {
+            // CLEANUP: Delete the uploaded image if validations fail so your storage doesn't pile up garbage files
+            if (profileImage && fs.existsSync(profileImage)) {
+                fs.unlinkSync(profileImage);
+            }
+            return res.status(400).json({ "error": errors });
+        }
+
+        try {
+            // Business Logic Checks (Duplicates)
+            if (email && User.findByEmail(email)) {
+                if (profileImage && fs.existsSync(profileImage)) fs.unlinkSync(profileImage);
+                return res.status(400).json({ "error": "User with the provided email already exists!" });
+            }
+            if (phonenumber && User.findByPhoneNumber(phonenumber)) {
+                if (profileImage && fs.existsSync(profileImage)) fs.unlinkSync(profileImage);
+                return res.status(400).json({ "error": "User with the provided phone number already exists!" });
+            }
+            if (User.findByUsername(username)) {
+                if (profileImage && fs.existsSync(profileImage)) fs.unlinkSync(profileImage);
+                return res.status(400).json({ "error": "User with the provided username already exists!" });
+            }
+
+            // --- GENERATE UUID NATIVELY USING CRYPTO ---
+            const id = crypto.randomUUID(); 
+
+            // Convert raw location strings to float coordinates
+            const parsedLat = latitude ? parseFloat(latitude) : null;
+            const parsedLng = longitude ? parseFloat(longitude) : null;
+
+            // Save to in-memory store
+            const newUser = User.create(id, { 
+                username, 
+                password, 
+                email, 
+                phonenumber, 
+                profileImage, // Saved local path string pointer
+                role, 
+                latitude: parsedLat, 
+                longitude: parsedLng 
+            });
+
+            // Set Headers and respond according to Exercise guidelines
+            res.setHeader('Location', `/api/users/${newUser.id}`);
+            return res.status(201).json(newUser);
+
+        } catch (err) {
+            // CLEANUP on unexpected crashing
+            if (profileImage && fs.existsSync(profileImage)) fs.unlinkSync(profileImage);
+            console.error("Error creating user:", err.message);
+            return res.status(500).json({ "error": "Internal Server Error" });
+        }
+    });
 };
 
 // 2. Method to get a specific user's details
@@ -91,11 +149,6 @@ const loginUser = (req, res) => {
             return res.status(400).json({ "error": "Username or Password not correct" });
         }
 
-        // const token = createToken({
-        //     id: user.id,
-        //     username: user.username,
-        //     role:user.role
-        // });
         const token = generateToken(user);
         return res.status(200).json({
             token

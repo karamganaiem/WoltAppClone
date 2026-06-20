@@ -5,12 +5,12 @@ function ProtectedRoute({ children, allowedRoles }) {
     const token = localStorage.getItem('token');
     const sessionData = localStorage.getItem('user_session');
     
-    // 1. If not logged in at all, redirect to login page
+    //  If not logged in at all, redirect to login page
     if (!token) {
         return <Navigate to="/login" replace />;
     }
 
-    // 2. If role restrictions are specified, verify the user's role
+    //  If role restrictions are specified, verify the user's role
     if (allowedRoles && sessionData) {
         try {
             const user = JSON.parse(sessionData);

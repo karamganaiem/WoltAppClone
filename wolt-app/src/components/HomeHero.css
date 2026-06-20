@@ -1,11 +1,12 @@
+/* Container layout for the hero banner */
 .kemolt-hero-rectangle {
   position: relative;
   width: 100%;
   max-width: 1250px;
-  height: 440px; /* Increased height for a larger, bolder presence */
+  height: 440px; 
   margin: 20px auto 40px auto;
   border-radius: 24px;
-  overflow: hidden;
+  overflow: hidden; /* Keeps the absolute background items from spilling out */
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
   display: flex;
   align-items: center;
@@ -13,6 +14,7 @@
   direction: ltr;
 }
 
+/* Layer 1: Background photo filled to cover the whole container */
 .hero-background-img {
   position: absolute;
   top: 0;
@@ -23,6 +25,7 @@
   z-index: 1;
 }
 
+/* Layer 2: Gradient tint to keep white text readable against the photo */
 .hero-dark-overlay {
   position: absolute;
   top: 0;
@@ -33,18 +36,20 @@
   z-index: 2;
 }
 
+/* Layer 3: Foreground structural text container */
 .hero-content-frame {
   position: relative;
   z-index: 3;
-  max-width: 650px; /* Expanded content width to accommodate larger font sizes */
-  padding: 0 64px; /* Increased internal padding */
+  max-width: 650px; 
+  padding: 0 64px; 
   text-align: left;
 }
 
+/* Highlighted header promotion badge */
 .hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px; /* רווח נקי בין הברק לטקסט */
+  gap: 6px; 
   background-color: #00c2e8;
   color: #ffffff;
   font-size: 12px;
@@ -55,7 +60,7 @@
   margin-bottom: 20px;
 }
 
-/* עיצוב אייקון הברק של Bootstrap */
+/* Alignment fix for the inline Bootstrap icon */
 .hero-badge-icon {
   font-size: 14px; 
   display: inline-flex;
@@ -63,23 +68,26 @@
   justify-content: center;
 }
 
+/* Large main slogan styling */
 .hero-main-title {
   color: #ffffff;
-  font-size: 2.8rem; /* Increased from 2.2rem for a powerful visual impact */
+  font-size: 2.8rem; 
   font-weight: 800;
   line-height: 1.2;
   margin-bottom: 16px;
   letter-spacing: -0.8px;
 }
 
+/* Secondary description text */
 .hero-sub-description {
   color: rgba(255, 255, 255, 0.9);
-  font-size: 1.15rem; /* Increased from 1rem for clearer readability */
+  font-size: 1.15rem; 
   font-weight: 500;
   line-height: 1.6;
   margin-bottom: 24px;
 }
 
+/* Live indicators container */
 .hero-status-tag {
   display: inline-flex;
   align-items: center;
@@ -89,6 +97,7 @@
   font-weight: 600;
 }
 
+/* Animated flashing pulse element */
 .status-dot {
   width: 10px;
   height: 10px;
@@ -98,16 +107,17 @@
   animation: pulse-dot 2s infinite;
 }
 
+/* Continuous fading effect loop */
 @keyframes pulse-dot {
   0% { opacity: 0.5; }
   50% { opacity: 1; }
   100% { opacity: 0.5; }
 }
 
-/* Responsiveness adjustments for smaller devices */
+/* Responsive breakpoint for mobile and tablets */
 @media (max-width: 768px) {
   .kemolt-hero-rectangle {
-    height: 320px; /* Proportionally larger height scaling on tablet/mobile screens */
+    height: 320px; 
     border-radius: 16px;
     margin: 12px;
     width: calc(100% - 24px);

@@ -4,6 +4,10 @@ const tcpClient = require('../utils/tcpClient');
 const crypto = require('crypto');
 const idMapper = require('../utils/idMapping');
 
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
 // HARDCODED CATEGORIES (Exactly 12)
 const ALLOWED_CATEGORIES = [
     "Starters", "Mains", "Sides", "Salads", 
@@ -11,14 +15,30 @@ const ALLOWED_CATEGORIES = [
     "Kids Menu", "Vegan Options", "Specials", "Extras"
 ];
 
+// Configure multer to store files in the 'uploads' folder
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const uploadDir = './uploads'; // Keeps it unified with your restaurants upload directory
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir); // Create the folder if it doesn't exist
+        }
+        cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + path.extname(file.originalname)); // Use unique timestamp names
+    }
+});
+
+// Setup a single file interceptor field matching the key 'imageFile'
+const upload = multer({ storage: storage }).single('imageFile');
+
 // Return all products that belong to a specific restaurant
 const getRestaurantProducts = (req, res) => {
     const restaurantId = req.params.id;
-    const categoryQuery = req.query.category; // EXTRACT QUERY PARAMETER
+    const categoryQuery = req.query.category; 
     
     let products = Product.findByRestaurantId(restaurantId);
     
-    // Apply category filter if provided in query
     if (categoryQuery) {
         products = products.filter(p => p.category === categoryQuery);
     }
@@ -29,65 +49,75 @@ const getRestaurantProducts = (req, res) => {
 // Create a new product under a restaurant (POST)
 const createRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
-    
-    // EXTRACT EXPANDED FIELDS (Image added, Category added)
-    const { name, description, price, imageUrl, category } = req.body;
 
-    // Verify restaurant exists
-    const restaurant = Restaurant.findById(restaurantId);
-    if (!restaurant) {
-        return res.status(404).json({
-            error: 'Restaurant not found'
-        });
-    }
+    // RUN MULTER TO CAPTURE FILE INTERCEPTIONS FIRST
+    upload(req, res, (err) => {
+        if (err) {
+            console.error("Multer error creating product:", err.message);
+            return res.status(400).json({ error: "Failed to upload product image file." });
+        }
 
-    // Validate product name
-    if (!name || name.trim() === '') {
-        return res.status(400).json({
-            error: 'Name is required'
-        });
-    }
+        const { name, description, price, category } = req.body;
 
-    // Validate price limit
-    const priceNum = parseFloat(price);
-    if (isNaN(priceNum) || priceNum <= 0) {
-        return res.status(400).json({
-            error: 'Price must be a positive number'
-        });
-    }
+        // Verify restaurant exists
+        const restaurant = Restaurant.findById(restaurantId);
+        if (!restaurant) {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(404).json({
+                error: 'Restaurant not found'
+            });
+        }
 
-    // STRICT ENUM VALIDATION
-    if (!category || !ALLOWED_CATEGORIES.includes(category)) {
-        return res.status(400).json({ 
-            error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}` 
-        });
-    }
+        // Validate product name
+        if (!name || name.trim() === '') {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(400).json({
+                error: 'Name is required'
+            });
+        }
 
-    // INCLUDE ALL FIELDS IN SAVED OBJECT
-    const product = {
-        id: crypto.randomUUID(),
-        restaurantId: restaurantId,
-        name: name,
-        description: description,
-        price: priceNum,
-        imageUrl: imageUrl || '',
-        category: category
-    };
+        // Validate price limit
+        const priceNum = parseFloat(price);
+        if (isNaN(priceNum) || priceNum <= 0) {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(400).json({
+                error: 'Price must be a positive number'
+            });
+        }
 
-    Product.create(product);
+        if (!category || !ALLOWED_CATEGORIES.includes(category)) {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(400).json({ 
+                error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}` 
+            });
+        }
 
-    res
-        .location(`/api/restaurants/${restaurantId}/products/${product.id}`)
-        .status(201)
-        .end();
+        // Grab file stream path location if uploaded, or fallback to empty string
+        const imageUrl = req.file ? req.file.path : '';
+
+        const product = {
+            id: crypto.randomUUID(),
+            restaurantId: restaurantId,
+            name: name,
+            description: description,
+            price: priceNum,
+            imageUrl: imageUrl, 
+            category: category
+        };
+
+        Product.create(product);
+
+        res
+            .location(`/api/restaurants/${restaurantId}/products/${product.id}`)
+            .status(201)
+            .end();
+    });
 };
 
 // Return a specific product by id
 const getRestaurantProductById = async (req, res) => {
     const restaurantId = req.params.id;
     const productId = req.params.pid;
-    
-    // Extract user ID from headers
     const userId = req.headers['x-user-id']; 
 
     const product = Product.findById(productId);
@@ -98,18 +128,14 @@ const getRestaurantProductById = async (req, res) => {
         });
     }
 
-    // Server Integration
     if (userId) {
         try {
-            // Translate the string UUIDs into integers
             const cppUserId = idMapper.getOrAssignIntId(userId);
             const cppProductId = idMapper.getOrAssignIntId(productId);
 
-            // PATCH is used if the user already exists
             let response = await tcpClient.sendCommand(`PATCH ${cppUserId} ${cppProductId}`);
             console.log(`[TCP BRIDGE] Server replied to PATCH:`, response);
             
-            // If PATCH returns 404, the user doesn't exist yet
             if (response === '404 Not Found') {
                 let postResponse = await tcpClient.sendCommand(`POST ${cppUserId} ${cppProductId}`);
                 console.log(`[TCP BRIDGE] Server replied to POST:`, postResponse);
@@ -127,52 +153,60 @@ const updateRestaurantProduct = (req, res) => {
     const restaurantId = req.params.id;
     const productId = req.params.pid;
     
-    // EXTRACT EXPANDED FIELDS
-    const { name, description, price, imageUrl, category } = req.body;
-
-    const product = Product.findById(productId);
-
-    if (!product || product.restaurantId !== restaurantId) {
-        return res.status(404).json({
-            error: 'Product not found'
-        });
-    }
-
-    // BUILD UPDATE OBJECT DYNAMICALLY
-    const updateData = {};
-    if (name !== undefined) {
-        if (name.trim() === '') {
-            return res.status(400).json({ error: 'Name cannot be empty' });
+    upload(req, res, (err) => {
+        if (err) {
+            console.error("Multer error updating product:", err.message);
+            return res.status(400).json({ error: "Failed to upload product image file." });
         }
-        updateData.name = name;
-    }
 
-    if (description !== undefined) updateData.description = description;
+        const { name, description, price, category } = req.body;
+        const product = Product.findById(productId);
 
-    if (price !== undefined) {
-        const priceNum = parseFloat(price);
-        if (isNaN(priceNum) || priceNum <= 0) {
-            return res.status(400).json({ error: 'Price must be a positive number' });
-        }
-        updateData.price = priceNum;
-    }
-
-    // MAP URL TO OBJECT IF PROVIDED
-    if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
-
-    // STRICT ENUM VALIDATION FOR UPDATE
-    if (category !== undefined) {
-        if (!ALLOWED_CATEGORIES.includes(category)) {
-            return res.status(400).json({ 
-                error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}` 
+        if (!product || product.restaurantId !== restaurantId) {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(404).json({
+                error: 'Product not found'
             });
         }
-        updateData.category = category;
-    }
 
-    Product.update(productId, updateData);
+        const updateData = {};
+        if (name !== undefined) {
+            if (name.trim() === '') {
+                if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+                return res.status(400).json({ error: 'Name cannot be empty' });
+            }
+            updateData.name = name;
+        }
 
-    res.status(204).send();
+        if (description !== undefined) updateData.description = description;
+
+        if (price !== undefined) {
+            const priceNum = parseFloat(price);
+            if (isNaN(priceNum) || priceNum <= 0) {
+                if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+                return res.status(400).json({ error: 'Price must be a positive number' });
+            }
+            updateData.price = priceNum;
+        }
+
+        // Check if a new file stream was provided from the laptop
+        if (req.file) {
+            updateData.imageUrl = req.file.path;
+        }
+
+        if (category !== undefined) {
+            if (!ALLOWED_CATEGORIES.includes(category)) {
+                if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+                return res.status(400).json({ 
+                    error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}` 
+                });
+            }
+            updateData.category = category;
+        }
+
+        Product.update(productId, updateData);
+        res.status(204).send();
+    });
 };
 
 // Delete a product by id
@@ -188,26 +222,28 @@ const deleteRestaurantProduct = (req, res) => {
         });
     }
 
-    Product.remove(productId);
+    // Clean up local product file asset from disk before running eviction
+    if (product.imageUrl && fs.existsSync(product.imageUrl)) {
+        try {
+            fs.unlinkSync(product.imageUrl);
+        } catch (fileErr) {
+            console.error("Failed to delete product image asset:", fileErr.message);
+        }
+    }
 
+    Product.remove(productId);
     res.status(204).send();
 };
 
 const getAllProducts = (req, res) => {
-    // 1. Try the fast way: get the flat list from the Product model
     let products = Product.getAll(); 
 
-    // 2. The Smart Fallback (Your idea): 
-    // If the flat list is empty, extract products from the restaurants
     if (!products || products.length === 0) {
         console.log("[DEBUG] Flat product array is empty. Extracting from restaurants...");
-        
         const allRestaurants = Restaurant.restaurants || [];
         
-        // Loop through all restaurants and merge their products into one array
         products = allRestaurants.reduce((masterList, rest) => {
             if (rest.products && Array.isArray(rest.products)) {
-                // Attach the restaurant ID to the product so the frontend card works
                 const productsWithRestId = rest.products.map(p => ({
                     ...p,
                     restaurantId: rest.id 
@@ -218,7 +254,6 @@ const getAllProducts = (req, res) => {
         }, []);
     }
 
-    // 3. Send the master list to the frontend
     res.json(products);
 };
 

@@ -5,17 +5,37 @@ const User = require('../models/user');
 const { decodeToken } = require('../utils/jwt');
 const { calculateDistance } = require('../utils/distance');
 
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
 // HARDCODED CATEGORIES
 const ALLOWED_CATEGORIES = ["Burgers", "Sushi", "Pizza", "Asian", "Mexican", "Desserts", "Healthy", "Vegan", "Italian", "Street Food", "Breakfast", "Indian"];
+
+// Configure multer to store files in the 'uploads' folder
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const uploadDir = './uploads';
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir); // Create the folder if it doesn't exist
+        }
+        cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + path.extname(file.originalname)); // Use unique timestamp names
+    }
+});
+
+// Single image upload field matching frontend key 'imageFile'
+const upload = multer({ storage: storage }).single('imageFile');
 
 // Return all restaurants stored in memory sorted by distance from user's location
 const getAllRestaurants = (req, res) => {
     const authHeader = req.headers.authorization;
-    const categoryQuery = req.query.category; // EXTRACT QUERY PARAMETER
-    const userLat = req.query.userLat; // EXTRACT FRONTEND COORDINATES
+    const categoryQuery = req.query.category; 
+    const userLat = req.query.userLat; 
     const userLon = req.query.userLon; 
 
-    // Helper function to apply category filter before returning
     const applyFilterAndRespond = (restaurantList) => {
         if (categoryQuery) {
             const filtered = restaurantList.filter(r => r.category === categoryQuery);
@@ -28,7 +48,6 @@ const getAllRestaurants = (req, res) => {
     let targetLat = null;
     let targetLon = null;
 
-    // Determine location source: Frontend Geolocation takes priority over Database
     if (userLat && userLon) {
         targetLat = parseFloat(userLat);
         targetLon = parseFloat(userLon);
@@ -44,18 +63,15 @@ const getAllRestaurants = (req, res) => {
         }
     }
 
-    // Process array if valid coordinates exist
     if (targetLat !== null && targetLon !== null) {
         restaurants = restaurants.map(rest => {
             if (rest.latitude !== null && rest.longitude !== null) {
                 const distance = calculateDistance(targetLat, targetLon, rest.latitude, rest.longitude);
-                // Append distance directly to object payload
                 return { ...rest, distance: distance };
             }
             return rest;
         });
 
-        // Execute primary sort operation on backend
         restaurants.sort((a, b) => {
             if (a.distance === undefined) return 1;
             if (b.distance === undefined) return -1;
@@ -83,83 +99,110 @@ const getRestaurantById = (req, res) => {
 // Update restaurant details (PATCH)
 const updateRestaurant = (req, res) => {
     const restaurantId = req.params.id;
-    
-    // EXTRACT BOTH FIELDS + NEW FIELDS
-    const { name, description, imageUrl, category } = req.body;
 
-    // Build update object dynamically (only update what was sent)
-    const updateData = {};
-    if (name !== undefined) updateData.name = name;
-    if (description !== undefined) updateData.description = description;
-    if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
-    
-    // STRICT ENUM VALIDATION
-    if (category !== undefined) {
-        if (!ALLOWED_CATEGORIES.includes(category)) {
-            return res.status(400).json({
-                error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}`
+    upload(req, res, (err) => {
+        if (err) {
+            console.error("Multer error updating restaurant:", err.message);
+            return res.status(400).json({ error: "Failed to upload image file." });
+        }
+
+        const { name, description, category } = req.body;
+
+        // Build update object dynamically
+        const updateData = {};
+        if (name !== undefined) updateData.name = name;
+        if (description !== undefined) updateData.description = description;
+        
+        // Check if a new file stream was provided from the client's laptop
+        if (req.file) {
+            updateData.imageUrl = req.file.path; // e.g., "uploads/1718915000000.png"
+        }
+
+        if (category !== undefined) {
+            if (!ALLOWED_CATEGORIES.includes(category)) {
+                if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+                return res.status(400).json({
+                    error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}`
+                });
+            }
+            updateData.category = category;
+        }
+
+        const restaurant = Restaurant.update(restaurantId, updateData);
+
+        if (!restaurant) {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(404).json({
+                error: 'Restaurant not found'
             });
         }
-        updateData.category = category;
-    }
 
-    const restaurant = Restaurant.update(
-        restaurantId,
-        updateData
-    );
-
-    if (!restaurant) {
-        return res.status(404).json({
-            error: 'Restaurant not found'
-        });
-    }
-
-    // According to the assignment PDF, PATCH returns 204 No Content
-    res.status(204).send();
+        res.status(204).send();
+    });
 };
 
 // Create a new restaurant (POST)
 const createRestaurant = (req, res) => {
-    // EXTRACT BOTH FIELDS + NEW FIELDS
-    const { name, description, latitude, longitude, imageUrl, category } = req.body;
-    
-    // Validate restaurant name
-    if (!name || name.trim() === '') {
-        return res.status(400).json({
-            error: 'Name is required'
-        });
-    }
+    upload(req, res, (err) => {
+        if (err) {
+            console.error("Multer error creating restaurant:", err.message);
+            return res.status(400).json({ error: "Failed to upload image file." });
+        }
 
-    // STRICT ENUM VALIDATION
-    if (!category || !ALLOWED_CATEGORIES.includes(category)) {
-        return res.status(400).json({
-            error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}`
-        });
-    }
+        const { name, description, latitude, longitude, category } = req.body;
+        
+        // Validate restaurant name
+        if (!name || name.trim() === '') {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(400).json({
+                error: 'Name is required'
+            });
+        }
 
-    // INCLUDE DESCRIPTION IN THE SAVED OBJECT
-    const restaurant = {
-        id: crypto.randomUUID(),
-        name: name,
-        description: description,
-        latitude: latitude ? Number(latitude) : null,
-        longitude: longitude ? Number(longitude) : null,
-        imageUrl: imageUrl || '',
-        category: category
-    };
+        // STRICT ENUM VALIDATION
+        if (!category || !ALLOWED_CATEGORIES.includes(category)) {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(400).json({
+                error: `Invalid category. Allowed values: ${ALLOWED_CATEGORIES.join(', ')}`
+            });
+        }
 
-    Restaurant.create(restaurant);
+        // Grab the file path if uploaded, or fallback to an empty string
+        const imageUrl = req.file ? req.file.path : '';
 
-    // According to the assignment PDF, POST returns 201 with a Location header and empty body
-    res
-        .location(`/api/restaurants/${restaurant.id}`)
-        .status(201)
-        .end();
+        const restaurant = {
+            id: crypto.randomUUID(),
+            name: name,
+            description: description,
+            latitude: latitude ? Number(latitude) : null,
+            longitude: longitude ? Number(longitude) : null,
+            imageUrl: imageUrl, 
+            category: category
+        };
+
+        Restaurant.create(restaurant);
+
+        res
+            .location(`/api/restaurants/${restaurant.id}`)
+            .status(201)
+            .end();
+    });
 };
 
 // Delete restaurant by id
 const deleteRestaurant = (req, res) => {
     const restaurantId = req.params.id;
+    
+    // Find the record first to clean up its local file asset from disk
+    const restaurant = Restaurant.findById(restaurantId);
+    if (restaurant && restaurant.imageUrl && fs.existsSync(restaurant.imageUrl)) {
+        try {
+            fs.unlinkSync(restaurant.imageUrl);
+        } catch (fileErr) {
+            console.error("Failed to delete restaurant image asset:", fileErr.message);
+        }
+    }
+
     const deleted = Restaurant.remove(restaurantId);
 
     if (!deleted) {
@@ -168,8 +211,6 @@ const deleteRestaurant = (req, res) => {
         });
     }
 
-    // Remove all products that belong to the deleted restaurant
-    // (This is a great feature you added to prevent orphaned data!)
     if (Product && typeof Product.removeByRestaurantId === 'function') {
         Product.removeByRestaurantId(restaurantId);
     }
@@ -177,7 +218,6 @@ const deleteRestaurant = (req, res) => {
     res.status(204).send();
 };
 
-// Export controller functions
 module.exports = {
     getAllRestaurants,
     createRestaurant,
