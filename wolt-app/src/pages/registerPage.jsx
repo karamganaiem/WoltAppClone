@@ -109,6 +109,11 @@ function Register() {
         console.log(data);
         console.log(response.status);
 
+        if (!response.ok) {
+            setErrors([data.error]);
+            return;
+        }
+
         if (response.status === 201) {
             console.log("Navigating to login...");
             navigate('/login');
