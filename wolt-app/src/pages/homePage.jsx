@@ -5,18 +5,6 @@ import Slider from './slider';
 import HomeHero from '../components/HomeHero';
 import './homePage.css';
 
-// Haversine formula to calculate straight-line distance between two coordinates in kilometers
-const calculateDistance = (lat1, lon1, lat2, lon2) => {
-    if (!lat1 || !lon1 || !lat2 || !lon2) return null;
-    const R = 6371; 
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLon/2) * Math.sin(dLon/2);
-    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
-};
-
 function Home() { 
     const [restaurants, setRestaurants] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -43,37 +31,43 @@ function Home() {
     useEffect(() => {
         const activeUser = JSON.parse(localStorage.getItem('user_session'));
 
-        // 1. Extract location but DO NOT send to backend
         if (activeUser && activeUser.latitude && activeUser.longitude) {
-            setUserLocation({ 
-                lat: parseFloat(activeUser.latitude), 
-                lng: parseFloat(activeUser.longitude) 
-            });
+            const lat = parseFloat(activeUser.latitude);
+            const lng = parseFloat(activeUser.longitude);
+            
+            setUserLocation({ lat, lng });
+            
+            // Execute concurrent fetches to capture both original order and backend distances
+            Promise.all([
+                fetch('http://localhost:3000/api/restaurants').then(res => res.json()),
+                fetch(`http://localhost:3000/api/restaurants?userLat=${lat}&userLon=${lng}`).then(res => res.json())
+            ])
+            .then(([rawRestaurants, distancedRestaurants]) => {
+                // Map the backend distances onto the unsorted base array
+                const mergedRestaurants = rawRestaurants.map(rest => {
+                    const matchingRest = distancedRestaurants.find(dr => dr.id === rest.id);
+                    return { ...rest, distance: matchingRest ? matchingRest.distance : undefined };
+                });
+                setRestaurants(mergedRestaurants);
+            })
+            .catch(err => console.error("Error fetching concurrent restaurants:", err));
+            
+        } else {
+            fetch('http://localhost:3000/api/restaurants') 
+                .then(res => res.json())
+                .then(data => setRestaurants(data))
+                .catch(err => console.error("Error fetching raw restaurants:", err));
         }
-
-        // 2. Fetch raw, unsorted array from the database
-        fetch('http://localhost:3000/api/restaurants')
-            .then(res => res.json())
-            .then(data => setRestaurants(data))
-            .catch(err => console.error("Error fetching restaurants:", err));
     }, []);
 
-    // 3. Calculate distance for EVERY restaurant first
-    const restaurantsWithDistance = restaurants.map(rest => ({
-        ...rest,
-        distance: userLocation 
-            ? calculateDistance(userLocation.lat, userLocation.lng, rest.latitude, rest.longitude) 
-            : null
-    }));
-
-    // 4. Apply category filters (Remains Unsorted)
+    // 1. All Restaurants: Maintains unsorted original order but includes distance data
     const filteredRestaurants = selectedCategory 
-        ? restaurantsWithDistance.filter(rest => rest.category?.toLowerCase() === selectedCategory.toLowerCase()) 
-        : restaurantsWithDistance;
+        ? restaurants.filter(rest => rest.category?.toLowerCase() === selectedCategory.toLowerCase()) 
+        : restaurants;
 
-    // 5. Filter by radius AND sort ascending by distance for the Nearby section
-    const nearbyRestaurants = restaurantsWithDistance
-        .filter(rest => rest.distance !== null && rest.distance <= 60)
+    // 2. Nearby Restaurants: Filters by 60km radius and sorts closest to furthest
+    const nearbyRestaurants = [...restaurants]
+        .filter(rest => rest.distance !== undefined && rest.distance !== null && rest.distance <= 60)
         .sort((a, b) => a.distance - b.distance);
 
     return (
