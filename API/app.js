@@ -18,7 +18,7 @@ if (UserModel.users) {
     initialData.users.forEach(u => UserModel.users.push(u));
 }
 
-console.log("[SYSTEM] Database seeded: 12 Restaurants, 144 Products, 1 Admin User.");
+console.log(`[SYSTEM] Database seeded: ${initialData.restaurants.length} Restaurants, ${initialData.products.length} Products, ${initialData.users.length} Admin User.`);
 
 // 1. Import the TCP service bridge
 const tcpService = require('./utils/tcpClient');
@@ -27,10 +27,14 @@ const tcpService = require('./utils/tcpClient');
 app.use(cors());
 app.use(express.json());
 
+// EXPOSE THE PUBLIC FOLDER FOR SEED IMAGES
+app.use(express.static(path.join(__dirname, 'public')));
+
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // ADD THIS LAYER TO EXPOSE USER PICTURES
 app.use('/userimg', express.static(path.join(__dirname, 'userimg')));
+
 // 3. Import API routes
 const userRoutes = require('./routes/user');
 const restaurantsRouter = require('./routes/restaurants');

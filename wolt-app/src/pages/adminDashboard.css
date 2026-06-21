@@ -80,6 +80,8 @@
 .product-form input,
 .product-form select,
 .form-section select {
+    width: 100%;
+    box-sizing: border-box;
     padding: 0.4rem 0.6rem;
     border-radius: 6px;
     border: 1px solid var(--border-color);
@@ -94,6 +96,13 @@
 .form-section select:focus {
     outline: none;
     border-color: var(--color-wolt-blue);
+}
+
+/* Explicitly constrain file inputs to prevent grid overlap */
+.product-form input[type="file"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* ==========================================================================

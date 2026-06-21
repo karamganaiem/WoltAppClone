@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import Slider from './slider';
 import ProductCard from '../components/ProductCard';
 import './RestaurantPage.css';
-import { useNavigate } from 'react-router-dom'; // 1. Import this
+import { useNavigate } from 'react-router-dom'; 
 import { useCart } from '../context/CartContext';
 
 const BACKEND_URL = 'http://localhost:3000'; // Base backend URL to prefix local static images
@@ -14,6 +14,9 @@ function RestaurantPage() {
     const [products, setProducts] = useState([]);
     const [restaurant, setRestaurant] = useState(null);
     const { addToCart, totalItems } = useCart();
+
+    // 1. Initialize the reference silently
+    const menuRef = useRef(null);
 
     useEffect(() => {
         fetch(`http://localhost:3000/api/restaurants/${id}`)
@@ -27,7 +30,7 @@ function RestaurantPage() {
             .catch(err => console.error("Products fetch error:", err));
     }, [id]);
 
-        const handleAddToCart = (product) => {
+    const handleAddToCart = (product) => {
         addToCart(product);
     };
 
@@ -58,7 +61,8 @@ function RestaurantPage() {
             </div>
 
             {/* MENU SECTION */}
-            <div className="restaurant-menu-section">
+            {/* 2. Attach the reference to the target element */}
+            <div className="restaurant-menu-section" ref={menuRef}>
                 <div className="menu-header">
                     <h2>Popular Items</h2>
                     <span className="cart-counter">Cart items: {totalItems}</span>

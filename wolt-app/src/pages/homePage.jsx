@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import RestaurantCard from '../components/RestaurantCard';
 import Slider from './slider'; 
@@ -10,6 +10,8 @@ function Home() {
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [userLocation, setUserLocation] = useState(null);
     const navigate = useNavigate();
+
+    const allRestaurantsRef = useRef(null);
 
     const categories = [
         { id: 1, name: "Burgers", icon: "🍔" },
@@ -27,37 +29,46 @@ function Home() {
     ];
 
     useEffect(() => {
-        // Execute API request conditionally based on Geolocation resolution
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const lat = pos.coords.latitude;
-                const lng = pos.coords.longitude;
-                setUserLocation({ lat, lng });
-                
-                // Transmit coordinates; backend calculates and appends .distance property
-                fetch(`http://localhost:3000/api/restaurants?userLat=${lat}&userLon=${lng}`)
-                    .then(res => res.json())
-                    .then(data => setRestaurants(data))
-                    .catch(err => console.error("Error fetching restaurants:", err));
-            },
-            (err) => {
-                console.warn("Location access denied:", err);
-                
-                // Execute standard fetch if location context is blocked
-                fetch('http://localhost:3000/api/restaurants') 
-                    .then(res => res.json())
-                    .then(data => setRestaurants(data))
-                    .catch(err => console.error("Error fetching restaurants:", err));
-            }
-        );
+        const activeUser = JSON.parse(localStorage.getItem('user_session'));
+
+        if (activeUser && activeUser.latitude && activeUser.longitude) {
+            const lat = parseFloat(activeUser.latitude);
+            const lng = parseFloat(activeUser.longitude);
+            
+            setUserLocation({ lat, lng });
+            
+            // Execute concurrent fetches to capture both original order and backend distances
+            Promise.all([
+                fetch('http://localhost:3000/api/restaurants').then(res => res.json()),
+                fetch(`http://localhost:3000/api/restaurants?userLat=${lat}&userLon=${lng}`).then(res => res.json())
+            ])
+            .then(([rawRestaurants, distancedRestaurants]) => {
+                // Map the backend distances onto the unsorted base array
+                const mergedRestaurants = rawRestaurants.map(rest => {
+                    const matchingRest = distancedRestaurants.find(dr => dr.id === rest.id);
+                    return { ...rest, distance: matchingRest ? matchingRest.distance : undefined };
+                });
+                setRestaurants(mergedRestaurants);
+            })
+            .catch(err => console.error("Error fetching concurrent restaurants:", err));
+            
+        } else {
+            fetch('http://localhost:3000/api/restaurants') 
+                .then(res => res.json())
+                .then(data => setRestaurants(data))
+                .catch(err => console.error("Error fetching raw restaurants:", err));
+        }
     }, []);
 
+    // 1. All Restaurants: Maintains unsorted original order but includes distance data
     const filteredRestaurants = selectedCategory 
         ? restaurants.filter(rest => rest.category?.toLowerCase() === selectedCategory.toLowerCase()) 
         : restaurants;
 
-    // Extract pre-calculated array subset directly from API payload
-    const nearbyRestaurants = restaurants.filter(rest => rest.distance !== undefined);
+    // 2. Nearby Restaurants: Filters by 60km radius and sorts closest to furthest
+    const nearbyRestaurants = [...restaurants]
+        .filter(rest => rest.distance !== undefined && rest.distance !== null && rest.distance <= 60)
+        .sort((a, b) => a.distance - b.distance);
 
     return (
         <div className="home-container">
@@ -82,8 +93,7 @@ function Home() {
                 )} 
             />
 
-            {/* MOVED: Category Restaurants / All Restaurants */}
-            <h2 className="section-title">
+            <h2 className="section-title" ref={allRestaurantsRef}>
                 {selectedCategory ? `${selectedCategory} Restaurants` : "All Restaurants"}
             </h2>
             
@@ -104,10 +114,10 @@ function Home() {
                 <p className="no-results-msg">No restaurants found in this category.</p>
             )}
 
-            {/* MOVED: Restaurants Near You */}
-            {userLocation && nearbyRestaurants.length > 0 && (
-                <>
-                    <h2 className="section-title">Restaurants Near You</h2>
+            <h2 className="section-title">Restaurants Near You</h2>
+            
+            {userLocation ? (
+                nearbyRestaurants.length > 0 ? (
                     <Slider 
                         items={nearbyRestaurants} 
                         itemsPerPage={5}
@@ -120,7 +130,13 @@ function Home() {
                             />
                         )} 
                     />
-                </>
+                ) : (
+                    <p className="no-results-msg">No restaurants found near your location yet.</p>
+                )
+            ) : (
+                <div className="location-prompt-banner">
+                    <p>Sign up or log in to discover restaurants close to you!</p>
+                </div>
             )}
         </div>
     );
