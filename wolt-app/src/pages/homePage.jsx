@@ -1,15 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import RestaurantCard from '../components/RestaurantCard';
 import Slider from './slider'; 
 import HomeHero from '../components/HomeHero';
 import './homePage.css';
 
+// Haversine formula to calculate straight-line distance between two coordinates in kilometers
+const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    if (!lat1 || !lon1 || !lat2 || !lon2) return null;
+    const R = 6371; 
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+};
+
 function Home() { 
     const [restaurants, setRestaurants] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [userLocation, setUserLocation] = useState(null);
     const navigate = useNavigate();
+
+    const allRestaurantsRef = useRef(null);
 
     const categories = [
         { id: 1, name: "Burgers", icon: "🍔" },
@@ -29,29 +43,38 @@ function Home() {
     useEffect(() => {
         const activeUser = JSON.parse(localStorage.getItem('user_session'));
 
+        // 1. Extract location but DO NOT send to backend
         if (activeUser && activeUser.latitude && activeUser.longitude) {
-            const lat = parseFloat(activeUser.latitude);
-            const lng = parseFloat(activeUser.longitude);
-            
-            setUserLocation({ lat, lng });
-            
-            fetch(`http://localhost:3000/api/restaurants?userLat=${lat}&userLon=${lng}`)
-                .then(res => res.json())
-                .then(data => setRestaurants(data))
-                .catch(err => console.error("Error fetching restaurants:", err));
-        } else {
-            fetch('http://localhost:3000/api/restaurants') 
-                .then(res => res.json())
-                .then(data => setRestaurants(data))
-                .catch(err => console.error("Error fetching restaurants:", err));
+            setUserLocation({ 
+                lat: parseFloat(activeUser.latitude), 
+                lng: parseFloat(activeUser.longitude) 
+            });
         }
+
+        // 2. Fetch raw, unsorted array from the database
+        fetch('http://localhost:3000/api/restaurants')
+            .then(res => res.json())
+            .then(data => setRestaurants(data))
+            .catch(err => console.error("Error fetching restaurants:", err));
     }, []);
 
-    const filteredRestaurants = selectedCategory 
-        ? restaurants.filter(rest => rest.category?.toLowerCase() === selectedCategory.toLowerCase()) 
-        : restaurants;
+    // 3. Calculate distance for EVERY restaurant first
+    const restaurantsWithDistance = restaurants.map(rest => ({
+        ...rest,
+        distance: userLocation 
+            ? calculateDistance(userLocation.lat, userLocation.lng, rest.latitude, rest.longitude) 
+            : null
+    }));
 
-    const nearbyRestaurants = restaurants.filter(rest => rest.distance !== undefined);
+    // 4. Apply category filters (Remains Unsorted)
+    const filteredRestaurants = selectedCategory 
+        ? restaurantsWithDistance.filter(rest => rest.category?.toLowerCase() === selectedCategory.toLowerCase()) 
+        : restaurantsWithDistance;
+
+    // 5. Filter by radius AND sort ascending by distance for the Nearby section
+    const nearbyRestaurants = restaurantsWithDistance
+        .filter(rest => rest.distance !== null && rest.distance <= 60)
+        .sort((a, b) => a.distance - b.distance);
 
     return (
         <div className="home-container">
@@ -76,7 +99,7 @@ function Home() {
                 )} 
             />
 
-            <h2 className="section-title">
+            <h2 className="section-title" ref={allRestaurantsRef}>
                 {selectedCategory ? `${selectedCategory} Restaurants` : "All Restaurants"}
             </h2>
             
@@ -97,7 +120,6 @@ function Home() {
                 <p className="no-results-msg">No restaurants found in this category.</p>
             )}
 
-            {/* --- REFACTORED NEARBY SECTION --- */}
             <h2 className="section-title">Restaurants Near You</h2>
             
             {userLocation ? (
