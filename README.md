@@ -71,32 +71,22 @@ http://localhost:5173
 
 At this point, the WoltApp application should be available and ready to use.
 
-
-## (Team Contributions)
-
-### Mariam
-* **Architecture & Theming:** Initialized the core React app and created the global Wolt-inspired layout and CSS theme.
-* **Navigation & Landing UI:** Implemented responsive guest/user navbars, the public landing page, and the main hero banner.
-* **Admin CRUD & Uploads:** Built the restaurant management panels (Add/Edit/Delete) and integrated backend `multer` middleware for image uploads.
-
-### Karam
-* **Data Seeding & Home Layout:** Engineered the primary homepage matrix and built the backend infrastructure to seed initial application data on startup.
-* **Storefront & Product Views:** Crafted the restaurant storefront page layouts, product dynamic grids, and menu display tracks.
-* **Admin UI & Optimization:** Implemented frontend admin layouts for product catalog maintenance and streamlined static asset delivery pipelines.
-
-### Eyad
-* **Authentication & JWT:** Integrated secure JWT login/registration workflows across the client and server layers to protect restricted application views.
-* **User Identity UI:** Designed and validated the user Sign-In and Sign-Up page components, connecting them directly to the backend API.
-* **Cart & Order Tracking:** Developed the shopping bag system for real-time item collection and implemented the custom Order History page layout.
-
-
 ## Application Previews
 
-<img width="1956" height="1612" alt="myapp3" src="https://github.com/user-attachments/assets/581a52d3-cea1-4bb6-8f6c-56aaee560599" />
-<img width="990" height="1402" alt="myapp2" src="https://github.com/user-attachments/assets/ecc28385-690b-47cf-95ed-a8379e3c2eb8" />
-<img width="1600" height="903" alt="myapp1" src="https://github.com/user-attachments/assets/5f744429-74be-418b-950b-f116c2d60d30" />
+<img src="https://github.com/user-attachments/assets/5f744429-74be-418b-950b-f116c2d60d30" alt="myapp1" width="500" />
 
+<img src="https://github.com/user-attachments/assets/ecc28385-690b-47cf-95ed-a8379e3c2eb8" alt="myapp2" width="500" />
 
+<img src="https://github.com/user-attachments/assets/581a52d3-cea1-4bb6-8f6c-56aaee560599" alt="myapp3" width="500" />
+
+## Working Process
+
+Our team strictly followed Agile methodologies and integrated Git-JIRA workflows to collaborate effectively throughout this project:
+
+* **Agile & JIRA Sprint Management:** We organized our development cycle into a formal Sprint, breaking down requirements into Epics, User Stories, and Tasks. We held status meetings twice a week to log project insights and map task dependencies ("is blocked by").
+* **Dynamic Task Board Tracking:** Work items were monitored in real-time across custom status columns (`Backlog`, `In Progress`, `Code Review`, and `Done`). Tasks were always assigned to the active developer before work began.
+* **Feature Branching & Git Integration:** We maintained a stable `main` branch and isolated all new developments within separate feature branches. Each branch was named using its corresponding JIRA issue ID to automatically sync code updates with our JIRA workspace.
+* **Mandatory Pull Requests & Code Reviews:** To safeguard code quality, branches were never merged directly. Finishing a task required opening a Pull Request, moving the JIRA issue to `Code Review`, and obtaining manual reviews and explicit sign-offs from all other team members.
 
 
 
