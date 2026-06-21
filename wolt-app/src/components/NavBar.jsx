@@ -94,12 +94,11 @@ function Navbar({ theme, toggleTheme, user, setUser, setIsAuthenticated }) {
               <img src="/logo.svg" alt="Wolt" style={{ height: '32px', display: 'block' }} />
             </Link>
 
-            <div className="location-picker" onClick={() => navigate('/')}>
+            <div className="location-picker">
               <div className="location-icon-container">
                 <i className="bi bi-geo-alt-fill location-icon"></i>
               </div>
               <span className="location-text">{currentLocation}</span>
-              <i className="bi bi-caret-down-fill location-dropdown-arrow"></i>
             </div>
           </div>
 
