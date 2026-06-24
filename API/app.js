@@ -3,20 +3,16 @@ const cors = require('cors');
 const app = express();
 const path = require('path');
 const PORT = 3000;
+const connectDB = require('./config/db');
 
 // --- DATABASE SEEDING CONFIGURATION ---
 const seedData = require('./seedData');
 const RestaurantModel = require('./models/restaurants'); 
-const ProductModel = require('./models/products');
-const UserModel = require('./models/user'); 
+const ProductModel = require('./models/products'); 
 const initialData = seedData();
 
 initialData.restaurants.forEach(r => RestaurantModel.restaurants.push(r));
 initialData.products.forEach(p => ProductModel.products.push(p));
-
-if (UserModel.users) {
-    initialData.users.forEach(u => UserModel.users.push(u));
-}
 
 console.log(`[SYSTEM] Database seeded: ${initialData.restaurants.length} Restaurants, ${initialData.products.length} Products, ${initialData.users.length} Admin User.`);
 
@@ -54,7 +50,10 @@ app.use('/api/tokens', tokenRoutes);
 // 5. Initialize the TCP connection to the C++ server
 tcpService.connectToServer();
 
-// 6. Start the server
+// 6. Initialize MongoDB connection
+connectDB();
+
+// 7. Start the server
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`[WEB SERVER] Successfully listening on port ${PORT}`);
 });

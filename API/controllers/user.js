@@ -59,15 +59,15 @@ const createUser = (req, res) => {
 
         try {
             // Business Logic Checks (Duplicates)
-            if (email && User.findByEmail(email)) {
+            if (email && await User.findByEmail(email)) {
                 if (profileImage && fs.existsSync(profileImage)) fs.unlinkSync(profileImage);
                 return res.status(400).json({ "error": "User with the provided email already exists!" });
             }
-            if (phonenumber && User.findByPhoneNumber(phonenumber)) {
+            if (phonenumber && await User.findByPhoneNumber(phonenumber)) {
                 if (profileImage && fs.existsSync(profileImage)) fs.unlinkSync(profileImage);
                 return res.status(400).json({ "error": "User with the provided phone number already exists!" });
             }
-            if (User.findByUsername(username)) {
+            if (await User.findByUsername(username)) {
                 if (profileImage && fs.existsSync(profileImage)) fs.unlinkSync(profileImage);
                 return res.status(400).json({ "error": "User with the provided username already exists!" });
             }
@@ -80,7 +80,7 @@ const createUser = (req, res) => {
             const parsedLng = longitude ? parseFloat(longitude) : null;
 
             // Save to in-memory store
-            const newUser = User.create(id, { 
+            const newUser = await User.createUser(id, { 
                 username, 
                 password, 
                 email, 
@@ -105,12 +105,12 @@ const createUser = (req, res) => {
 };
 
 // 2. Method to get a specific user's details
-const getUser = (req, res) => {
+const getUser = async (req, res) => {
     const { id } = req.params;
 
     try {
         // Fetch data instantly from your volatile array layer 
-        const user = User.findById(id);
+        const user = await User.findById(id);
 
         // If the array search returns null, immediately response with a 404
         if (!user) {
@@ -126,7 +126,7 @@ const getUser = (req, res) => {
 };
 
 // 3. Method to validate credentials and return a token session ID
-const loginUser = (req, res) => {
+const loginUser = async (req, res) => {
     let { username, password } = req.body;
 
     // Trim structural username keys safely
@@ -142,7 +142,7 @@ const loginUser = (req, res) => {
 
     try {
         // Lookup the user profile record by username
-        const user = User.findByUsername(username);
+        const user = await User.findByUsername(username);
         
         // Match user existence and strictly check raw password match
         if (!user || user.password !== password) {
