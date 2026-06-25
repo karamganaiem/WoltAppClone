@@ -1,5 +1,55 @@
-// In-memory data store (volatile list - wiped upon server restart)
-const users = [];
+const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema({
+    id: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    username: {
+        type: String,
+        required: true,
+        unique: true,
+        trim: true
+    },
+    password: {
+        type: String,
+        required: true
+    },
+    email: {
+        type: String,
+        unique: true,
+        sparse: true,
+        trim: true
+    },
+    phonenumber: {
+        type: String,
+        unique: true,
+        sparse: true,
+        trim: true
+    },
+    profileImage: {
+        type: String,
+        default: null
+    },
+    role: {
+        type: String,
+        enum: ['user', 'restaurantOwner', 'admin'],
+        default: 'user'
+    },
+    latitude: {
+        type: Number,
+        default: null
+    },
+    longitude: {
+        type: Number,
+        default: null
+    }
+}, {
+    timestamps: true
+});
+
+const User = mongoose.model('User', userSchema);
 
 /**
  * Validation Logic
@@ -85,45 +135,62 @@ const validateUserInput = (data) => {
  */
 
 // Find a user by their unique ID
-const findById = (id) => {
-    return users.find(user => user.id === id) || null;
+const findById = async (id) => {
+    return await User.findOne({ id });
 };
 
 // Find a user by their unique username
-const findByUsername = (username) => {
+const findByUsername = async (username) => {
     if (!username) return null;
-    return users.find(user => user.username.toLowerCase() === username.trim().toLowerCase()) || null;
+
+    return await User.findOne({
+        username: username.trim()
+    });
 };
 
 // Find a user by their unique email
-const findByEmail = (email) => {
+const findByEmail = async (email) => {
     if (!email) return null;
-    return users.find(user => user.email.toLowerCase() === email.trim().toLowerCase()) || null;
+
+    return await User.findOne({
+        email: email.trim()
+    });
 };
 
 // Find a user by their unique phone number 
-const findByPhoneNumber = (phonenumber) => {
+const findByPhoneNumber = async (phonenumber) => {
     if (!phonenumber) return null;
-    return users.find(user => user.phonenumber.trim() === phonenumber.trim()) || null;
+
+    return await User.findOne({
+        phonenumber: phonenumber.trim()
+    });
 };
 
 // Create and store a new user safely
-const create = (id, userData) => {
-    const newUser = {
-        id: id,
+const createUser = async (id, userData) => {
+    const newUser = new User({
+        id,
         username: userData.username.trim(),
-        password: userData.password, // Keep intact without forcing a premature trim 
-        email: userData.email ? userData.email.trim() : null,
-        phonenumber: userData.phonenumber ? userData.phonenumber.trim() : null,
-        profileImage: userData.profileImage ? userData.profileImage.trim() : null,
+        password: userData.password,
+        email: userData.email
+            ? userData.email.trim()
+            : null,
+        phonenumber: userData.phonenumber
+            ? userData.phonenumber.trim()
+            : null,
+        profileImage: userData.profileImage
+            ? userData.profileImage.trim()
+            : null,
         role: userData.role || 'user',
-        latitude: userData.latitude ? Number(userData.latitude) : null,
-        longitude: userData.longitude ? Number(userData.longitude) : null
-    };
+        latitude: userData.latitude
+            ? Number(userData.latitude)
+            : null,
+        longitude: userData.longitude
+            ? Number(userData.longitude)
+            : null
+    });
 
-    // Save to volatile in-memory list
-    users.push(newUser);
-    return newUser;
+    return await newUser.save();
 };
 
 // Export functions directly as a clean data-access object 
@@ -133,5 +200,5 @@ module.exports = {
     findByUsername,
     findByEmail,
     findByPhoneNumber, 
-    create
+    createUser
 };

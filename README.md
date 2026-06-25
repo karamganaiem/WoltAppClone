@@ -23,6 +23,35 @@ This full-stack application connects a dynamic client interface to a high-perfor
 * **Session Issuance:** Registering a profile (`POST /api/users`) or authenticating a user identity session (`POST /api/tokens`) dynamically returns a temporary JSON Web Token (JWT).
 * **Token Injection:** The client caches this token locally and securely embeds it as a Bearer string inside the HTTP `Authorization` headers for all authenticated network resource requests.
 
+### 4. User Database Architecture
+
+User profiles are persisted using MongoDB and Mongoose to ensure data remains available across application restarts and container rebuilds.
+
+#### User Schema
+
+| Field | Type | Description |
+|---------|---------|---------|
+| id | String | Application-level unique user identifier |
+| username | String | Unique username used for authentication |
+| password | String | User password |
+| email | String | Optional unique email address |
+| phonenumber | String | Optional unique phone number |
+| profileImage | String | Path to the uploaded profile image |
+| role | String | User role (`user`, `restaurantOwner`, `admin`) |
+| latitude | Number | User latitude coordinate |
+| longitude | Number | User longitude coordinate |
+| createdAt | Date | Automatically generated creation timestamp |
+| updatedAt | Date | Automatically generated update timestamp |
+
+#### Entity Relationships
+
+* A User can authenticate through the Login API and receive a JWT token.
+* A User can place Orders that are associated with the user's unique identifier.
+* A User's geographic coordinates are used for restaurant distance calculations and sorting.
+* User records are stored in MongoDB collections through Mongoose document models.
+
+---
+
 ---
 
 

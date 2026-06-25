@@ -39,3 +39,6 @@ npm-debug.log
 # =========================================
 # Mac OS junk (just in case)
 .DS_Store
+
+
+.env
