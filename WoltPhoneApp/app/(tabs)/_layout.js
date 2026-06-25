@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, Platform } from 'react-native';
 
 export default function TabsLayout() {
   return (
@@ -9,9 +9,12 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: '#7f8c8d',
         tabBarStyle: {
           backgroundColor: '#ffffff',
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 8,
+          borderTopWidth: 1,
+          borderTopColor: '#f2f2f2',
+          // Lift up the bar comfortably above the system navigation indicator
+          height: Platform.OS === 'ios' ? 85 : 75,
+          paddingBottom: Platform.OS === 'ios' ? 24 : 16,
+          paddingTop: 10,
         },
         tabBarLabelStyle: {
           fontSize: 11,
@@ -62,7 +65,7 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   unicodeIcon: {
-    fontSize: 20,
+    fontSize: 22,
     textAlign: 'center',
   }
 });

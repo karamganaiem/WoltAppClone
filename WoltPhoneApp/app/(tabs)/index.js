@@ -38,14 +38,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#ffffff',
   },
-  headerContainer: {
+headerContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 12,
-    // This dynamically adds padding on Android to push the content below the status bar icons
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight + 12 : 12,
+    paddingTop: 12, // Simply change this from the formula to a clean 12
     backgroundColor: '#ffffff',
   },
   locationPill: {
