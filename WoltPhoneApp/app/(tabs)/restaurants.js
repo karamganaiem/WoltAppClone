@@ -1,4 +1,11 @@
+import React from 'react';
 import { View, Text } from 'react-native';
-export default function Restaurants() {
-  return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><Text>Restaurants Screen</Text></View>;
+import { globalStyles as styles } from '../../styles/discovery.styles';
+
+export default function RestaurantsScreen() {
+  return (
+    <View style={styles.centerFallback}>
+      <Text style={styles.fallbackText}>Restaurants Screen</Text>
+    </View>
+  );
 }

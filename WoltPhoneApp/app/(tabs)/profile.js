@@ -1,4 +1,11 @@
+import React from 'react';
 import { View, Text } from 'react-native';
-export default function profile() {
-  return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><Text>profile Screen</Text></View>;
+import { globalStyles as styles } from '../../styles/discovery.styles';
+
+export default function ProfileScreen() {
+  return (
+    <View style={styles.centerFallback}>
+      <Text style={styles.fallbackText}>Profile Screen</Text>
+    </View>
+  );
 }
