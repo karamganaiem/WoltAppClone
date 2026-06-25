@@ -1,95 +1,99 @@
 const Order = require('../models/orders');
 const User = require('../models/user');
-const crypto = require('crypto');
 
-// Create a new order and store it in memory
-const createOrder = (req, res) => {
-    const userId = req.headers['user-id'];
+// Create a new order
+const createOrder = async (req, res) => {
+    try {
+        const userId = req.headers['user-id'];
+        
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
 
-    const user = User.findById(userId);
+        const orderData = {
+            userId: userId,
+            items: req.body.items || []
+        };
 
-    if (!user) {
-        return res.status(404).json({
-            error: 'User not found'
-        });
+        const order = await Order.create(orderData);
+        return res.status(201).json(order);
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
     }
-
-    const order = {
-        id: crypto.randomUUID(),
-        userId: userId,
-        items: req.body.items || []
-    };
-
-    Order.create(order);
-
-    return res.status(201).json(order);
 };
 
-// Return all orders currently stored in memory
-const getOrders = (req, res) => {
-    const userId = req.headers['user-id'];
+// Return all orders for a user
+const getOrders = async (req, res) => {
+    try {
+        const userId = req.headers['user-id'];
+        
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
 
-    const user = User.findById(userId);
-
-    if (!user) {
-        return res.status(404).json({
-            error: 'User not found'
-        });
+        const orders = await Order.findByUserId(userId);
+        return res.json(orders);
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
     }
-
-    return res.json(Order.findByUserId(userId));
 };
 
 // Return a specific order by id
-const getOrderById = (req, res) => {
-    const { id } = req.params;
-    const userId = req.headers['user-id'];
+const getOrderById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.headers['user-id'];
 
-    const order = Order.findById(id);
+        const order = await Order.findById(id);
 
-    if (!order || order.userId !== userId) {
-        return res.status(404).json({
-            error: 'Order not found'
-        });
+        if (!order || order.userId !== userId) {
+            return res.status(404).json({ error: 'Order not found' });
+        }
+
+        return res.status(200).json(order);
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
     }
-
-    return res.status(200).json(order);
 };
 
 // Update an existing order
-const updateOrder = (req, res) => {
-    const { id } = req.params;
-    const userId = req.headers['user-id'];
+const updateOrder = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.headers['user-id'];
 
-    const order = Order.findById(id);
+        const order = await Order.findById(id);
 
-    if (!order || order.userId !== userId) {
-        return res.status(404).json({
-            error: 'Order not found'
-        });
+        if (!order || order.userId !== userId) {
+            return res.status(404).json({ error: 'Order not found' });
+        }
+
+        await Order.update(id, req.body);
+        return res.status(204).send();
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
     }
-
-    Order.update(id, req.body);
-
-    return res.status(204).send();
 };
 
 // Delete an existing order
-const deleteOrder = (req, res) => {
-    const { id } = req.params;
-    const userId = req.headers['user-id'];
+const deleteOrder = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.headers['user-id'];
 
-    const order = Order.findById(id);
+        const order = await Order.findById(id);
 
-    if (!order || order.userId !== userId) {
-        return res.status(404).json({
-            error: 'Order not found'
-        });
+        if (!order || order.userId !== userId) {
+            return res.status(404).json({ error: 'Order not found' });
+        }
+
+        await Order.remove(id);
+        return res.status(204).send();
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
     }
-
-    Order.remove(id);
-
-    return res.status(204).send();
 };
 
 module.exports = {

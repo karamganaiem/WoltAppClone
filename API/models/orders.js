@@ -1,49 +1,57 @@
-// In-memory order storage
-const orders = [];
+const mongoose = require('mongoose');
+
+// Mongoose schema and model replacing in-memory storage
+const orderSchema = new mongoose.Schema({
+    userId: { type: String, required: true },
+    items: { type: Array, default: [] }
+}, { timestamps: true });
+
+const Order = mongoose.model('Order', orderSchema);
 
 // Create and store a new order
-const create = (order) => {
-    orders.push(order);
-    return order;
+const create = async (order) => {
+    const newOrder = await Order.create(order);
+    return newOrder;
 };
 
 // Return all stored orders
-const getAll = () => {
-    return orders;
+const getAll = async () => {
+    return await Order.find();
 };
 
 // Return all orders belonging to a specific user
-const findByUserId = (userId) => {
-    return orders.filter(order => order.userId === userId);
+const findByUserId = async (userId) => {
+    return await Order.find({ userId: userId });
 };
 
 // Find a specific order by its unique identifier
-const findById = (id) => {
-    return orders.find(order => order.id === id) || null;
+const findById = async (id) => {
+    const order = await Order.findById(id);
+    return order || null;
 };
 
 // Update an existing order
-const update = (id, updatedData) => {
-    const order = findById(id);
+const update = async (id, updatedData) => {
+    const order = await findById(id);
 
     if (!order) {
         return null;
     }
 
-    Object.assign(order, updatedData);
+    const updatedOrder = await Order.findByIdAndUpdate(id, updatedData, { new: true });
 
-    return order;
+    return updatedOrder;
 };
 
 // Remove an order from storage
-const remove = (id) => {
-    const index = orders.findIndex(order => order.id === id);
+const remove = async (id) => {
+    const order = await findById(id);
 
-    if (index === -1) {
+    if (!order) {
         return false;
     }
 
-    orders.splice(index, 1);
+    await Order.findByIdAndDelete(id);
 
     return true;
 };
