@@ -1,59 +1,87 @@
-// In-memory product storage
-const products = [];
+const mongoose = require('mongoose');
+
+const productSchema = new mongoose.Schema({
+    restaurantId: { 
+        type: String, // Maps to the restaurant identifier
+        required: true,
+        index: true 
+    },
+    name: { 
+        type: String, 
+        required: true,
+        trim: true 
+    },
+    description: { 
+        type: String, 
+        default: '' 
+    },
+    price: { 
+        type: Number, 
+        required: true,
+        min: 0 
+    },
+    imageUrl: { 
+        type: String, 
+        default: '' 
+    },
+    category: { 
+        type: String, 
+        required: true 
+    }
+}, { versionKey: false });
+
+const ProductModel = mongoose.model('Product', productSchema);
+
+// --- Async Database Wrapper Operations ---
 
 // Return all stored products
-const getAll = () => {
-    return products;
+const getAll = async () => {
+    return await ProductModel.find({});
 };
 
 // Return all products belonging to a restaurant
-const findByRestaurantId = (restaurantId) => {
-    return products.filter(product => product.restaurantId === restaurantId);
+const findByRestaurantId = async (restaurantId) => {
+    return await ProductModel.find({ restaurantId });
 };
 
-// Find a specific product by id
-const findById = (id) => {
-    return products.find(product => product.id === id) || null;
+// Find a specific product by its native MongoDB identifier (_id)
+const findById = async (id) => {
+    return await ProductModel.findById(id);
 };
 
 // Return all products matching a specific category
-const findByCategory = (category) => {
-    return products.filter(product => product.category === category);
+const findByCategory = async (category) => {
+    return await ProductModel.find({ category });
 };
 
 // Create and store a new product
-const create = (product) => {
-    products.push(product);
-    return product;
+const create = async (productData) => {
+    const product = new ProductModel(productData);
+    return await product.save();
 };
 
-// Update an existing product
-const update = (id, data) => {
-    const product = findById(id);
-    if (!product) return null;
-    Object.assign(product, data);
-    return product;
+// Update an existing product using its native _id
+const update = async (id, data) => {
+    return await ProductModel.findByIdAndUpdate(
+        id, 
+        { $set: data }, 
+        { new: true }
+    );
 };
 
-// Remove a product
-const remove = (id) => {
-    const index = products.findIndex(product => product.id === id);
-    if (index === -1) return false;
-    products.splice(index, 1);
-    return true;
+// Remove a product using its native _id
+const remove = async (id) => {
+    const result = await ProductModel.findByIdAndDelete(id);
+    return result !== null;
 };
 
 // Remove all products belonging to a restaurant
-const removeByRestaurantId = (restaurantId) => {
-    for (let i = products.length - 1; i >= 0; i--) {
-        if (products[i].restaurantId === restaurantId) {
-            products.splice(i, 1);
-        }
-    }
+const removeByRestaurantId = async (restaurantId) => {
+    await ProductModel.deleteMany({ restaurantId });
 };
 
 module.exports = {
-    products, // Exported for the seed script
+    ProductModel,
     getAll,
     findByRestaurantId,
     findById,
