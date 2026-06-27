@@ -1,53 +1,62 @@
-const restaurants = [];
+const mongoose = require('mongoose');
 
-// Return all restaurants
-const getAll = () => {
-    return restaurants;
-};
-
-// Find restaurant by id
-const findById = (id) => {
-    return restaurants.find(
-        restaurant => restaurant.id === id
-    ) || null;
-};
-
-// Create and store a new restaurant
-const create = (restaurant) => {
-    restaurants.push(restaurant);
-    return restaurant;
-};
-
-// Update restaurant details
-const update = (id, data) => {
-    const restaurant = findById(id);
-
-    if (!restaurant) {
-        return null;
+const restaurantSchema = new mongoose.Schema({
+    name: { 
+        type: String, 
+        required: true, 
+        trim: true 
+    },
+    description: { 
+        type: String, 
+        default: '' 
+    },
+    latitude: { 
+        type: Number, 
+        default: null 
+    },
+    longitude: { 
+        type: Number, 
+        default: null 
+    },
+    imageUrl: { 
+        type: String, 
+        default: '' 
+    },
+    category: { 
+        type: String, 
+        required: true 
     }
+}, { versionKey: false });
 
-    Object.assign(restaurant, data);
+const RestaurantModel = mongoose.model('Restaurant', restaurantSchema);
 
-    return restaurant;
+// --- Async Database Wrapper Operations ---
+
+const getAll = async () => {
+    return await RestaurantModel.find({});
 };
 
-// Delete restaurant
-const remove = (id) => {
-    const index = restaurants.findIndex(
-        restaurant => restaurant.id === id
-    );
+const findById = async (id) => {
+    // Looks up the document using MongoDB's native unique identifier system
+    return await RestaurantModel.findById(id);
+};
 
-    if (index === -1) {
-        return false;
-    }
+const create = async (restaurantData) => {
+    const restaurant = new RestaurantModel(restaurantData);
+    return await restaurant.save();
+};
 
-    restaurants.splice(index, 1);
+const update = async (id, data) => {
+    return await RestaurantModel.findByIdAndUpdate(id, { $set: data }, { new: true });
+};
 
-    return true;
+const remove = async (id) => {
+    const result = await RestaurantModel.findByIdAndDelete(id);
+    return result !== null;
 };
 
 module.exports = {
-    restaurants, // CRITICAL: Exported so app.js can inject the seed data
+    RestaurantModel, // Exported if app.js needs to cleanly inject direct seed values
     getAll,
     findById,
     create,

@@ -11,9 +11,23 @@ const RestaurantModel = require('./models/restaurants');
 const ProductModel = require('./models/products'); 
 const initialData = seedData();
 
-initialData.restaurants.forEach(r => RestaurantModel.restaurants.push(r));
-initialData.products.forEach(p => ProductModel.products.push(p));
+const seedDatabase = async () => {
+    try {
+        console.log("[SYSTEM] Beginning database seeding process...");
 
+        // 1. Clear out old data to prevent duplicate keys on unique fields
+        await RestaurantModel.deleteMany({});
+        await ProductModel.deleteMany({});
+        // If you are seeding users too: await UserModel.deleteMany({});
+        
+        // 2. Properly save your arrays of objects straight into MongoDB
+        await RestaurantModel.insertMany(initialData.restaurants);
+        await ProductModel.insertMany(initialData.products);
+        // If you are seeding users too: await UserModel.insertMany(initialData.users);
+    } catch (err) {
+        console.error('[SYSTEM] Error during database seeding:', err.message);
+    }
+};
 console.log(`[SYSTEM] Database seeded: ${initialData.restaurants.length} Restaurants, ${initialData.products.length} Products, ${initialData.users.length} Admin User.`);
 
 // 1. Import the TCP service bridge
