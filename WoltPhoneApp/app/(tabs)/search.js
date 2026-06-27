@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { globalStyles as styles } from '../../styles/discovery.styles';
+import { globalStyles as styles } from '../../styles/_layout.styles';
 
 export default function SearchScreen() {
   return (
     <View style={styles.centerFallback}>
-      <Text style={styles.fallbackText}>Search Screen</Text>
+      <Text style={styles.fallbackText}>SEARCH</Text>
     </View>
   );
 }
