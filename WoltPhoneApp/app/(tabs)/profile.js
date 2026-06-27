@@ -16,7 +16,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.welcomeGreeting}>Hi khaled!</Text>
+      <Text style={styles.welcomeGreeting}>Hi MARIAM!</Text>
 
       {/* 2. ACCOUNT BANNER CARD - Tapping navigates to Account/Info screen */}
       <TouchableOpacity 
@@ -29,7 +29,7 @@ export default function ProfileScreen() {
             <Text style={styles.avatarText}>KS</Text>
           </View>
           <View style={styles.userInfoTextGroup}>
-            <Text style={styles.profileName}>khaled sabri</Text>
+            <Text style={styles.profileName}>Mariam Amer</Text>
             <Text style={styles.orderCountSub}>50+ orders</Text>
           </View>
         </View>
