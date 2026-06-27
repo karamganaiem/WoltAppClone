@@ -1,21 +1,27 @@
 const Product = require('../models/products');
 const Restaurant = require('../models/restaurants');
 
-const globalSearch = (req, res) => {
+const globalSearch = async (req, res) => {
     try {
-        const searchTerm = req.params.query.toLowerCase();
+        const searchTerm = req.params.query;
+        // Native MongoDB case-insensitive regex search pattern
+        const searchRegex = new RegExp(searchTerm, 'i');
 
         // Safely search Products (falling back to empty string if missing)
-        const matchedProducts = Product.getAll().filter(product => 
-            (product.name || "").toLowerCase().includes(searchTerm) || 
-            (product.description || "").toLowerCase().includes(searchTerm)
-        );
+        const matchedProducts = await Product.find({
+            $or: [
+                { name: { $regex: searchRegex } },
+                { description: { $regex: searchRegex } }
+            ]
+        });
 
         // Safely search Restaurants
-        const matchedRestaurants = Restaurant.getAll().filter(restaurant => 
-            (restaurant.name || "").toLowerCase().includes(searchTerm) || 
-            (restaurant.description || "").toLowerCase().includes(searchTerm)
-        );
+        const matchedRestaurants = await Restaurant.find({
+            $or: [
+                { name: { $regex: searchRegex } },
+                { description: { $regex: searchRegex } }
+            ]
+        });
 
         res.status(200).json({
             restaurants: matchedRestaurants,
@@ -29,4 +35,4 @@ const globalSearch = (req, res) => {
 
 module.exports = {
     globalSearch
-}; 
+};
