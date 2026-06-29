@@ -3,6 +3,9 @@ import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { profileStyles as styles } from '../../styles/profile.styles';
 
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 export default function ProfileScreen() {
   const router = useRouter();
 
@@ -44,6 +47,17 @@ export default function ProfileScreen() {
       params: { token: token } // Make sure workspace also gets the memory token!
     });
   };
+
+  const handleLogout = async () => {
+  try {
+    await AsyncStorage.removeItem('token');
+    await AsyncStorage.removeItem('user_session');
+
+    router.replace('/login');
+  } catch (error) {
+    console.error('Logout failed:', error);
+  }
+};
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -99,6 +113,14 @@ export default function ProfileScreen() {
         </TouchableOpacity>
 
       </View>
+
+      <TouchableOpacity
+        style={styles.logoutButton}
+        activeOpacity={0.7}
+        onPress={handleLogout}
+      >
+  <Text style={styles.logoutText}>Log out</Text>
+</TouchableOpacity>
 
     </ScrollView>
   );

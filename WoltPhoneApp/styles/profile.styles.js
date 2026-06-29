@@ -101,5 +101,20 @@ export const profileStyles = StyleSheet.create({
     fontSize: 22,
     color: '#8e8e93',
     fontWeight: '300',
-  }
+  },
+  logoutButton: {
+  marginTop: 32,
+  marginHorizontal: 20,
+  marginBottom: 40,
+  paddingVertical: 16,
+  borderRadius: 14,
+  backgroundColor: '#F44336',
+  alignItems: 'center',
+},
+
+logoutText: {
+  color: '#FFFFFF',
+  fontSize: 16,
+  fontWeight: '700',
+},
 });

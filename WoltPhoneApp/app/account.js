@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { accountStyles as styles } from '../styles/account.styles';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function AccountScreen() {
   const router = useRouter();
@@ -19,9 +20,16 @@ export default function AccountScreen() {
     return name.slice(0, 2).toUpperCase();
   };
 
-  const handleSignOut = () => {
-    router.replace('/'); 
-  };
+  const handleSignOut = async () => {
+      try {
+    await AsyncStorage.removeItem('token');
+    await AsyncStorage.removeItem('user_session');
+
+    router.replace('/login');
+  } catch (error) {
+    console.error('Logout failed:', error);
+  }
+};
 
   return (
     <View style={styles.container}>
