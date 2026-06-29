@@ -21,7 +21,7 @@ export default function AccountScreen() {
   };
 
   const handleSignOut = async () => {
-  try {
+      try {
     await AsyncStorage.removeItem('token');
     await AsyncStorage.removeItem('user_session');
 
