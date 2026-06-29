@@ -5,6 +5,7 @@ export const COLORS = {
   textLight: '#ffffff',     // White text
   textMuted: '#7f8c8d',     // Grey descriptors & inactive tabs
   background: '#ffffff',    // App baseline background
+  card: '#ffffff',
   surface: '#f5f6f7',       // Pill backgrounds
   border: '#f2f2f2',        // Tab boundary lines
 };
