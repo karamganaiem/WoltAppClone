@@ -2,18 +2,9 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { styles } from '../styles/RestaurantCard.styles';
 
-interface RestaurantCardProps {
-  name: string;
-  description: string;
-  category: string;
-  image: string;
-  distance: number;
-  onPress?: () => void;
-}
-
 // Map category strings to specific hex colors
-const getCategoryColor = (category: string) => {
-  const colors: { [key: string]: string } = {
+const getCategoryColor = (category) => {
+  const colors = {
     'Burgers': '#ef4444',   // Red
     'Pizza': '#f97316',     // Orange
     'Sushi': '#3b82f6',     // Blue
@@ -27,7 +18,7 @@ const getCategoryColor = (category: string) => {
   return colors[category] || '#6b7280'; // Default gray if category isn't in the list
 };
 
-export const RestaurantCard: React.FC<RestaurantCardProps> = ({
+export const RestaurantCard = ({
   name,
   description,
   category,
