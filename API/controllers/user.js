@@ -1,5 +1,4 @@
 const User = require('../models/user');
-const crypto = require('crypto');
 const { generateToken } = require('../utils/auth'); 
 
 const multer = require('multer');
@@ -72,15 +71,12 @@ const createUser = (req, res) => {
                 return res.status(400).json({ "error": "User with the provided username already exists!" });
             }
 
-            // --- GENERATE UUID NATIVELY USING CRYPTO ---
-            const id = crypto.randomUUID(); 
-
             // Convert raw location strings to float coordinates
             const parsedLat = latitude ? parseFloat(latitude) : null;
             const parsedLng = longitude ? parseFloat(longitude) : null;
 
             // Save to in-memory store
-            const newUser = await User.createUser(id, { 
+            const newUser = await User.createUser({ 
                 username, 
                 password, 
                 email, 
@@ -92,7 +88,7 @@ const createUser = (req, res) => {
             });
 
             // Set Headers and respond according to Exercise guidelines
-            res.setHeader('Location', `/api/users/${newUser.id}`);
+            res.setHeader('Location', `/api/users/${newUser._id}`);
             return res.status(201).json(newUser);
 
         } catch (err) {

@@ -1,11 +1,6 @@
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
-    id: {
-        type: String,
-        required: true,
-        unique: true
-    },
     username: {
         type: String,
         required: true,
@@ -136,7 +131,7 @@ const validateUserInput = (data) => {
 
 // Find a user by their unique ID
 const findById = async (id) => {
-    return await User.findOne({ id });
+    return await User.findById(id);
 };
 
 // Find a user by their unique username
@@ -167,9 +162,8 @@ const findByPhoneNumber = async (phonenumber) => {
 };
 
 // Create and store a new user safely
-const createUser = async (id, userData) => {
+const createUser = async (userData) => {
     const newUser = new User({
-        id,
         username: userData.username.trim(),
         password: userData.password,
         email: userData.email

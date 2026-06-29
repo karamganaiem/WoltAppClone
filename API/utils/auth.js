@@ -5,13 +5,13 @@ const generateToken = (userData) => {
     try {        
         const user = userData.user || userData;  // Flexible check if object is wrapped or flat
 
-        if (!user || (!user._id && !user.id)) {
+        if (!user || !user._id) {
             throw new Error("Invalid user object: missing unique id");
         }
 
         // CRITICAL: Construct payload with all exact fields required by your frontend profile page
         const payload = {
-            id: (user._id || user.id).toString(),  
+            id: user._id.toString(),  
             username: user.username,
             email: user.email,
             phonenumber: user.phonenumber,
