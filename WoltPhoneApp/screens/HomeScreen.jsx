@@ -40,8 +40,8 @@ const MOCK_RESTAURANTS = [
   },
 ];
 
-export const HomeScreen: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+export const HomeScreen = () => {
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
   const activeCategoryName = selectedCategory 
     ? MOCK_CATEGORIES.find(c => c.id === selectedCategory)?.name 
@@ -51,7 +51,7 @@ export const HomeScreen: React.FC = () => {
     ? MOCK_RESTAURANTS.filter(r => r.category === activeCategoryName)
     : MOCK_RESTAURANTS;
 
-  const handleCategorySelect = (id: number) => {
+  const handleCategorySelect = (id) => {
     setSelectedCategory(prev => prev === id ? null : id);
   };
 

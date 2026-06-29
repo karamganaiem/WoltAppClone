@@ -3,25 +3,13 @@ import { ScrollView, View, Text, Image, Modal, TouchableOpacity, Pressable } fro
 import { ProductCard } from '../components/ProductCard';
 import { styles } from '../styles/RestaurantScreen.styles';
 
-interface Props {
-  restaurantId: string;
-}
-
-interface Product {
-  _id: string;
-  name: string;
-  description: string;
-  price: number;
-  imageUrl: string;
-}
-
-const MOCK_PRODUCTS: Product[] = [
+const MOCK_PRODUCTS = [
   { _id: 'p1', name: 'Classic Burger', description: 'Beef patty, lettuce, tomato', price: 45, imageUrl: 'https://picsum.photos/200' },
   { _id: 'p2', name: 'Cheeseburger', description: 'Beef patty with cheddar cheese', price: 48, imageUrl: 'https://picsum.photos/201' },
 ];
 
-export const RestaurantDetailsScreen: React.FC<Props> = ({ restaurantId }) => {
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+export const RestaurantDetailsScreen = ({ restaurantId }) => {
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   useEffect(() => {
     console.log("Loading menu for restaurant ID:", restaurantId);

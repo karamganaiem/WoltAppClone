@@ -4,21 +4,7 @@ import { useRouter } from 'expo-router';
 import { RestaurantCard } from './RestaurantCard';
 import { styles } from '../styles/RestaurantSlider.styles';
 
-interface Restaurant {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  image: string;
-  distance: number;
-}
-
-interface RestaurantSliderProps {
-  title: string;
-  restaurants: Restaurant[];
-}
-
-export const RestaurantSlider: React.FC<RestaurantSliderProps> = ({ title, restaurants }) => {
+export const RestaurantSlider = ({ title, restaurants }) => {
   const router = useRouter();
   const snapInterval = (Dimensions.get('window').width * 0.75) + 16; 
 

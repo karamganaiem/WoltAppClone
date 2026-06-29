@@ -2,19 +2,7 @@ import React from 'react';
 import { FlatList, View, Text, TouchableOpacity } from 'react-native';
 import { styles } from '../styles/CategorySlider.styles';
 
-interface CategoryItem {
-  id: number;
-  name: string;
-  icon: string;
-}
-
-interface CategorySliderProps {
-  categories: CategoryItem[];
-  onSelectCategory: (id: number) => void;
-  selectedCategoryId: number | null;
-}
-
-export const CategorySlider: React.FC<CategorySliderProps> = ({ categories, onSelectCategory, selectedCategoryId }) => {
+export const CategorySlider = ({ categories, onSelectCategory, selectedCategoryId }) => {
   return (
     <FlatList
       data={categories}

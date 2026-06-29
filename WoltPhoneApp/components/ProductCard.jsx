@@ -2,15 +2,7 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { styles } from '../styles/ProductCard.styles';
 
-interface ProductCardProps {
-  name: string;
-  description: string;
-  price: number;
-  imageUrl: string;
-  onPress: () => void; // This will trigger the Modal
-}
-
-export const ProductCard: React.FC<ProductCardProps> = ({ 
+export const ProductCard = ({ 
   name, 
   description, 
   price, 
