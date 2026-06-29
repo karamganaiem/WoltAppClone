@@ -1,14 +1,15 @@
 import React from 'react';
 import { View, Text, FlatList, Dimensions } from 'react-native';
+import { useRouter } from 'expo-router';
 import { RestaurantCard } from './RestaurantCard';
 import { styles } from '../styles/RestaurantSlider.styles';
 
 interface Restaurant {
-  id: string; // React native keys expect strings, Mongoose uses _id which is a string
+  id: string;
   name: string;
   description: string;
   category: string;
-  image: string; // Ensure your backend sends imageUrl as 'image' or map it in HomeScreen
+  image: string;
   distance: number;
 }
 
@@ -18,6 +19,7 @@ interface RestaurantSliderProps {
 }
 
 export const RestaurantSlider: React.FC<RestaurantSliderProps> = ({ title, restaurants }) => {
+  const router = useRouter();
   const snapInterval = (Dimensions.get('window').width * 0.75) + 16; 
 
   return (
@@ -38,7 +40,7 @@ export const RestaurantSlider: React.FC<RestaurantSliderProps> = ({ title, resta
             category={item.category}
             image={item.image}
             distance={item.distance}
-            onPress={() => console.log(`Maps to restaurant: ${item.id}`)}
+            onPress={() => router.push(`/restaurant/${item.id}`)}
           />
         )}
       />
