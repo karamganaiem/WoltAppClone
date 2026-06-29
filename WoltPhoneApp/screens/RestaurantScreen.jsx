@@ -26,8 +26,8 @@ export const RestaurantDetailsScreen = ({ restaurantId }) => {
           
           <Text style={styles.sectionTitle}>Menu</Text>
           {MOCK_PRODUCTS.map((product) => (
-            <ProductCard 
-              key={product._id}
+            <ProductCard
+              id={product._id}
               name={product.name}
               description={product.description}
               price={product.price}
