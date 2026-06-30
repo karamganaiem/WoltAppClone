@@ -13,5 +13,22 @@ export async function createOrder(items, token, userId) {
         }),
     });
 
+
     return response;
+}
+
+export async function getOrders(token, userId) {
+    const response = await fetch(`${API_URL}/orders`, {
+        method: 'GET',
+        headers: {
+            Authorization: `Bearer ${token}`,
+            'user-id': userId,
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to fetch orders');
+    }
+
+    return await response.json();
 }
