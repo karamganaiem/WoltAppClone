@@ -1,7 +1,8 @@
 import React from 'react';
 import { Stack, usePathname } from 'expo-router'; // 1. Import usePathname
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import Header from '../components/Header'; 
+import Header from '../components/Header';
+import { CartProvider } from '../context/CartContext';
 
 export default function RootLayout() {
   const pathname = usePathname(); // 2. Get the current route
@@ -11,6 +12,20 @@ export default function RootLayout() {
   const showHeader = !hideHeaderRoutes.includes(pathname);
 
   return (
+    <CartProvider>
+      <SafeAreaProvider>
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: '#ffffff' }}
+          edges={['top', 'left', 'right']}
+        >
+          <Header />
+
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+          </Stack>
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </CartProvider>
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }} edges={['top', 'left', 'right']}>
         
