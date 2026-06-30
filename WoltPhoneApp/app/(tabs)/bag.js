@@ -24,12 +24,12 @@ const handleCheckout = async () => {
     const user = JSON.parse(await AsyncStorage.getItem('user_session'));
 
     console.log('TOKEN:', token);
-    console.log('USER ID:', user._id);
+    console.log('USER ID:', user.id);
 
     const response = await createOrder(
       cartItems,
       token,
-      user._id
+      user.id
     );
 
     if (!response.ok) {
