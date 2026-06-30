@@ -7,8 +7,8 @@ const connectDB = require('./config/db');
 
 // --- DATABASE SEEDING CONFIGURATION ---
 const seedData = require('./seedData');
-const RestaurantModel = require('./models/restaurants'); 
-const ProductModel = require('./models/products'); 
+const { RestaurantModel } = require('./models/restaurants');
+const { ProductModel } = require('./models/products');
 const initialData = seedData();
 
 const seedDatabase = async () => {
