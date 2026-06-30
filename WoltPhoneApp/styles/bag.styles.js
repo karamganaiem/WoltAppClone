@@ -102,4 +102,19 @@ buttonText: {
     fontWeight: '700',
     color: '#1D1D1D',
   },
+  checkoutButton: {
+  marginTop: 24,
+  marginBottom: 30,
+  backgroundColor: '#00C2E8',
+  borderRadius: 16,
+  paddingVertical: 16,
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+
+checkoutButtonText: {
+  color: '#fff',
+  fontSize: 18,
+  fontWeight: '700',
+},
 });

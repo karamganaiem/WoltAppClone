@@ -37,9 +37,16 @@ export default function Login() {
     const data = await response.json();
     if (response.status === 200 && data.token) {
         await AsyncStorage.setItem('token', data.token);
-        console.log('Token saved');
+
+        await AsyncStorage.setItem(
+            'user_session',
+            JSON.stringify(data.user)
+        );
+
+        console.log('Token and user session saved');
+
         router.replace('/(tabs)');
-}
+    }
 
     console.log('Status:', response.status);
     console.log(data);

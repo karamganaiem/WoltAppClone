@@ -1,9 +1,8 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert} from 'react-native';
 import { globalStyles as styles } from '../../styles/_layout.styles';
 import { useCart } from '../../context/CartContext';
 import { bagStyles } from '../../styles/bag.styles';
-import { Alert, TouchableOpacity } from 'react-native';
 import { createOrder } from '../../services/orderService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -12,7 +11,8 @@ export default function BagScreen() {
   const {
   cartItems,
   addToCart,
-  removeFromCart
+  removeFromCart,
+  clearCart
 } = useCart();
 const totalPrice = cartItems.reduce(
   (sum, item) => sum + item.price * item.quantity,
@@ -21,7 +21,7 @@ const totalPrice = cartItems.reduce(
 const handleCheckout = async () => {
   try {
     const token = await AsyncStorage.getItem('token');
-    const user = JSON.parse(await AsyncStorage.getItem('user'));
+    const user = JSON.parse(await AsyncStorage.getItem('user_session'));
 
     const response = await createOrder(
       cartItems,
@@ -32,6 +32,8 @@ const handleCheckout = async () => {
     if (!response.ok) {
       throw new Error('Checkout failed');
     }
+
+    clearCart();
 
     Alert.alert(
       'Success',
@@ -113,6 +115,15 @@ const handleCheckout = async () => {
         Total: ₪{totalPrice.toFixed(2)}
       </Text>
     </View>
+
+    <TouchableOpacity
+      style={bagStyles.checkoutButton}
+      onPress={handleCheckout}
+    >
+      <Text style={bagStyles.checkoutButtonText}>
+        Checkout
+      </Text>
+    </TouchableOpacity>
 
   </ScrollView>
 );

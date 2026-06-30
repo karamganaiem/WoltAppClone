@@ -147,7 +147,8 @@ const loginUser = async (req, res) => {
 
         const token = generateToken(user);
         return res.status(200).json({
-            token
+            token,
+            user
         });
     } catch (err) {
         console.error("Error logging in user:", err.message);
