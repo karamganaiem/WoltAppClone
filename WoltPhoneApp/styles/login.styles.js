@@ -1,77 +1,69 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, SPACING } from './Themes';
 
-export default StyleSheet.create({
-
+export const loginStyles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.background,
+        backgroundColor: '#f5f5f5',
         justifyContent: 'center',
-        paddingHorizontal: SPACING.xl,
+        padding: 20,
     },
-
     card: {
-    backgroundColor: COLORS.card,
-    borderRadius: 24,
-    padding: SPACING.xl,
-    shadowColor: '#000',
-    shadowOffset: {
-        width: 0,
-        height: 4,
+        backgroundColor: '#ffffff',
+        borderRadius: 12,
+        padding: 24,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 6,
+        elevation: 3,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 6,
-    },
-
-    form: {
-        marginTop: 32,
-    },
-
-    input: {
-        height: 56,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        borderRadius: 16,
-        paddingHorizontal: 18,
-        marginBottom: 16,
-        fontSize: 16,
-        backgroundColor: COLORS.surface,
-    },
-
-    loginButton: {
-        height: 56,
-        backgroundColor: COLORS.primary,
-        borderRadius: 16,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginTop: 12,
-    },
-
-    loginButtonText: {
-        color: COLORS.textLight,
-        fontSize: 18,
-        fontWeight: '700',
-    },
-
-    registerText: {
-        marginTop: 24,
+    title: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        color: '#333',
+        marginBottom: 24,
         textAlign: 'center',
-        color: COLORS.primary,
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: '#ddd',
+        borderRadius: 8,
+        padding: 12,
+        fontSize: 16,
+        backgroundColor: '#fafafa',
+        marginBottom: 16,
+    },
+    button: {
+        backgroundColor: '#007AFF',
+        borderRadius: 8,
+        padding: 14,
+        alignItems: 'center',
+        marginTop: 8,
+    },
+    buttonText: {
+        color: '#ffffff',
+        fontSize: 16,
         fontWeight: '600',
-        fontSize: 15,
     },
-
     errorContainer: {
-    marginTop: 16,
-    marginBottom: 8,
+        backgroundColor: '#ffebe9',
+        borderWidth: 1,
+        borderColor: '#ffc8c6',
+        borderRadius: 8,
+        padding: 12,
+        marginBottom: 16,
     },
-
     errorText: {
-    color: '#E53935',
-    fontSize: 14,
-    marginBottom: 4,
-    textAlign: 'center',
+        color: '#cf222e',
+        fontSize: 14,
+        marginBottom: 4,
     },
-
+    redirectLink: {
+        marginTop: 16,
+        alignItems: 'center',
+    },
+    redirectText: {
+        color: '#007AFF',
+        fontSize: 14,
+    }
 });
