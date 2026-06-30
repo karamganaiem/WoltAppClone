@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, SafeAreaView, View } from 'react-native';
 import { CategorySlider } from '../components/CategorySlider';
 import { RestaurantSlider } from '../components/RestaurantSlider';
+import { PromoBanner } from '../components/PromoBanner';
 import { styles } from '../styles/HomeScreen.styles';
 
 const MOCK_CATEGORIES = [
@@ -19,8 +20,6 @@ const MOCK_CATEGORIES = [
   { id: 12, name: "Indian", icon: "🍛" }
 ];
 
-// This mock array now represents the final JSON payload AFTER your backend 
-// executes the Haversine formula and appends the 'distance' key.
 const MOCK_RESTAURANTS = [
   { 
     id: '101', 
@@ -58,6 +57,12 @@ export const HomeScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
+        <PromoBanner 
+          source={require('../assets/pizza.jpg')} 
+          title="Special Offer" 
+          subtitle="Get 20% off your next order!" 
+        />
+        
         <View style={styles.spacingContainer}>
           <CategorySlider 
             categories={MOCK_CATEGORIES} 
