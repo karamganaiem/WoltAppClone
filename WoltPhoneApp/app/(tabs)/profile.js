@@ -1,31 +1,44 @@
-import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { profileStyles as styles } from '../../styles/profile.styles';
-
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { profileStyles as styles } from '../../styles/profile.styles';
 
 export default function ProfileScreen() {
   const router = useRouter();
-
-  // Grab the active token and current user data passed to this screen from memory
+  
   const { token, user: userParam } = useLocalSearchParams();
+  const [currentUser, setCurrentUser] = useState(null);
 
-  // Safely parse user data if it's already a JSON string, or replace with mock data for testing
-  const currentUser = userParam 
-    ? JSON.parse(userParam) 
-    : {
-        username: "Mariam Amer",
-        email: "mariam@example.com",
-        phonenumber: "050-1234567",
-        role: "owner",
-        latitude: 32.0853,
-        longitude: 34.7818,
-        profileImage: null // Or a valid server path
+  const BACKEND_URL = 'http://10.0.2.2:3000';
+
+  useEffect(() => {
+    if (userParam) {
+      try {
+        setCurrentUser(JSON.parse(userParam));
+      } catch (error) {
+        console.error("Failed to parse navigation user payload:", error);
+      }
+    } else {
+      const loadUserSession = async () => {
+        try {
+          const sessionData = await AsyncStorage.getItem('user_session');
+          if (sessionData) {
+            setCurrentUser(JSON.parse(sessionData));
+          }
+        } catch (error) {
+          console.error("Failed to load user session from storage:", error);
+        }
       };
+      loadUserSession();
+    }
+  }, [userParam]);
 
-  // Helper logic to grab initials dynamically for the avatar badge
+  // Handle path rendering for profile image
+  const userImage = currentUser?.profileImage 
+    ? (currentUser.profileImage.startsWith('http') ? currentUser.profileImage : `${BACKEND_URL}/${currentUser.profileImage}`)
+    : null;
+
   const getInitials = (name) => {
     if (!name) return '??';
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
@@ -36,7 +49,7 @@ export default function ProfileScreen() {
       pathname: '/account',
       params: {
         token: token,
-        user: JSON.stringify(currentUser) // Serialize the object so it passes through routing safely
+        user: JSON.stringify(currentUser)
       }
     });
   };
@@ -44,20 +57,9 @@ export default function ProfileScreen() {
   const handleNavigateToWorkspace = () => {
     router.push({
       pathname: '/workspace',
-      params: { token: token } // Make sure workspace also gets the memory token!
+      params: { token: token } 
     });
   };
-
-  const handleLogout = async () => {
-  try {
-    await AsyncStorage.removeItem('token');
-    await AsyncStorage.removeItem('user_session');
-
-    router.replace('/login');
-  } catch (error) {
-    console.error('Logout failed:', error);
-  }
-};
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -69,20 +71,31 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.welcomeGreeting}>Hi {currentUser?.username?.split(' ')[0].toUpperCase()}!</Text>
+      <Text style={styles.welcomeGreeting}>
+        Hi {currentUser?.username ? currentUser.username.split(' ')[0].toUpperCase() : 'USER'}!
+      </Text>
 
-      {/* 2. ACCOUNT BANNER CARD - Tapping navigates to Account/Info screen */}
+      {/* 2. ACCOUNT BANNER CARD */}
       <TouchableOpacity 
         style={styles.accountCard} 
         activeOpacity={0.7}
         onPress={handleNavigateToAccount}
       >
         <View style={styles.cardLeftGroup}>
+          {/* Profile Image with Initials Fallback */}
           <View style={styles.avatarCircle}>
-            <Text style={styles.avatarText}>{getInitials(currentUser?.username)}</Text>
+            {userImage ? (
+              <Image 
+                source={{ uri: userImage }} 
+                style={{ width: '100%', height: '100%', borderRadius: 999 }} 
+              />
+            ) : (
+              <Text style={styles.avatarText}>{getInitials(currentUser?.username)}</Text>
+            )}
           </View>
+          
           <View style={styles.userInfoTextGroup}>
-            <Text style={styles.profileName}>{currentUser?.username || "Mariam Amer"}</Text>
+            <Text style={styles.profileName}>{currentUser?.username || "Loading..."}</Text>
             <Text style={styles.orderCountSub}>50+ orders</Text>
           </View>
         </View>
@@ -102,25 +115,19 @@ export default function ProfileScreen() {
           <Text style={styles.chevronRightItem}>›</Text>
         </TouchableOpacity>
 
-        {/* Management Workspace Row */}
-        <TouchableOpacity 
-          style={styles.menuItemRow} 
-          activeOpacity={0.7}
-          onPress={handleNavigateToWorkspace}
-        >
-          <Text style={styles.menuItemText}>Management Workspace</Text>
-          <Text style={styles.chevronRightItem}>›</Text>
-        </TouchableOpacity>
+        {/* Management Workspace Row - Conditional Rendering based on isAdmin */}
+        {currentUser?.isAdmin && (
+          <TouchableOpacity 
+            style={styles.menuItemRow} 
+            activeOpacity={0.7}
+            onPress={handleNavigateToWorkspace}
+          >
+            <Text style={styles.menuItemText}>Management Workspace</Text>
+            <Text style={styles.chevronRightItem}>›</Text>
+          </TouchableOpacity>
+        )}
 
       </View>
-
-      <TouchableOpacity
-        style={styles.logoutButton}
-        activeOpacity={0.7}
-        onPress={handleLogout}
-      >
-  <Text style={styles.logoutText}>Log out</Text>
-</TouchableOpacity>
 
     </ScrollView>
   );
