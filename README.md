@@ -82,74 +82,67 @@ Make sure Docker Desktop is installed and running before continuing to the next 
 
 ## Docker Compose Workflows
 
-# Running the Backend Services
+# Running the Backend (Docker)
+
+Follow the steps below to start the backend server.
 
 ## Step 1 - Open a terminal
 
-Open a terminal (PowerShell, Command Prompt, or VS Code Terminal).
+Open a terminal (Command Prompt, PowerShell, or VS Code Terminal).
 
-## Step 2 - Navigate to the project root
+## Step 2 - Navigate to the API folder
 
-Navigate to the root directory of the project (the folder that contains `docker-compose.yml`).
+Move into the backend project directory:
 
-```bash
-cd WoltApp
-```
+bash
+cd API
 
-## Step 3 - Build and start all backend services
 
-Run the following command:
+## Step 3 - Build the Docker image
 
-```bash
-docker compose up --build
-```
+This command builds the backend Docker image from the project's Dockerfile.
+
+bash
+docker build -t wolt-backend -f Dockerfile.node .
+
+
+Wait until the build finishes successfully before continuing.
+
+## Step 4 - Run the backend container
+
+Start the backend server inside a Docker container.
+
+bash
+docker run -d ^
+-p 3000:3000 ^
+--name wolt-api-container ^
+-e MONGO_URI=mongodb://host.docker.internal:27017/woltapp ^
+wolt-backend
+
 
 This command will:
 
-- Build the C++ recommendation server.
-- Build the Node.js backend.
-- Start the MongoDB database.
-- Create and start all required containers.
+- Start the backend server.
+- Connect it to the local MongoDB database.
+- Expose the API on port *3000*.
 
-Wait until the backend finishes starting successfully.
+## Step 5 - Verify the server started successfully
 
----
+Run:
 
-# Running the Mobile Application
+bash
+docker logs wolt-api-container
 
-## Step 4 - Open a new terminal
 
-Leave the Docker Compose terminal running and open a second terminal.
+If everything started correctly, you should see messages similar to:
 
-## Step 5 - Navigate to the mobile project
+text
+MongoDB Connected
+[SYSTEM] Database successfully seeded...
+[WEB SERVER] Successfully listening on port 3000
 
-```bash
-cd WoltPhoneApp
-```
 
-## Step 6 - Install project dependencies
-
-```bash
-npm install
-```
-
-## Step 7 - Start the Expo development server
-
-```bash
-npx expo start
-```
-
-## Step 8 - Launch the Android emulator
-
-After Expo starts, press:
-
-```text
-a
-```
-
-This will open the application in the Android Emulator.
-
-At this point, the WoltApp application should be available and ready to use.
+The backend is now ready to receive requests.
 
 ## Application Previews
 
