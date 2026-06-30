@@ -12,24 +12,12 @@ export default function RootLayout() {
   const showHeader = !hideHeaderRoutes.includes(pathname);
 
   return (
-    <CartProvider>
-      <SafeAreaProvider>
-        <SafeAreaView
-          style={{ flex: 1, backgroundColor: '#ffffff' }}
-          edges={['top', 'left', 'right']}
-        >
-          <Header />
-
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-          </Stack>
-        </SafeAreaView>
-      </SafeAreaProvider>
-    </CartProvider>
+  <CartProvider>
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }} edges={['top', 'left', 'right']}>
-        
-        {/* 3. Render header conditionally based on path */}
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: '#ffffff' }}
+        edges={['top', 'left', 'right']}
+      >
         {showHeader && <Header />}
 
         <Stack screenOptions={{ headerShown: false }}>
@@ -41,5 +29,6 @@ export default function RootLayout() {
 
       </SafeAreaView>
     </SafeAreaProvider>
-  );
+  </CartProvider>
+);
 }

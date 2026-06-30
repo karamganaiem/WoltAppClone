@@ -18,7 +18,7 @@ export default function OrdersScreen() {
             console.log('TOKEN:', token);
             console.log('USER:', user);
 
-            const data = await getOrders(token, user._id);
+            const data = await getOrders(token, user.id);
 
             console.log(JSON.stringify(data, null, 2));
 
