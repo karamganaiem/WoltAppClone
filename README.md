@@ -73,7 +73,7 @@ cd WoltApp
 Switch to the Exercise 4 branch:
 
 ```bash
-git checkout Exercise4
+git checkout Exercise5
 ```
 
 Make sure Docker Desktop is installed and running before continuing to the next steps.
@@ -82,21 +82,72 @@ Make sure Docker Desktop is installed and running before continuing to the next 
 
 ## Docker Compose Workflows
 
-### Build and Launch the Full Application
+# Running the Backend Services
 
-The entire application environment is launched using Docker Compose. This command builds and starts all required services for the project, including the backend services and the web application environment.
+## Step 1 - Open a terminal
 
-From the project root directory, run:
+Open a terminal (PowerShell, Command Prompt, or VS Code Terminal).
+
+## Step 2 - Navigate to the project root
+
+Navigate to the root directory of the project (the folder that contains `docker-compose.yml`).
+
+```bash
+cd WoltApp
+```
+
+## Step 3 - Build and start all backend services
+
+Run the following command:
 
 ```bash
 docker compose up --build
 ```
 
-After the build process finishes successfully, open the browser and navigate to:
+This command will:
+
+- Build the C++ recommendation server.
+- Build the Node.js backend.
+- Start the MongoDB database.
+- Create and start all required containers.
+
+Wait until the backend finishes starting successfully.
+
+---
+
+# Running the Mobile Application
+
+## Step 4 - Open a new terminal
+
+Leave the Docker Compose terminal running and open a second terminal.
+
+## Step 5 - Navigate to the mobile project
+
+```bash
+cd WoltPhoneApp
+```
+
+## Step 6 - Install project dependencies
+
+```bash
+npm install
+```
+
+## Step 7 - Start the Expo development server
+
+```bash
+npx expo start
+```
+
+## Step 8 - Launch the Android emulator
+
+After Expo starts, press:
 
 ```text
-http://localhost:5173
+a
 ```
+
+This will open the application in the Android Emulator.
 
 At this point, the WoltApp application should be available and ready to use.
 
