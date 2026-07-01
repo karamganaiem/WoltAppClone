@@ -25,6 +25,11 @@ const restaurantSchema = new mongoose.Schema({
     category: { 
         type: String, 
         required: true 
+    },
+    ownerId: {
+        type: String, // Id of the user (admin/owner) who created this restaurant
+        default: null,
+        index: true
     }
 }, { versionKey: false });
 
@@ -39,6 +44,11 @@ const getAll = async () => {
 const findById = async (id) => {
     // Looks up the document using MongoDB's native unique identifier system
     return await RestaurantModel.findById(id);
+};
+
+// Find the restaurant owned by a specific user
+const findByOwnerId = async (ownerId) => {
+    return await RestaurantModel.findOne({ ownerId });
 };
 
 const create = async (restaurantData) => {
@@ -59,6 +69,7 @@ module.exports = {
     RestaurantModel, // Exported if app.js needs to cleanly inject direct seed values
     getAll,
     findById,
+    findByOwnerId,
     create,
     update,
     remove

@@ -14,6 +14,13 @@ const initialData = seedData();
 const seedDatabase = async () => {
     try {
         console.log("[SYSTEM] Beginning database seeding process...");
+        try {
+            await RestaurantModel.syncIndexes();
+            await ProductModel.syncIndexes();
+            console.log("[SYSTEM] Indexes synced with current schema.");
+        } catch (idxErr) {
+            console.warn("[SYSTEM] Index sync warning:", idxErr.message);
+        }
 
         // Clear out old data to prevent duplicate keys on unique fields
         await RestaurantModel.deleteMany({});
