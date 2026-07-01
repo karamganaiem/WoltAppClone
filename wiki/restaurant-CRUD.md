@@ -5,15 +5,15 @@
   
 ### add restaurant 
 
-<img width="500" alt="image-12" src="https://github.com/user-attachments/assets/909c97e2-5491-4b84-8c6d-05ad0f64510d" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/e6a74b36-6dc8-45b2-987f-4eadab957dd9" />
 
 ### now we can see the restaurant after we added and be able to edit or delete it 
 
-<img width="500" alt="image-13" src="https://github.com/user-attachments/assets/17a506c5-8007-4feb-941c-a7de04052589" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/edcbe93c-e373-4320-8544-bcd9ca42748f" />
 
 ### when we press edit we can edit the restaurant :
 
-<img width="500" alt="image-14" src="https://github.com/user-attachments/assets/5d63f513-e3e2-4d8f-a2d4-f3224bda7f4c" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/63eb8e46-bd67-49d0-aa2b-cc4e41c4195a" />
 
 ### we can see our restaurant in the home feed :
 
