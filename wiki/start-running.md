@@ -26,9 +26,9 @@ cp WoltPhoneApp/.env.example WoltPhoneApp/.env
 
 ### Bulid and run using docker :
 
-<img width="500" alt="image-3" src="https://github.com/user-attachments/assets/088f352c-7037-4c3c-8210-643919dba125" />
+<img  width="872" height="128" alt="image-3" src="https://github.com/user-attachments/assets/088f352c-7037-4c3c-8210-643919dba125" />
 
-<img width="500" alt="image-4" src="https://github.com/user-attachments/assets/6a356d35-c857-4b12-977a-3a6f0838d7c3" />
+<img  width="872" height="128" alt="image-4" src="https://github.com/user-attachments/assets/6a356d35-c857-4b12-977a-3a6f0838d7c3" />
 
 
 ### open expo go app in my emulator and add the URL then connect :
