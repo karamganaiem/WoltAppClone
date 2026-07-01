@@ -3,11 +3,17 @@ import { View, TextInput, SectionList, Text, ActivityIndicator } from 'react-nat
 import { RestaurantCard } from '../../components/RestaurantCard';
 import { ProductCard } from '../../components/ProductCard';
 import { styles } from '../../styles/SearchScreen.styles';
+import { API_URL } from '../../config/api';
+import { BACKEND_URL } from '../../config/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRouter } from 'expo-router';
+
 
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     if (query.trim().length === 0) {
@@ -18,24 +24,50 @@ export default function SearchScreen() {
     const delayDebounceFn = setTimeout(async () => {
       setLoading(true);
       try {
-        const response = await fetch(`http://10.0.2.2:5000/api/search/${query}`);
+        const encodedQuery = encodeURIComponent(query.trim());
+
+        const token = await AsyncStorage.getItem('token');
+
+        console.log('Searching URL:', `${API_URL}/search/${encodedQuery}`);
+
+        const response = await fetch(`${API_URL}/search/${encodedQuery}`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+        });
+
+          console.log('Status:', response.status);
         const data = await response.json();
+        console.log(data.products[0]);
+        const restaurants = data.restaurants.map((restaurant) => ({
+          ...restaurant,
+          image: restaurant.imageUrl
+            ? `${BACKEND_URL}/${restaurant.imageUrl.replace(/\\/g, '/')}`
+            : 'https://picsum.photos/400/300',
+        }));
+
+        const products = data.products.map((product) => ({
+          ...product,
+          imageUrl: product.imageUrl
+            ? `${BACKEND_URL}/${product.imageUrl.replace(/\\/g, '/')}`
+            : 'https://picsum.photos/200',
+        }));
         
         const formattedSections = [];
         
-        if (data.restaurants && data.restaurants.length > 0) {
-          formattedSections.push({ 
-            title: 'Restaurants', 
-            data: data.restaurants, 
-            type: 'restaurant' 
+        if (restaurants.length > 0) {
+          formattedSections.push({
+            title: 'Restaurants',
+            data: restaurants,
+            type: 'restaurant'
           });
         }
-        
-        if (data.products && data.products.length > 0) {
-          formattedSections.push({ 
-            title: 'Products', 
-            data: data.products, 
-            type: 'product' 
+
+        if (products.length > 0) {
+          formattedSections.push({
+            title: 'Products',
+            data: products,
+            type: 'product'
           });
         }
         
@@ -80,7 +112,7 @@ export default function SearchScreen() {
                   category={item.category || 'General'}
                   image={item.image}
                   distance={item.distance || 0}
-                  onPress={() => console.log('Navigate to restaurant:', item._id)}
+                  onPress={() => router.push(`/restaurant/${item.restaurantId}`)}
                 />
               );
             } else {
@@ -90,7 +122,7 @@ export default function SearchScreen() {
                   description={item.description}
                   price={item.price || 0}
                   imageUrl={item.image || item.imageUrl}
-                  onPress={() => console.log('Open product modal:', item._id)}
+                  onPress={() => router.push(`/restaurant/${item.restaurantId}`)}
                 />
               );
             }

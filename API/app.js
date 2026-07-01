@@ -27,8 +27,23 @@ const seedDatabase = async () => {
         await ProductModel.deleteMany({});
         
         // Properly save arrays of objects straight into MongoDB
-        await RestaurantModel.insertMany(initialData.restaurants);
-        await ProductModel.insertMany(initialData.products);
+        const savedRestaurants = await RestaurantModel.insertMany(
+            initialData.restaurants
+        );
+
+        const restaurantIdMap = {};
+
+        savedRestaurants.forEach((restaurant, index) => {
+            restaurantIdMap[initialData.restaurants[index].id] =
+                restaurant._id.toString();
+        });
+
+        const updatedProducts = initialData.products.map((product) => ({
+            ...product,
+            restaurantId: restaurantIdMap[product.restaurantId]
+        }));
+
+        await ProductModel.insertMany(updatedProducts);
         console.log(`[SYSTEM] Database successfully seeded with: ${initialData.restaurants.length} Restaurants, ${initialData.products.length} Products.`);
     } catch (err) {
         console.error('[SYSTEM] Error during database seeding:', err.message);

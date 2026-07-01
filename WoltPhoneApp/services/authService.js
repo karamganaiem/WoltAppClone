@@ -1,4 +1,4 @@
-const API_URL = 'http://10.0.2.2:3000/api';
+import { API_URL } from '../config/api';
 
 export async function loginUser(username, password) {
     const response = await fetch(`${API_URL}/tokens`, {

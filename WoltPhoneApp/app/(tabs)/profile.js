@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { profileStyles as styles } from '../../styles/profile.styles';
+import { BACKEND_URL } from '../../config/api';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -10,7 +11,6 @@ export default function ProfileScreen() {
   const { token, user: userParam } = useLocalSearchParams();
   const [currentUser, setCurrentUser] = useState(null);
 
-  const BACKEND_URL = `http://${process.env.EXPO_PUBLIC_BACKEND_IP}:3000`;
   useEffect(() => {
     if (userParam) {
       try {

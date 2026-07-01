@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, SafeAreaView, View } from 'react-native';
 import { CategorySlider } from '../components/CategorySlider';
 import { RestaurantSlider } from '../components/RestaurantSlider';
 import { PromoBanner } from '../components/PromoBanner';
 import { styles } from '../styles/HomeScreen.styles';
+import { getRestaurants } from '../services/restaurantService';
 
 const MOCK_CATEGORIES = [
   { id: 1, name: "Burgers", icon: "🍔" },
@@ -20,35 +21,30 @@ const MOCK_CATEGORIES = [
   { id: 12, name: "Indian", icon: "🍛" }
 ];
 
-const MOCK_RESTAURANTS = [
-  { 
-    id: '101', 
-    name: 'Burger Palace', 
-    description: 'Classic American burgers, crispy fries, and milkshakes made fresh daily.',
-    category: 'Burgers',
-    image: 'https://picsum.photos/400/300', 
-    distance: 1.2, 
-  },
-  { 
-    id: '102', 
-    name: 'Pizza Flame', 
-    description: 'Authentic Neapolitan pizza baked in a traditional wood-fired oven.',
-    category: 'Pizza',
-    image: 'https://picsum.photos/401/300', 
-    distance: 2.5, 
-  },
-];
-
 export const HomeScreen = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [restaurants, setRestaurants] = useState([]);
+
+  useEffect(() => {
+  const loadRestaurants = async () => {
+    try {
+      const data = await getRestaurants();
+      setRestaurants(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  loadRestaurants();
+}, []);
 
   const activeCategoryName = selectedCategory 
     ? MOCK_CATEGORIES.find(c => c.id === selectedCategory)?.name 
     : null;
 
   const filteredRestaurants = activeCategoryName
-    ? MOCK_RESTAURANTS.filter(r => r.category === activeCategoryName)
-    : MOCK_RESTAURANTS;
+  ? restaurants.filter(r => r.category === activeCategoryName)
+  : restaurants;
 
   const handleCategorySelect = (id) => {
     setSelectedCategory(prev => prev === id ? null : id);
@@ -76,7 +72,7 @@ export const HomeScreen = () => {
           />
           
           {!activeCategoryName && (
-             <RestaurantSlider title="All Restaurants" restaurants={MOCK_RESTAURANTS} />
+             <RestaurantSlider title="All Restaurants" restaurants={restaurants} />
           )}
 
           <View style={styles.bottomScrollSpacer} /> 
