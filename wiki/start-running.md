@@ -26,15 +26,15 @@ cp WoltPhoneApp/.env.example WoltPhoneApp/.env
 
 ### Bulid and run using docker :
 
-<img width="2090" height="368" alt="image-3" src="https://github.com/user-attachments/assets/088f352c-7037-4c3c-8210-643919dba125" />
+<img width="500" alt="image-3" src="https://github.com/user-attachments/assets/088f352c-7037-4c3c-8210-643919dba125" />
 
-<img width="2156" height="520" alt="image-4" src="https://github.com/user-attachments/assets/6a356d35-c857-4b12-977a-3a6f0838d7c3" />
+<img width="500" alt="image-4" src="https://github.com/user-attachments/assets/6a356d35-c857-4b12-977a-3a6f0838d7c3" />
 
 
 ### open expo go app in my emulator and add the URL then connect :
 
-<img width="804" height="1680" alt="image-5" src="https://github.com/user-attachments/assets/873c2703-fa15-4c83-8556-c9946f25132c" />
+<img width="500" alt="image-5" src="https://github.com/user-attachments/assets/873c2703-fa15-4c83-8556-c9946f25132c" />
 
 ### after successful connection we see the login page :
 
-<img width="788" height="1688" alt="image-6" src="https://github.com/user-attachments/assets/c0687749-a0bf-436f-8049-ecadfc52303e" />
+<img width="500" alt="image-6" src="https://github.com/user-attachments/assets/c0687749-a0bf-436f-8049-ecadfc52303e" />
