@@ -17,7 +17,7 @@
 
 ### we can see our restaurant in the home feed :
 
-<img width="500" alt="image-15" src="https://github.com/user-attachments/assets/a71a34a1-c811-481c-9758-dc334498aec5" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/9e465ba3-d0ed-474f-b8af-fabe156e1f34" />
 
 ### we can also delete our restaurant :
 
