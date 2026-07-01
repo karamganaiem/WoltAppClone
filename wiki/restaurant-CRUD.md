@@ -21,7 +21,7 @@
 
 ### we can also delete our restaurant :
 
-<img width="500" alt="image-16" src="https://github.com/user-attachments/assets/b860c58d-fdb2-4dad-b591-c68e2f29ed34" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/8c165650-959d-4646-9f7e-c4a71a49e244" />
 
 
 
