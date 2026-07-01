@@ -5,8 +5,8 @@ import * as ImagePicker from 'expo-image-picker';
 import RestaurantDetailsCard from '../components/RestaurantDetailsCard';
 import ProductManagementSection from '../components/ProductManagementSection';
 import { workspaceStyles as styles } from '../styles/workspace.styles';
+import { API_URL } from '../config/api';
 
-const API_BASE = `http://${process.env.EXPO_PUBLIC_BACKEND_IP}:3000/api`;
 const ALLOWED_CATEGORIES = ["Burgers", "Sushi", "Pizza", "Asian", "Mexican", "Desserts", "Healthy", "Vegan", "Italian", "Street Food", "Breakfast", "Indian"];
 
 export default function WorkspaceScreen() {

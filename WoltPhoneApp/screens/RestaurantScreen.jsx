@@ -2,32 +2,52 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, View, Text, Image, Modal, TouchableOpacity, Pressable } from 'react-native';
 import { ProductCard } from '../components/ProductCard';
 import { styles } from '../styles/RestaurantScreen.styles';
-
-const MOCK_PRODUCTS = [
-  { _id: 'p1', name: 'Classic Burger', description: 'Beef patty, lettuce, tomato', price: 45, imageUrl: 'https://picsum.photos/200' },
-  { _id: 'p2', name: 'Cheeseburger', description: 'Beef patty with cheddar cheese', price: 48, imageUrl: 'https://picsum.photos/201' },
-];
+import { getRestaurantProducts } from '../services/productService';
+import { getRestaurantById } from '../services/restaurantService';
 
 export const RestaurantDetailsScreen = ({ restaurantId }) => {
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [restaurant, setRestaurant] = useState(null);
 
   useEffect(() => {
-    console.log("Loading menu for restaurant ID:", restaurantId);
-  }, [restaurantId]);
+  const loadProducts = async () => {
+    try {
+      const restaurantProducts = await getRestaurantProducts(restaurantId);
+      setProducts(restaurantProducts);
+      const restaurantData = await getRestaurantById(restaurantId);
+      setRestaurant(restaurantData);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  if (restaurantId) {
+    loadProducts();
+  }
+}, [restaurantId]);
 
   return (
     <View style={{ flex: 1 }}>
       <ScrollView style={styles.container}>
-        <Image source={{ uri: 'https://picsum.photos/800/400' }} style={styles.headerImage} />
+        <Image
+            source={{ uri: restaurant?.image }}
+            style={styles.headerImage}
+        />
         
         <View style={styles.content}>
-          <Text style={styles.restaurantName}>Burger Palace</Text>
-          <Text style={styles.restaurantDescription}>The best burgers in town since 2026.</Text>
+          <Text style={styles.restaurantName}>
+            {restaurant?.name}
+          </Text>
+          <Text style={styles.restaurantDescription}>
+            {restaurant?.description}
+          </Text>
           
           <Text style={styles.sectionTitle}>Menu</Text>
-          {MOCK_PRODUCTS.map((product) => (
+          {products.map((product) => (
             <ProductCard
-              id={product._id}
+              key={product.id}
+              id={product.id}
               name={product.name}
               description={product.description}
               price={product.price}

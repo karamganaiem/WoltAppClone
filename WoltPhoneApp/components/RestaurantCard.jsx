@@ -40,7 +40,10 @@ export const RestaurantCard = ({
           <Text style={[styles.categoryText, { color: getCategoryColor(category) }]}>
             {category}
           </Text>
-          <Text style={styles.distanceText}> • {distance} km</Text>
+          <Text style={styles.distanceText}>
+            {' • '}
+            {distance !== undefined ? `${distance.toFixed(1)} km` : ''}
+          </Text>
         </View>
       </View>
     </TouchableOpacity>
