@@ -10,8 +10,7 @@ export default function ProfileScreen() {
   const { token, user: userParam } = useLocalSearchParams();
   const [currentUser, setCurrentUser] = useState(null);
 
-  const BACKEND_URL = 'http://10.0.2.2:3000';
-
+  const BACKEND_URL = `http://${process.env.EXPO_PUBLIC_BACKEND_IP}:3000`;
   useEffect(() => {
     if (userParam) {
       try {

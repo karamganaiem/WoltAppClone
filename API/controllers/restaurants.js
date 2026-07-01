@@ -25,6 +25,21 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage }).single('imageFile');
 
+
+const getUserIdFromRequest = (req) => {
+    const headerId = req.headers['x-user-id'];
+    if (headerId && headerId !== 'null' && headerId !== 'undefined') {
+        return headerId;
+    }
+
+    const authHeader = req.headers.authorization;
+    if (!authHeader) return null;
+    const token = authHeader.replace('Bearer ', '');
+    if (!token || token === 'null' || token === 'undefined') return null;
+    const payload = decodeToken(token);
+    return payload ? (payload.id || payload._id || null) : null;
+};
+
 // Return all restaurants sorted by distance from user's location
 const getAllRestaurants = async (req, res) => {
     const authHeader = req.headers.authorization;
@@ -112,12 +127,19 @@ const updateRestaurant = (req, res) => {
             return res.status(400).json({ error: "Failed to upload image file." });
         }
 
-        const { name, description, category } = req.body;
+        const { name, description, category, latitude, longitude } = req.body;
 
         const updateData = {};
         if (name !== undefined) updateData.name = name;
         if (description !== undefined) updateData.description = description;
-        
+
+        if (latitude !== undefined) {
+            updateData.latitude = latitude === '' ? null : Number(latitude);
+        }
+        if (longitude !== undefined) {
+            updateData.longitude = longitude === '' ? null : Number(longitude);
+        }
+
         if (req.file) {
             updateData.imageUrl = req.file.path;
         }
@@ -133,6 +155,19 @@ const updateRestaurant = (req, res) => {
         }
 
         try {
+            const existing = await Restaurant.findById(restaurantId);
+            if (!existing) {
+                if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+                return res.status(404).json({ error: 'Restaurant not found' });
+            }
+
+            // Only the owner who created the restaurant may edit it
+            const requesterId = getUserIdFromRequest(req);
+            if (existing.ownerId && existing.ownerId !== requesterId) {
+                if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+                return res.status(403).json({ error: 'You can only edit your own restaurant.' });
+            }
+
             const updatedRestaurant = await Restaurant.update(restaurantId, updateData);
 
             if (!updatedRestaurant) {
@@ -170,6 +205,21 @@ const createRestaurant = (req, res) => {
             });
         }
 
+        const ownerId = getUserIdFromRequest(req);
+
+        // An owner may only have ONE restaurant. Block creating a second one.
+        if (ownerId) {
+            const existing = await Restaurant.findByOwnerId(ownerId);
+            if (existing) {
+                if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+                return res.status(400).json({
+                    error: 'You already own a restaurant. Edit it instead of creating a new one.',
+                    alreadyOwns: true,
+                    id: existing._id
+                });
+            }
+        }
+
         const imageUrl = req.file ? req.file.path : '';
 
         const restaurantData = {
@@ -178,22 +228,22 @@ const createRestaurant = (req, res) => {
             latitude: latitude ? Number(latitude) : null,
             longitude: longitude ? Number(longitude) : null,
             imageUrl: imageUrl, 
-            category: category
+            category: category,
+            ownerId: ownerId
         };
 
         try {
             const savedRestaurant = await Restaurant.create(restaurantData);
 
-            // Accessing Mongo's native string hex identifier path directly
-            res.location(`/api/restaurants/${savedRestaurant.id || savedRestaurant._id}`)
-               .status(201)
-               .end();
+
+            res.status(201).json(savedRestaurant);
+
         } catch (dbErr) {
             if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
-            res.status(500).json({ error: "Could not drop configuration settings into database engine." });
+            res.status(500).json({ error: "Could not save restaurant to database." });
         }
     });
-};
+}
 
 // Delete restaurant by id
 const deleteRestaurant = async (req, res) => {
@@ -201,6 +251,17 @@ const deleteRestaurant = async (req, res) => {
     
     try {
         const restaurant = await Restaurant.findById(restaurantId);
+
+        if (!restaurant) {
+            return res.status(404).json({ error: 'Restaurant not found' });
+        }
+
+        // Only the owner who created the restaurant may delete it
+        const requesterId = getUserIdFromRequest(req);
+        if (restaurant.ownerId && restaurant.ownerId !== requesterId) {
+            return res.status(403).json({ error: 'You can only delete your own restaurant.' });
+        }
+
         if (restaurant && restaurant.imageUrl && fs.existsSync(restaurant.imageUrl)) {
             try {
                 fs.unlinkSync(restaurant.imageUrl);
@@ -215,7 +276,6 @@ const deleteRestaurant = async (req, res) => {
             return res.status(404).json({ error: 'Restaurant not found' });
         }
 
-        // Fire product cascading eviction cleanups using your Product mongo wrapper
         if (Product && typeof Product.removeByRestaurantId === 'function') {
             await Product.removeByRestaurantId(restaurantId);
         }
