@@ -33,16 +33,16 @@ export default function Header() {
               setLocationDisplay(`📍 ${lat}°, ${lon}°`);
             } else {
               // Fallback if they registered without choosing coordinates
-              setLocationDisplay('Al-Muhajirun Street 9');
+              setLocationDisplay('Not Found');
             }
           } else {
             // If there's no session in storage, they are logged out
             setIsLoggedIn(false);
-            setLocationDisplay('Welcome to WoltApp');
+            setLocationDisplay('Welcome to KEMOLTApp');
           }
         } catch (error) {
           console.error("Failed to read location from session storage:", error);
-          setLocationDisplay('Al-Muhajirun Street 9');
+          setLocationDisplay('Not Found');
         }
       };
 

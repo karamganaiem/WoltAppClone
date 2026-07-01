@@ -1,60 +1,59 @@
-version: '3.8'
-
 services:
-  # 1. The C++ Recommendation Server (From Assignment 2)
-  cpp_server:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "12345:12345"
-    container_name: wolt_cpp_server
-
-  # 2. MongoDB Database Server (New for Exercise 5)
+  # MongoDB database
   mongodb:
     image: mongo:latest
     container_name: wolt_mongodb
+    # --quiet cuts the constant connection accepted/ended log spam
+    command: ["--quiet"]
     ports:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
     healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-      interval: 10s
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand('ping').ok"]
+      interval: 30s
       timeout: 5s
       retries: 5
 
-  # 3. The Node.js MVC Web Server
-  web_server:
+  # Node.js / Express REST API
+  api:
     build:
       context: ./API
       dockerfile: Dockerfile.node
+    container_name: wolt_api
     ports:
       - "3000:3000"
     depends_on:
-      cpp_server:
-        condition: service_started
       mongodb:
         condition: service_healthy
-    
-    container_name: wolt_web_server
     environment:
-      # TCP bridge connection to the recommendation server
-      - CPP_SERVER_HOST=cpp_server
-      - CPP_SERVER_PORT=12345
-      - MONGO_URI=mongodb://mongodb:27017/woltapp 
+      # Inside the compose network the API reaches Mongo by the service name
+      - MONGO_URI=mongodb://mongodb:27017/woltapp
 
-  # 4. React Frontend Service
-  # Exposes the application on port 5173
-  frontend:
+  # Expo (React Native) Metro bundler for the mobile app.
+  # Open the app with Expo Go on a phone (scan the QR in the logs) or an emulator.
+  mobile:
     build:
-      context: ./wolt-app
+      context: ./WoltPhoneApp
       dockerfile: Dockerfile
+    container_name: wolt_mobile
     ports:
-      - "5173:5173"
+      - "8081:8081"
+      - "19000:19000"
+      - "19001:19001"
+      - "19002:19002"
     depends_on:
-      - web_server
-    container_name: wolt_frontend
-    
+      - api
+    environment:
+      # HOST_IP is the LAN IPv4 of the machine running Docker (set it in .env).
+      # It is used both for API calls from the device AND as the hostname Metro
+      # advertises, so phones/emulators can reach the bundler.
+      - EXPO_PUBLIC_BACKEND_IP=${HOST_IP}
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${HOST_IP}
+      # Set EXPO_EXTRA_FLAGS=--tunnel in .env for devices on a different network.
+      - EXPO_EXTRA_FLAGS=${EXPO_EXTRA_FLAGS:-}
+    stdin_open: true
+    tty: true
+
 volumes:
   mongodb_data:

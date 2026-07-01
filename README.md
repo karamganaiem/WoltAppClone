@@ -1,156 +1,101 @@
-##  About the Application KEMOLT 
+# KEMOLT App
 
-## System Architecture & Integration
+## we work with two main additions:
 
-This full-stack application connects a dynamic client interface to a high-performance backend processing ecosystem:
+1. **A new mobile app (`WoltPhoneApp/`)** — a **React Native / Expo (SDK 54)**
+   client for the **Android emulator**. It consumes the same REST API and adds a
+   management workspace where restaurant owners can perform full **CRUD** on their
+   restaurant and its products (create/edit/delete, with image upload).
+2. **MongoDB persistence in the API** — the backend previously stored data
+   **in-memory** (data was lost on restart). It now uses **MongoDB with Mongoose**,
+   so restaurants, products, users, and orders persist across restarts. Mongo runs
+   as its own container.
 
-* **Frontend Engine (`wolt-app/`):** An application built entirely with **React**. It manages the visual layout layers, client-side route guards, custom hooks, and dynamic style states. It communicates asynchronously with the API gateway using standard browser `fetch` operations.
-* **Backend REST Gateway (`API/`):** The **Node.js/Express** web server from Exercise 3. Built using a strict MVC (Model-View-Controller) architecture, it acts as our central REST API gateway. It exposes secure endpoints, manages individual route access using JSON Web Token (JWT) inspection, and handles data payload validations.
+Everything (MongoDB + API + the Expo bundler) is orchestrated together with
+**Docker Compose**, so the whole stack starts with a single command.
 
----
+## Project structure
 
-## Technical Features Implemented
+| Folder | Description |
+|--------|-------------|
+| `API/` | **Node.js/Express** REST API (MVC), now backed by **MongoDB/Mongoose**. Handles JWT auth, validation, and image uploads (multer). |
+| `WoltPhoneApp/` | **Expo / React Native** mobile app — the focus of this exercise. |
 
-### 1. High-Fidelity UI & Theme Customization
-* **Wolt-Inspired Design:** Screen layouts, interface workflows, and user discovery menus are styled to closely replicate the actual Wolt delivery app experience.
-* **Dynamic Theme Context Matrix:** Integrated a dark/light mode toggle switch directly into the primary navigation bar header. It updates global application style tokens natively without triggering a page reload or state reset.
+## Tech stack
 
-### 2. Live Data Operations (Zero Hard-Coding)
-* **Dynamic Content Syncing:** Restaurant feeds, categorization grids, full context search bars, and individual menus pull fresh server records asynchronously. 
-* **Bi-Directional Persistence:** Administrative updates and user mutations (like adding a new restaurant card or checking out a shopping cart order) are processed directly through the backend server layers rather than merely simulated on the screen.
-
-### 3. JWT Authentication Lifecycle
-* **Session Issuance:** Registering a profile (`POST /api/users`) or authenticating a user identity session (`POST /api/tokens`) dynamically returns a temporary JSON Web Token (JWT).
-* **Token Injection:** The client caches this token locally and securely embeds it as a Bearer string inside the HTTP `Authorization` headers for all authenticated network resource requests.
-
-### 4. User Database Architecture
-
-User profiles are persisted using MongoDB and Mongoose to ensure data remains available across application restarts and container rebuilds.
-
-#### User Schema
-
-| Field | Type | Description |
-|---------|---------|---------|
-| id | String | Application-level unique user identifier |
-| username | String | Unique username used for authentication |
-| password | String | User password |
-| email | String | Optional unique email address |
-| phonenumber | String | Optional unique phone number |
-| profileImage | String | Path to the uploaded profile image |
-| role | String | User role (`user`, `restaurantOwner`, `admin`) |
-| latitude | Number | User latitude coordinate |
-| longitude | Number | User longitude coordinate |
-| createdAt | Date | Automatically generated creation timestamp |
-| updatedAt | Date | Automatically generated update timestamp |
-
-#### Entity Relationships
-
-* A User can authenticate through the Login API and receive a JWT token.
-* A User can place Orders that are associated with the user's unique identifier.
-* A User's geographic coordinates are used for restaurant distance calculations and sorting.
-* User records are stored in MongoDB collections through Mongoose document models.
+- **Mobile:** React Native, Expo (SDK 54), Expo Router
+- **Backend:** Node.js, Express, Mongoose
+- **Database:** MongoDB
+- **Auth:** JSON Web Tokens (JWT)
+- **Docker:** Docker & Docker Compose
 
 ---
-
----
-
-
 
 ## Clone the Repository
 
-Before running the application, clone the project repository from GitHub:
-
 ```bash
 git clone https://github.com/mariam589/WoltApp.git
-```
-
-Navigate to the project directory:
-
-```bash
 cd WoltApp
 ```
 
-Switch to the Exercise 4 branch:
-
-```bash
-git checkout Exercise5
-```
-
-Make sure Docker Desktop is installed and running before continuing to the next steps.
+Make sure **Docker Desktop** is installed and running before continuing.
 
 ---
 
-## Docker Compose Workflows
+# Running the App (Android emulator)
 
-# Running the Backend (Docker)
+**Requirements:** Docker Desktop + an **Android emulator** with **Expo Go** (SDK 54).
 
-Follow the steps below to start the backend server.
+One Docker Compose file at the repo root (`Docker-Compose-yml`) starts **MongoDB**, the
+**API**, and the **Expo Metro bundler** together.
 
-## Step 1 - Open a terminal
+## Step 1 — Create the `.env` files
 
-Open a terminal (Command Prompt, PowerShell, or VS Code Terminal).
+Both files must use **`10.0.2.2`** — the Android emulator's alias for the host
+machine (your computer running Docker):
 
-## Step 2 - Navigate to the API folder
+```bash
+cp .env.example .env
+cp WoltPhoneApp/.env.example WoltPhoneApp/.env
+```
 
-Move into the backend project directory:
+The templates already set `10.0.2.2`. No edits needed unless you changed them.
 
-bash
-cd API
+## Step 2 — Start everything
 
+```bash
+docker compose up --build
+```
 
-## Step 3 - Build the Docker image
+Wait until you see:
 
-This command builds the backend Docker image from the project's Dockerfile.
+```text
+wolt_api      | [WEB SERVER] Successfully listening on port 3000
+wolt_api      | [SYSTEM] Database successfully seeded with: ...
+wolt_mobile   | › Metro waiting on exp://10.0.2.2:8081
+```
 
-bash
-docker build -t wolt-backend -f Dockerfile.node .
+The API is on **http://localhost:3000** (seeded automatically). Metro is on port **8081**.
 
+## Step 3 — Open the app in the emulator
 
-Wait until the build finishes successfully before continuing.
+1. Start an **Android emulator** \make sure you have **Expo Go** app on it (must support **SDK 54**).
+3. In Expo Go, enter this URL manually:
 
-## Step 4 - Run the backend container
+```
+exp://10.0.2.2:8081
+```
 
-Start the backend server inside a Docker container.
+The app loads the JS bundle from Metro and calls the API at `http://10.0.2.2:3000`.
 
-bash
-docker run -d ^
--p 3000:3000 ^
---name wolt-api-container ^
--e MONGO_URI=mongodb://host.docker.internal:27017/woltapp ^
-wolt-backend
+When it connects, `docker compose logs -f mobile` will show an `Android Bundled …` line.
 
+## Step 4 — Stop everything
 
-This command will:
-
-- Start the backend server.
-- Connect it to the local MongoDB database.
-- Expose the API on port *3000*.
-
-## Step 5 - Verify the server started successfully
-
-Run:
-
-bash
-docker logs wolt-api-container
-
-
-If everything started correctly, you should see messages similar to:
-
-text
-MongoDB Connected
-[SYSTEM] Database successfully seeded...
-[WEB SERVER] Successfully listening on port 3000
-
-
-The backend is now ready to receive requests.
-
-## Application Previews
-
-<img src="https://github.com/user-attachments/assets/5f744429-74be-418b-950b-f116c2d60d30" alt="myapp1" width="500" />
-
-<img src="https://github.com/user-attachments/assets/ecc28385-690b-47cf-95ed-a8379e3c2eb8" alt="myapp2" width="500" />
-
-<img src="https://github.com/user-attachments/assets/581a52d3-cea1-4bb6-8f6c-56aaee560599" alt="myapp3" width="500" />
+```bash
+docker compose down
+```
+---
 
 ## Working Process
 
